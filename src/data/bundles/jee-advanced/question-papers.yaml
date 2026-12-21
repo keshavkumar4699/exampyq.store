@@ -1,0 +1,7 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle jee-advanced/question-papers ...
+exam: jee-advanced
+stage: question-papers
+name: { en: "Paper 1 and Paper 2", hi: "पेपर 1 और पेपर 2" }
+price_paise: 10000
+sittings: []

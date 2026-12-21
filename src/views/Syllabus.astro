@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icon.astro';
+import { langPath, listJoin, pick, t, type Lang } from '../i18n/index.ts';
+import { getCatalogue } from '../lib/catalogue.ts';
+import { examPath, syllabusPath } from '../lib/paths.ts';
+import { breadcrumbLd, faqLd } from '../lib/seo.ts';
+
+interface Props { lang: Lang; id: string }
+const { lang, id } = Astro.props;
+const c = await getCatalogue();
+const exam = c.examById.get(id)!;
+const s = exam.data.syllabus;
+const name = pick(exam.data.name, lang);
+const stages = listJoin(lang, s.sections.map((x) => pick(x.name, lang)));
+const path = syllabusPath(exam.id);
+// The PDF in this language, else English.
+const pdf = s.files[lang] ?? s.files.en;
+const crumbs = [
+  { name: t(lang, 'nav.home'), path: '/' },
+  { name, path: examPath(exam.id) },
+  { name: t(lang, 'exam.syllabus'), path },
+];
+const faq = [{ q: t(lang, 'faq.syllabus_q', { exam: name }), a: t(lang, 'faq.syllabus_a') }];
+---
+<Base lang={lang} path={path} ogType="article"
+  title={t(lang, 'syllabus.title', { exam: name, stages })}
+  description={t(lang, 'syllabus.description', { exam: name, stages })}
+  jsonld={[breadcrumbLd(lang, crumbs), faqLd(faq)]}>
+  <Breadcrumbs lang={lang} items={crumbs} />
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <span class="tag tag-free mb-2">{t(lang, 'exam.syllabus_free')}</span>
+      <h1 class="text-[28px] leading-9 font-semibold">{t(lang, 'syllabus.h1', { exam: name })}</h1>
+    </div>
+    {pdf
+      ? <a class="btn btn-primary" href={`/${pdf}`} download><Icon name="download" />{t(lang, 'syllabus.download')}</a>
+      : <p class="text-[14px] text-ink-2 max-w-xs">{t(lang, 'syllabus.no_pdf')}</p>}
+  </div>
+  <article class="prose-epq mt-4 max-w-3xl">
+    <p>{pick(s.summary, lang)}</p>
+    {s.sections.map((section) => (
+      <>
+        <h2>{pick(section.name, lang)}</h2>
+        {section.topics.length > 0 && <ul>{section.topics.map((topic) => <li>{pick(topic, lang)}</li>)}</ul>}
+      </>
+    ))}
+    {s.source_url && <p><a href={s.source_url} rel="nofollow noopener" target="_blank">{t(lang, 'exam.official_site')}</a></p>}
+  </article>
+  <p class="mt-8"><a class="btn btn-secondary" href={langPath(lang, examPath(exam.id))}>{t(lang, 'syllabus.papers_cta')} <Icon name="arrow" /></a></p>
+  <Faq title={t(lang, 'exam.faq')} items={faq} />
+</Base>

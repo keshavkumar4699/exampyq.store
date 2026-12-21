@@ -1,0 +1,7 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle gate/ec ...
+exam: gate
+stage: ec
+name: { en: "Electronics and Communication (EC)", hi: "इलेक्ट्रॉनिक्स और कम्युनिकेशन (EC)" }
+price_paise: 10000
+sittings: []

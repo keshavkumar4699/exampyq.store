@@ -1,0 +1,7 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle ssc-cgl/tier-2 ...
+exam: ssc-cgl
+stage: tier-2
+name: { en: "Tier 2", hi: "टियर 2" }
+price_paise: 10000
+sittings: []

@@ -1,0 +1,7 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle rrb-ntpc/cbt-1 ...
+exam: rrb-ntpc
+stage: cbt-1
+name: { en: "CBT 1", hi: "सीबीटी 1" }
+price_paise: 10000
+sittings: []

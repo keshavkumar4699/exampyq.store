@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import BuyButton from '../components/BuyButton.astro';
+import Icon from '../components/Icon.astro';
+import { LANG_META, formatDate, formatDayMonth, langPath, pick, t, type Lang } from '../i18n/index.ts';
+import { bundleTitle, formatPrice, getCatalogue, yearSpan } from '../lib/catalogue.ts';
+import { bundlePath, examPath, readerPath, sittingPath } from '../lib/paths.ts';
+import { breadcrumbLd } from '../lib/seo.ts';
+
+interface Props { lang: Lang; bundleId: string; slug: string }
+const { lang, bundleId, slug } = Astro.props;
+const c = await getCatalogue();
+const bundle = c.bundleById.get(bundleId)!;
+const exam = c.examById.get(bundle.exam)!;
+const s = bundle.sittings.find((x) => x.slug === slug)!;
+const examName = pick(exam.data.name, lang);
+const stage = pick(bundle.name, lang);
+const price = formatPrice(bundle.pricePaise);
+const whenParts = [s.held_on && formatDayMonth(lang, s.held_on), s.label].filter(Boolean);
+const when = whenParts.length ? ` (${whenParts.join(', ')})` : '';
+const path = sittingPath(bundle.id, s.slug);
+const crumbs = [
+  { name: t(lang, 'nav.home'), path: '/' },
+  { name: examName, path: examPath(exam.id) },
+  { name: stage, path: bundlePath(bundle.id) },
+  { name: String(s.year) + (s.label ? ` ${s.label}` : ''), path },
+];
+const n = s.question_count ?? '';
+---
+<Base lang={lang} path={path} ogType="article" withPay
+  title={t(lang, 'paper.title', { exam: examName, year: s.year, stage, when })}
+  description={t(lang, 'paper.description', { exam: examName, year: s.year, stage, when, n, price })}
+  jsonld={[breadcrumbLd(lang, crumbs)]}>
+  <Breadcrumbs lang={lang} items={crumbs} />
+  <div class="grid gap-8 lg:grid-cols-[1fr_340px]">
+    <div>
+      <h1 class="text-[28px] leading-9 font-semibold">{t(lang, 'paper.h1', { exam: examName, year: s.year, stage })}</h1>
+      <p class="text-ink-2 mt-1">
+        {[s.held_on && formatDate(lang, s.held_on), s.label, s.question_count && t(lang, 'paper.questions', { n: s.question_count })].filter(Boolean).join(' · ')}
+        {s.example && <span class="tag tag-muted ml-2">{t(lang, 'common.example')}</span>}
+      </p>
+
+      {s.sections.length > 0 && (
+        <section class="mt-6">
+          <h2 class="font-semibold mb-2">{t(lang, 'paper.sections')}</h2>
+          <div class="flex flex-wrap gap-2">{s.sections.map((x) => <span class="chip">{x}</span>)}</div>
+        </section>
+      )}
+
+      {s.preview.questions.length > 0 && (
+        <section class="mt-8" aria-labelledby="first-q">
+          <h2 id="first-q" class="text-[20px] leading-7 font-semibold mb-3">{t(lang, 'paper.first_questions')}</h2>
+          <ol class="card divide-y divide-hairline">
+            {s.preview.questions.map((q, i) => (
+              <li class="px-4 py-3 flex gap-3"><span class="text-ink-3 w-6 shrink-0">{i + 1}.</span><p class="whitespace-pre-line">{q}</p></li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <section class="mt-8" aria-labelledby="files-title">
+        <h2 id="files-title" class="text-[20px] leading-7 font-semibold mb-3">{t(lang, 'paper.files')}</h2>
+        <ul class="card divide-y divide-hairline">
+          {s.files.map((f) => (
+            <li class="flex items-center gap-3 px-4 py-3" data-file={f.id} data-bundle={bundle.id}>
+              <Icon name="file" class="text-teal shrink-0" />
+              <span class="flex-1 min-w-0">
+                <span class="block font-medium">{t(lang, `type.${f.type}`)}</span>
+                <span class="block text-[13px] text-ink-2">{LANG_META[f.lang].native}{f.pages ? ` · ${t(lang, 'paper.pages', { n: f.pages })}` : ''}</span>
+              </span>
+              <span data-locked class="text-ink-3"><Icon name="lock" label="Locked" /></span>
+              <a data-unlocked hidden class="btn btn-secondary min-h-10" href={langPath(lang, readerPath(f.id))}>{t(lang, 'library.read')}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p class="mt-6"><a class="text-teal hover:underline" href={langPath(lang, bundlePath(bundle.id))}>{t(lang, 'bundle.all_years')} →</a></p>
+    </div>
+
+    <aside class="lg:sticky lg:top-24 self-start grid gap-4">
+      {s.preview.image && (
+        <figure class="card overflow-hidden">
+          <img src={`/${s.preview.image}`} alt={`${examName} ${s.year} ${stage}`} width="340" height="440" class="w-full h-auto" />
+          <figcaption class="px-4 py-2 text-[13px] text-ink-2">{t(lang, 'bundle.first_free')}</figcaption>
+        </figure>
+      )}
+      <div class="card p-4 grid gap-3" data-unlock-card data-bundle={bundle.id}>
+        <p class="font-medium">{t(lang, 'paper.unlock', { price })}</p>
+        <BuyButton lang={lang} exam={exam} bundle={bundle} class="w-full" />
+        <p class="text-[12px] text-ink-2">{bundleTitle(exam, bundle, lang)} · {yearSpan(bundle.years)} · {t(lang, 'bundle.papers', { n: bundle.paperCount })}</p>
+      </div>
+    </aside>
+  </div>
+</Base>

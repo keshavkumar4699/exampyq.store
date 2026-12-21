@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import StatusLine from '../components/StatusLine.astro';
+import Icon from '../components/Icon.astro';
+import { langPath, t, type Lang } from '../i18n/index.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<Base lang={lang} path="/library/read/" title={`${t(lang, 'reader.title')} | ExamPYQ`} description={t(lang, 'site.tagline')} noindex>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <a href={langPath(lang, '/library/')} class="btn btn-ghost -ml-3">← {t(lang, 'reader.back')}</a>
+    <a href="#" class="btn btn-secondary" data-open-pdf hidden target="_blank" rel="noopener"><Icon name="download" />{t(lang, 'reader.open_pdf')}</a>
+  </div>
+  <h1 class="text-[20px] leading-7 font-semibold mt-2" data-reader-title></h1>
+  <StatusLine id="reader-status" class="mt-2" text={t(lang, 'reader.fetching')} />
+  <div data-reader-pages class="mt-4 grid gap-4 justify-items-center select-none"></div>
+</Base>

@@ -1,0 +1,16 @@
+---
+import Policy from '../layouts/Policy.astro';
+import { SITE } from '../site.config.ts';
+---
+<Policy title="Refund and cancellation policy" path="/refund-policy/" description="When ExamPYQ refunds a bundle purchase, and how.">
+  <p>Bundles are digital and unlock as soon as your payment is confirmed, so we cannot cancel a purchase once the bundle is in your library. We do refund in these cases:</p>
+  <ul>
+    <li>You were charged but the bundle did not unlock and we cannot unlock it.</li>
+    <li>You were charged twice for the same bundle.</li>
+    <li>The bundle’s papers are not what its page describes (for example, the wrong exam).</li>
+  </ul>
+  <h2>How to ask for a refund</h2>
+  <p>Email <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a> within {SITE.refundWindowDays} days of payment, from the email address you signed in with, with the UPI reference number (UTR). We reply within 2 working days.</p>
+  <h2>How refunds are paid</h2>
+  <p>Approved refunds go back to the account you paid from, through Razorpay, within 5–7 working days. Access to the refunded bundle is removed.</p>
+</Policy>

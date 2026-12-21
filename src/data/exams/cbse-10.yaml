@@ -1,0 +1,33 @@
+name:
+  en: CBSE Class 10
+  hi: सीबीएसई कक्षा 10
+  bn: সিবিএসই দশম শ্রেণি
+  mr: सीबीएसई इयत्ता 10वी
+  te: సీబీఎస్ఈ 10వ తరగతి
+  ta: சிபிஎஸ்இ 10ஆம் வகுப்பு
+  gu: સીબીએસઈ ધોરણ 10
+  kn: ಸಿಬಿಎಸ್ಇ 10ನೇ ತರಗತಿ
+  ml: സിബിഎസ്ഇ പത്താം ക്ലാസ്
+full_name:
+  en: CBSE Class 10 Board Exam
+  hi: सीबीएसई कक्षा 10 बोर्ड परीक्षा
+body: cbse
+category: school-boards
+popularity: 97
+bundle_kind: subject
+aliases: [cbse 10, cbse 10th, class 10, 10th board, secondary, सीबीएसई 10, कक्षा 10, दसवीं]
+related: [cbse-12]
+stages: [science, mathematics, social-science, english, hindi]
+syllabus:
+  summary:
+    en: The CBSE Class 10 board exam has one theory paper per subject. Each subject is its own bundle.
+    hi: सीबीएसई कक्षा 10 बोर्ड परीक्षा में हर विषय का एक सैद्धांतिक प्रश्नपत्र होता है। हर विषय अलग बंडल है।
+  sections:
+    - name: { en: Main subjects, hi: मुख्य विषय }
+      topics:
+        - { en: Science, hi: विज्ञान }
+        - { en: Mathematics, hi: गणित }
+        - { en: Social Science, hi: सामाजिक विज्ञान }
+        - { en: English, hi: अंग्रेज़ी }
+        - { en: Hindi, hi: हिंदी }
+  source_url: https://cbseacademic.nic.in/

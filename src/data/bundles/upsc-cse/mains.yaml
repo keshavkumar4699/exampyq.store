@@ -1,0 +1,7 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle upsc-cse/mains ...
+exam: upsc-cse
+stage: mains
+name: { en: "Mains", hi: "मुख्य परीक्षा" }
+price_paise: 10000
+sittings: []

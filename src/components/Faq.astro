@@ -1,0 +1,18 @@
+---
+interface Props { title: string; items: Array<{ q: string; a: string }> }
+const { title, items } = Astro.props;
+---
+<section class="mt-10" aria-labelledby="faq-title">
+  <h2 id="faq-title" class="text-[20px] leading-7 font-semibold mb-3">{title}</h2>
+  <div class="card divide-y divide-hairline">
+    {items.map((item) => (
+      <details class="group px-4">
+        <summary class="flex items-center justify-between gap-4 min-h-14 cursor-pointer list-none font-medium">
+          <span>{item.q}</span>
+          <span class="text-ink-3 transition-transform duration-200 group-open:rotate-180">▾</span>
+        </summary>
+        <p class="pb-4 text-ink-2">{item.a}</p>
+      </details>
+    ))}
+  </div>
+</section>

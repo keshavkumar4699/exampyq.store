@@ -1,0 +1,61 @@
+---
+// /exams/ (all categories), /exams/<category>/ and /<body>/ pages.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ExamCard from '../components/ExamCard.astro';
+import { langPath, listJoin, pick, t, type Lang } from '../i18n/index.ts';
+import { getCatalogue } from '../lib/catalogue.ts';
+import { bodyPath, categoryPath, examPath } from '../lib/paths.ts';
+import { breadcrumbLd, itemListLd } from '../lib/seo.ts';
+
+interface Props { lang: Lang; kind: 'exams' | 'category' | 'body'; id?: string }
+const { lang, kind, id } = Astro.props;
+const c = await getCatalogue();
+const home = { name: t(lang, 'nav.home'), path: '/' };
+const all = { name: t(lang, 'nav.exams'), path: '/exams/' };
+
+let title: string, description: string, h1: string, path: string, crumbs: Array<{ name: string; path: string }>;
+let groups: Array<{ name: string; href?: string; exams: typeof c.exams }>;
+
+if (kind === 'exams') {
+  path = '/exams/';
+  h1 = t(lang, 'exams.h1');
+  title = t(lang, 'exams.title');
+  description = t(lang, 'exams.description');
+  crumbs = [home, all];
+  groups = c.categories.filter((x) => x.exams.length).map((x) => ({ name: pick(x.name, lang), href: categoryPath(x.id), exams: x.exams }));
+} else if (kind === 'category') {
+  const cat = c.categories.find((x) => x.id === id)!;
+  const name = pick(cat.name, lang);
+  path = categoryPath(cat.id);
+  h1 = name;
+  title = t(lang, 'category.title', { category: name });
+  description = t(lang, 'category.description', { category: name, exams: listJoin(lang, cat.exams.map((e) => pick(e.data.name, lang))) });
+  crumbs = [home, all, { name, path }];
+  groups = [{ name: '', exams: cat.exams }];
+} else {
+  const body = c.bodies.find((x) => x.id === id)!;
+  const name = `${pick(body.name, lang)} (${body.short})`;
+  path = bodyPath(body.id);
+  h1 = name;
+  title = t(lang, 'body.title', { body: body.short });
+  description = t(lang, 'body.description', { body: name, exams: listJoin(lang, body.exams.map((e) => pick(e.data.name, lang))) });
+  crumbs = [home, all, { name: body.short, path }];
+  groups = [{ name: '', exams: body.exams }];
+}
+const listed = groups.flatMap((g) => g.exams);
+---
+<Base lang={lang} path={path} title={title} description={description}
+  jsonld={[breadcrumbLd(lang, crumbs), itemListLd(lang, listed.map((e) => ({ name: pick(e.data.name, lang), path: examPath(e.id) })))]}>
+  <Breadcrumbs lang={lang} items={crumbs} />
+  <h1 class="text-[28px] leading-9 font-semibold">{h1}</h1>
+  <p class="text-ink-2 mt-1">{t(lang, 'exams.count', { n: listed.length })}</p>
+  {groups.map((g) => (
+    <section class="mt-8">
+      {g.name && <h2 class="text-[20px] leading-7 font-semibold mb-3"><a class="hover:text-teal" href={langPath(lang, g.href!)}>{g.name}</a></h2>}
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {g.exams.map((exam) => <ExamCard lang={lang} exam={exam} />)}
+      </div>
+    </section>
+  ))}
+</Base>

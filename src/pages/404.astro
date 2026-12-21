@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import SearchBox from '../components/SearchBox.astro';
+import { t } from '../i18n/index.ts';
+---
+<Base lang="en" path="/404/" localized={false} noindex title={t('en', 'notfound.title')} description={t('en', 'notfound.body')} showHeaderSearch={false}>
+  <section class="max-w-xl mx-auto text-center py-10">
+    <h1 class="text-[28px] leading-9 font-semibold">{t('en', 'notfound.h1')}</h1>
+    <p class="text-ink-2 mt-2 mb-6">{t('en', 'notfound.body')}</p>
+    <div class="text-left"><SearchBox lang="en" id="nf-q" /></div>
+  </section>
+</Base>

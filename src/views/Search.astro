@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import SearchBox from '../components/SearchBox.astro';
+import StatusLine from '../components/StatusLine.astro';
+import { t, type Lang } from '../i18n/index.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<Base lang={lang} path="/search/" title={`${t(lang, 'search.title')} | ExamPYQ`} description={t(lang, 'site.tagline')} noindex showHeaderSearch={false} withPay>
+  <h1 class="sr-only">{t(lang, 'search.title')}</h1>
+  <div class="max-w-2xl"><SearchBox lang={lang} id="search-q" autofocus /></div>
+  <StatusLine id="search-status" class="mt-4" state="waiting" text={t(lang, 'search.prompt')} />
+  <div data-search-results class="mt-4 grid gap-8"></div>
+  <div data-search-request hidden class="mt-4">
+    <button type="button" class="btn btn-secondary" data-request-paper>{t(lang, 'search.request')}</button>
+  </div>
+  <noscript><p class="mt-4 text-ink-2">{t(lang, 'search.prompt')}</p></noscript>
+</Base>

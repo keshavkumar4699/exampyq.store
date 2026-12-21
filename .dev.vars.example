@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `npm run dev`. Never commit the real file.
+SESSION_SECRET=replace-with-64-random-hex-characters
+RAZORPAY_KEY_SECRET=your-razorpay-test-key-secret
+RAZORPAY_WEBHOOK_SECRET=your-razorpay-webhook-secret

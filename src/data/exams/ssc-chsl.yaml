@@ -1,0 +1,30 @@
+name: { en: SSC CHSL }
+full_name:
+  en: SSC Combined Higher Secondary Level Examination
+  hi: एसएससी संयुक्त उच्चतर माध्यमिक स्तरीय परीक्षा
+body: ssc
+category: government-jobs
+popularity: 88
+aliases: [chsl, ssc chsl, 10+2, ldc, deo, एसएससी सीएचएसएल, सीएचएसएल]
+related: [ssc-cgl, rrb-ntpc]
+stages: [tier-1, tier-2]
+syllabus:
+  summary:
+    en: SSC CHSL is for 12th-pass candidates. Tier 1 is an objective computer-based test; Tier 2 adds a skill or typing test.
+    hi: एसएससी सीएचएसएल 12वीं पास उम्मीदवारों के लिए है। टियर 1 वस्तुनिष्ठ कंप्यूटर आधारित परीक्षा है; टियर 2 में कौशल या टाइपिंग टेस्ट भी होता है।
+  sections:
+    - name: { en: Tier 1, hi: टियर 1 }
+      topics:
+        - { en: English Language, hi: अंग्रेज़ी भाषा }
+        - { en: General Intelligence, hi: सामान्य बुद्धि }
+        - { en: Quantitative Aptitude, hi: मात्रात्मक योग्यता }
+        - { en: General Awareness, hi: सामान्य जागरूकता }
+    - name: { en: Tier 2, hi: टियर 2 }
+      topics:
+        - { en: Mathematical Abilities, hi: गणितीय क्षमता }
+        - { en: Reasoning and General Intelligence, hi: तर्क और सामान्य बुद्धि }
+        - { en: English Language and Comprehension, hi: अंग्रेज़ी भाषा और बोध }
+        - { en: General Awareness, hi: सामान्य जागरूकता }
+        - { en: Computer Knowledge, hi: कंप्यूटर ज्ञान }
+        - { en: Skill or typing test, hi: कौशल या टाइपिंग टेस्ट }
+  source_url: https://ssc.gov.in/

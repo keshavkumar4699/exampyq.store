@@ -1,0 +1,31 @@
+---
+import { LANGS, LANG_META, langPath, t, type Lang } from '../i18n/index.ts';
+import Icon from './Icon.astro';
+interface Props { lang: Lang; path: string; localized: boolean }
+const { lang, path, localized } = Astro.props;
+---
+<dialog id="lang-sheet" class="sheet" aria-labelledby="lang-sheet-title">
+  <div class="p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h2 id="lang-sheet-title" class="text-[17px] font-semibold">{t(lang, 'nav.choose_language')}</h2>
+      <button type="button" class="btn btn-ghost px-3" data-close aria-label={t(lang, 'common.close')}><Icon name="close" /></button>
+    </div>
+    <ul class="grid grid-cols-2 gap-2">
+      {LANGS.map((l) => (
+        <li>
+          <a
+            href={langPath(l, localized ? path : '/')}
+            hreflang={LANG_META[l].hreflang}
+            lang={l}
+            data-set-lang={l}
+            aria-current={l === lang ? 'true' : undefined}
+            class:list={['card flex flex-col px-4 py-3 min-h-14', l === lang && 'shadow-[inset_0_0_0_2px_var(--color-teal)]']}
+          >
+            <span class="font-medium">{LANG_META[l].native}</span>
+            <span lang="en" class="text-[12px] text-ink-3">{LANG_META[l].english}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</dialog>

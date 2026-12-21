@@ -1,0 +1,7 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle upsc-cse/prelims ...
+exam: upsc-cse
+stage: prelims
+name: { en: "Prelims", hi: "प्रारंभिक परीक्षा" }
+price_paise: 10000
+sittings: []

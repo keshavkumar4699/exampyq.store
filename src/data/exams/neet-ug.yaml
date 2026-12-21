@@ -1,0 +1,21 @@
+name: { en: NEET UG }
+full_name:
+  en: National Eligibility cum Entrance Test (UG)
+  hi: राष्ट्रीय पात्रता सह प्रवेश परीक्षा (यूजी)
+body: nta
+category: medical-entrance
+popularity: 99
+aliases: [neet, neet ug, mbbs entrance, aipmt, नीट, नीट यूजी]
+related: [jee-main, cbse-12]
+stages: [question-papers]
+syllabus:
+  summary:
+    en: NEET UG is a single pen-and-paper exam with Physics, Chemistry and Biology (Botany and Zoology).
+    hi: नीट यूजी एक पेन-पेपर परीक्षा है जिसमें भौतिकी, रसायन विज्ञान और जीव विज्ञान (वनस्पति विज्ञान और प्राणी विज्ञान) होते हैं।
+  sections:
+    - name: { en: Subjects, hi: विषय }
+      topics:
+        - { en: Physics, hi: भौतिकी }
+        - { en: Chemistry, hi: रसायन विज्ञान }
+        - { en: Botany, hi: वनस्पति विज्ञान }
+        - { en: Zoology, hi: प्राणी विज्ञान }

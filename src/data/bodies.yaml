@@ -1,0 +1,19 @@
+# Exam conducting bodies. Each gets a page at /<id>/.
+cbse:
+  short: CBSE
+  name: { en: Central Board of Secondary Education, hi: केन्द्रीय माध्यमिक शिक्षा बोर्ड }
+upsc:
+  short: UPSC
+  name: { en: Union Public Service Commission, hi: संघ लोक सेवा आयोग }
+ssc:
+  short: SSC
+  name: { en: Staff Selection Commission, hi: कर्मचारी चयन आयोग }
+nta:
+  short: NTA
+  name: { en: National Testing Agency, hi: राष्ट्रीय परीक्षा एजेंसी }
+iit:
+  short: IITs
+  name: { en: Indian Institutes of Technology, hi: भारतीय प्रौद्योगिकी संस्थान }
+rrb:
+  short: RRB
+  name: { en: Railway Recruitment Boards, hi: रेलवे भर्ती बोर्ड }

@@ -1,0 +1,7 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle cbse-10/english ...
+exam: cbse-10
+stage: english
+name: { en: "English", hi: "अंग्रेज़ी" }
+price_paise: 10000
+sittings: []

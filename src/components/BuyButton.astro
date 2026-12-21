@@ -1,0 +1,16 @@
+---
+import { langPath, t, type Lang } from '../i18n/index.ts';
+import { bundlePath } from '../lib/paths.ts';
+import { bundleTitle, formatPrice, type Bundle, type Exam } from '../lib/catalogue.ts';
+interface Props { lang: Lang; exam: Exam; bundle: Bundle; class?: string; label?: string }
+const { lang, exam, bundle, class: cls = '', label } = Astro.props;
+const price = formatPrice(bundle.pricePaise);
+---
+<button
+  type="button"
+  class:list={['btn btn-primary', cls]}
+  data-buy={bundle.id}
+  data-title={bundleTitle(exam, bundle, lang)}
+  data-price={price}
+  data-href={langPath(lang, bundlePath(bundle.id))}
+>{label ?? t(lang, 'bundle.buy', { price })}</button>

@@ -1,0 +1,61 @@
+---
+// The ₹100 buy flow: sign in → order → UPI (QR on computers, UPI app on phones)
+// → confirmed → unlocked. Driven by src/scripts/pay.ts.
+import { t, type Lang } from '../i18n/index.ts';
+import Icon from './Icon.astro';
+import StatusLine from './StatusLine.astro';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const steps = [
+  ['order', 'pay.step_order'],
+  ['payment', 'pay.step_payment'],
+  ['confirmed', 'pay.step_confirmed'],
+  ['unlocked', 'pay.step_unlocked'],
+] as const;
+---
+<dialog id="pay-sheet" class="sheet" aria-labelledby="pay-title" data-pay-sheet>
+  <div class="p-5">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h2 id="pay-title" class="text-[17px] leading-6 font-semibold" data-pay-title></h2>
+        <p class="text-[14px] text-ink-2"><span class="font-semibold text-ink" data-pay-price></span> · {t(lang, 'bundle.one_payment')}</p>
+      </div>
+      <button type="button" class="btn btn-ghost px-3 -mr-2 -mt-1" data-close aria-label={t(lang, 'pay.close')}><Icon name="close" /></button>
+    </div>
+
+    <ol class="mt-4 grid grid-cols-4 gap-1 text-[12px] leading-4" aria-label="Progress" data-pay-steps>
+      {steps.map(([id, key]) => (
+        <li data-step={id} data-state="todo" class="group flex flex-col gap-1.5">
+          <span class="h-1 rounded-full bg-hairline transition-colors duration-200 group-data-[state=active]:bg-teal/50 group-data-[state=done]:bg-teal"></span>
+          <span class="text-ink-3 group-data-[state=active]:text-ink group-data-[state=done]:text-ink">{t(lang, key)}</span>
+        </li>
+      ))}
+    </ol>
+
+    <div class="mt-5 min-h-[120px]">
+      <div data-panel="signin" hidden>
+        <p class="mb-3">{t(lang, 'pay.sign_in_first')}</p>
+        <div data-gsi-button class="min-h-11"></div>
+      </div>
+
+      <div data-panel="pay" hidden class="flex flex-col items-center gap-3">
+        <figure data-qr-wrap hidden class="flex flex-col items-center">
+          <img data-qr alt={t(lang, 'pay.qr_alt', { price: '100' })} width="220" height="220" class="size-[220px] rounded-card bg-surface object-contain shadow-[inset_0_0_0_1px_var(--color-hairline)]" />
+        </figure>
+        <button type="button" class="btn btn-primary w-full" data-upi-app></button>
+        <button type="button" class="btn btn-ghost w-full" data-show-qr hidden>{t(lang, 'pay.show_qr')}</button>
+      </div>
+
+      <div data-panel="done" hidden class="flex flex-col items-center gap-3 text-center enter">
+        <span class="grid place-items-center size-14 rounded-full bg-success-bg text-success"><Icon name="check" size={32} /></span>
+        <a class="btn btn-primary w-full" data-open-bundle href="#">{t(lang, 'pay.open')}</a>
+      </div>
+    </div>
+
+    <StatusLine id="pay-status" class="mt-4" />
+    <div class="mt-3 flex gap-2" data-pay-actions hidden>
+      <button type="button" class="btn btn-secondary flex-1" data-retry></button>
+    </div>
+    <p class="mt-4 flex items-center gap-2 text-[12px] text-ink-3"><Icon name="lock" size={14} />{t(lang, 'pay.secure')}</p>
+  </div>
+</dialog>

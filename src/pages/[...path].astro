@@ -1,0 +1,66 @@
+---
+// Every catalogue page, in all 9 languages. English is at the root; the other
+// languages are under /<lang>/ (e.g. /hi/ssc-cgl/tier-1/).
+import type { GetStaticPaths } from 'astro';
+import { LANGS, langPath, type Lang } from '../i18n/index.ts';
+import { getCatalogue } from '../lib/catalogue.ts';
+import { bodyPath, bundlePath, categoryPath, examPath, sittingPath, syllabusPath } from '../lib/paths.ts';
+import Home from '../views/Home.astro';
+import Search from '../views/Search.astro';
+import Directory from '../views/Directory.astro';
+import ExamHub from '../views/ExamHub.astro';
+import Syllabus from '../views/Syllabus.astro';
+import BundlePage from '../views/BundlePage.astro';
+import Paper from '../views/Paper.astro';
+import Library from '../views/Library.astro';
+import Reader from '../views/Reader.astro';
+import Account from '../views/Account.astro';
+
+type Route =
+  | { kind: 'home' | 'search' | 'exams' | 'library' | 'reader' | 'account' }
+  | { kind: 'category' | 'body' | 'exam' | 'syllabus' | 'bundle'; id: string }
+  | { kind: 'paper'; bundleId: string; slug: string };
+
+export const getStaticPaths = (async () => {
+  const c = await getCatalogue();
+  const routes: Array<{ params: { path: string | undefined }; props: Route & { lang: Lang } }> = [];
+  for (const lang of LANGS) {
+    const add = (path: string, route: Route) => {
+      const full = langPath(lang, path).replace(/^\/|\/$/g, '');
+      routes.push({ params: { path: full || undefined }, props: { ...route, lang } });
+    };
+    add('/', { kind: 'home' });
+    add('/search/', { kind: 'search' });
+    add('/exams/', { kind: 'exams' });
+    add('/library/', { kind: 'library' });
+    add('/library/read/', { kind: 'reader' });
+    add('/account/', { kind: 'account' });
+    for (const cat of c.categories) if (cat.exams.length) add(categoryPath(cat.id), { kind: 'category', id: cat.id });
+    for (const body of c.bodies) if (body.exams.length) add(bodyPath(body.id), { kind: 'body', id: body.id });
+    for (const exam of c.exams) {
+      add(examPath(exam.id), { kind: 'exam', id: exam.id });
+      add(syllabusPath(exam.id), { kind: 'syllabus', id: exam.id });
+      for (const bundle of exam.bundles) {
+        add(bundlePath(bundle.id), { kind: 'bundle', id: bundle.id });
+        for (const s of bundle.sittings) add(sittingPath(bundle.id, s.slug), { kind: 'paper', bundleId: bundle.id, slug: s.slug });
+      }
+    }
+  }
+  return routes;
+}) satisfies GetStaticPaths;
+
+const route = Astro.props as Route & { lang: Lang };
+const { lang } = route;
+---
+{route.kind === 'home' && <Home lang={lang} />}
+{route.kind === 'search' && <Search lang={lang} />}
+{route.kind === 'exams' && <Directory lang={lang} kind="exams" />}
+{route.kind === 'category' && <Directory lang={lang} kind="category" id={route.id} />}
+{route.kind === 'body' && <Directory lang={lang} kind="body" id={route.id} />}
+{route.kind === 'exam' && <ExamHub lang={lang} id={route.id} />}
+{route.kind === 'syllabus' && <Syllabus lang={lang} id={route.id} />}
+{route.kind === 'bundle' && <BundlePage lang={lang} id={route.id} />}
+{route.kind === 'paper' && <Paper lang={lang} bundleId={route.bundleId} slug={route.slug} />}
+{route.kind === 'library' && <Library lang={lang} />}
+{route.kind === 'reader' && <Reader lang={lang} />}
+{route.kind === 'account' && <Account lang={lang} />}

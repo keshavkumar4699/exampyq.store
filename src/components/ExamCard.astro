@@ -1,0 +1,22 @@
+---
+import { yearSpan } from '../lib/catalogue.ts';
+import { langPath, pick, t, type Lang } from '../i18n/index.ts';
+import { examPath } from '../lib/paths.ts';
+import type { Exam } from '../lib/catalogue.ts';
+import Icon from './Icon.astro';
+interface Props { lang: Lang; exam: Exam }
+const { lang, exam } = Astro.props;
+// A short monogram: "SSC CGL" → "SC", "CBSE Class 12" → "C12".
+const mono = exam.data.name.en.split(' ').filter((w) => w !== 'Class')
+  .map((w) => (/^\d+$/.test(w) ? w : w[0])).join('').slice(0, 3);
+---
+<a href={langPath(lang, examPath(exam.id))} class="card p-4 flex items-center gap-3 min-h-[76px]">
+  <span class="grid place-items-center size-11 rounded-full bg-surface-tint text-teal font-semibold text-[13px] shrink-0" aria-hidden="true">{mono}</span>
+  <span class="min-w-0 flex-1">
+    <span class="block font-semibold truncate">{pick(exam.data.name, lang)}</span>
+    <span class="block text-[13px] text-ink-2 truncate">
+      {exam.years ? `${yearSpan(exam.years)} · ` : ''}{t(lang, 'exam.bundle_count', { n: exam.bundles.length })}
+    </span>
+  </span>
+  <Icon name="arrow" class="text-ink-3 shrink-0" />
+</a>

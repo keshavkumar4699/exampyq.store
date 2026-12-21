@@ -1,0 +1,6 @@
+---
+// One live status message per step. States: working, waiting, done, problem.
+interface Props { id?: string; class?: string; state?: 'working' | 'waiting' | 'done' | 'problem'; text?: string }
+const { id, class: cls = '', state = 'working', text = '' } = Astro.props;
+---
+<p id={id} class:list={['status', cls]} data-state={state} role="status" aria-live="polite">{text && <><span class="dot" />{text}</>}</p>

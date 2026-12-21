@@ -1,0 +1,7 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle cbse-12/chemistry ...
+exam: cbse-12
+stage: chemistry
+name: { en: "Chemistry", hi: "रसायन विज्ञान" }
+price_paise: 10000
+sittings: []

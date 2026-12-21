@@ -1,0 +1,30 @@
+name: { en: SSC CGL }
+full_name:
+  en: SSC Combined Graduate Level Examination
+  hi: एसएससी संयुक्त स्नातक स्तरीय परीक्षा
+body: ssc
+category: government-jobs
+popularity: 96
+aliases: [cgl, ssc cgl, combined graduate level, एसएससी सीजीएल, सीजीएल]
+related: [ssc-chsl, rrb-ntpc, upsc-cse]
+stages: [tier-1, tier-2]
+syllabus:
+  summary:
+    en: SSC CGL has two computer-based tiers. Tier 1 is a qualifying screening test; Tier 2 decides the merit list.
+    hi: एसएससी सीजीएल में दो कंप्यूटर आधारित टियर होते हैं। टियर 1 स्क्रीनिंग परीक्षा है; टियर 2 से मेरिट सूची बनती है।
+  sections:
+    - name: { en: Tier 1, hi: टियर 1 }
+      topics:
+        - { en: General Intelligence and Reasoning, hi: सामान्य बुद्धि और तर्क }
+        - { en: General Awareness, hi: सामान्य जागरूकता }
+        - { en: Quantitative Aptitude, hi: मात्रात्मक योग्यता }
+        - { en: English Comprehension, hi: अंग्रेज़ी बोध }
+    - name: { en: Tier 2, hi: टियर 2 }
+      topics:
+        - { en: Mathematical Abilities, hi: गणितीय क्षमता }
+        - { en: Reasoning and General Intelligence, hi: तर्क और सामान्य बुद्धि }
+        - { en: English Language and Comprehension, hi: अंग्रेज़ी भाषा और बोध }
+        - { en: General Awareness, hi: सामान्य जागरूकता }
+        - { en: Computer Knowledge, hi: कंप्यूटर ज्ञान }
+        - { en: Data Entry Speed Test, hi: डेटा एंट्री स्पीड टेस्ट }
+  source_url: https://ssc.gov.in/

@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import BundleCard from '../components/BundleCard.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icon.astro';
+import { formatDate, langPath, pick, t, type Lang } from '../i18n/index.ts';
+import { bundleTitle, formatPrice, getCatalogue, yearSpan } from '../lib/catalogue.ts';
+import { bodyPath, bundlePath, examPath, sittingPath, syllabusPath } from '../lib/paths.ts';
+import { breadcrumbLd, faqLd, itemListLd } from '../lib/seo.ts';
+import { SITE } from '../site.config.ts';
+
+interface Props { lang: Lang; id: string }
+const { lang, id } = Astro.props;
+const c = await getCatalogue();
+const exam = c.examById.get(id)!;
+const body = c.bodies.find((b) => b.id === exam.data.body)!;
+const name = pick(exam.data.name, lang);
+const price = formatPrice(exam.bundles[0]?.pricePaise ?? SITE.pricePaise);
+const years = exam.years ? ` (${yearSpan(exam.years)})` : '';
+const path = examPath(exam.id);
+const crumbs = [
+  { name: t(lang, 'nav.home'), path: '/' },
+  { name: t(lang, 'nav.exams'), path: '/exams/' },
+  { name, path },
+];
+const faq = [
+  { q: t(lang, 'faq.where_q', { exam: name }), a: t(lang, 'faq.where_a', { exam: name, price }) },
+  { q: t(lang, 'faq.syllabus_q', { exam: name }), a: t(lang, 'faq.syllabus_a') },
+  { q: t(lang, 'faq.pay_q'), a: t(lang, 'faq.pay_a', { price }) },
+  { q: t(lang, 'faq.new_q'), a: t(lang, 'faq.new_a') },
+];
+const papers = exam.bundles
+  .flatMap((b) => b.sittings.map((s) => ({ bundle: b, s })))
+  .sort((a, b) => b.s.year - a.s.year);
+const related = exam.data.related.map((r) => c.examById.get(r)!).filter(Boolean);
+const hasExamples = papers.some((p) => p.s.example);
+---
+<Base
+  lang={lang}
+  path={path}
+  title={t(lang, 'hub.title', { exam: name })}
+  description={t(lang, 'hub.description', { exam: name, years, price })}
+  withPay
+  jsonld={[
+    breadcrumbLd(lang, crumbs),
+    itemListLd(lang, exam.bundles.map((b) => ({ name: bundleTitle(exam, b, lang), path: bundlePath(b.id) }))),
+    faqLd(faq),
+  ]}
+>
+  <Breadcrumbs lang={lang} items={crumbs} />
+  <header class="mb-6">
+    <h1 class="text-[28px] leading-9 font-semibold">{t(lang, 'exam.h1', { exam: name })}</h1>
+    <p class="text-ink-2 mt-1">{pick(exam.data.full_name, lang)} · <a class="hover:text-teal hover:underline" href={langPath(lang, bodyPath(body.id))}>{t(lang, 'exam.conducted_by', { body: body.short })}</a></p>
+    {hasExamples && <p class="mt-2"><span class="tag tag-muted">{t(lang, 'common.example')}</span></p>}
+  </header>
+
+  <section aria-labelledby="bundles-title">
+    <h2 id="bundles-title" class="sr-only">{t(lang, 'exam.bundles')}</h2>
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {exam.bundles.map((bundle) => <BundleCard lang={lang} exam={exam} bundle={bundle} heading="h3" />)}
+      <a href={langPath(lang, syllabusPath(exam.id))} class="card p-4 flex flex-col gap-3">
+        <span><span class="tag tag-free">{t(lang, 'exam.syllabus_free')}</span></span>
+        <span class="text-[17px] leading-6 font-semibold">{t(lang, 'syllabus.h1', { exam: name })}</span>
+        <span class="text-[14px] text-ink-2 line-clamp-2">{pick(exam.data.syllabus.summary, lang)}</span>
+        <span class="mt-auto btn btn-secondary w-full">{t(lang, 'exam.syllabus_cta')}</span>
+      </a>
+    </div>
+  </section>
+
+  {papers.length > 0 && (
+    <section class="mt-10" aria-labelledby="papers-title">
+      <h2 id="papers-title" class="text-[20px] leading-7 font-semibold mb-3">{t(lang, 'exam.papers')}</h2>
+      <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {papers.map(({ bundle, s }) => (
+          <li>
+            <a href={langPath(lang, sittingPath(bundle.id, s.slug))} class="card px-4 py-3 flex items-center gap-3">
+              <Icon name="file" class="text-teal shrink-0" />
+              <span class="min-w-0 flex-1">
+                <span class="block font-medium truncate">{s.year} · {pick(bundle.name, lang)}{s.label ? ` · ${s.label}` : ''}</span>
+                <span class="block text-[13px] text-ink-2">{s.held_on ? formatDate(lang, s.held_on) : s.year} · {t(lang, 'bundle.first_free')}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <Faq title={t(lang, 'exam.faq')} items={faq} />
+
+  {related.length > 0 && (
+    <section class="mt-10" aria-labelledby="related-title">
+      <h2 id="related-title" class="text-[20px] leading-7 font-semibold mb-3">{t(lang, 'exam.related')}</h2>
+      <div class="flex flex-wrap gap-2">
+        {related.map((r) => <a class="chip" href={langPath(lang, examPath(r.id))}>{pick(r.data.name, lang)}</a>)}
+      </div>
+    </section>
+  )}
+</Base>

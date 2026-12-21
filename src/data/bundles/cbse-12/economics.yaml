@@ -1,0 +1,7 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle cbse-12/economics ...
+exam: cbse-12
+stage: economics
+name: { en: "Economics", hi: "अर्थशास्त्र" }
+price_paise: 10000
+sittings: []

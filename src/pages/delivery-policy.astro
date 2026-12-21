@@ -1,0 +1,13 @@
+---
+import Policy from '../layouts/Policy.astro';
+import { SITE } from '../site.config.ts';
+---
+<Policy title="Delivery policy" path="/delivery-policy/" description="How ExamPYQ bundles are delivered: instantly, online, to your library.">
+  <p>Everything on ExamPYQ is digital. Nothing is shipped.</p>
+  <ul>
+    <li>When your payment is confirmed, the bundle unlocks in your library at once, usually within a few seconds.</li>
+    <li>You can read every paper in the bundle on any device by signing in with the same Google account.</li>
+    <li>Papers added to the bundle later appear in your library automatically, at no cost.</li>
+  </ul>
+  <p>If a bundle has not unlocked 10 minutes after payment, email <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a> with the UPI reference number (UTR).</p>
+</Policy>

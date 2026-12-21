@@ -1,0 +1,21 @@
+name: { en: JEE Advanced }
+full_name:
+  en: Joint Entrance Examination (Advanced)
+  hi: संयुक्त प्रवेश परीक्षा (एडवांस्ड)
+body: iit
+category: engineering-entrance
+popularity: 90
+aliases: [jee adv, jee advanced, iit jee advanced, iit, जेईई एडवांस्ड]
+related: [jee-main, gate]
+stages: [question-papers]
+syllabus:
+  summary:
+    en: JEE Advanced has two compulsory papers, each with Physics, Chemistry and Mathematics.
+    hi: जेईई एडवांस्ड में दो अनिवार्य पेपर होते हैं, हर पेपर में भौतिकी, रसायन विज्ञान और गणित।
+  sections:
+    - name: { en: Paper 1 and Paper 2, hi: पेपर 1 और पेपर 2 }
+      topics:
+        - { en: Physics, hi: भौतिकी }
+        - { en: Chemistry, hi: रसायन विज्ञान }
+        - { en: Mathematics, hi: गणित }
+  source_url: https://jeeadv.ac.in/

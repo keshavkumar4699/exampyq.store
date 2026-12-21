@@ -1,0 +1,20 @@
+name: { en: RRB NTPC }
+full_name:
+  en: RRB Non-Technical Popular Categories
+  hi: आरआरबी गैर-तकनीकी लोकप्रिय श्रेणियां
+body: rrb
+category: railways
+popularity: 89
+aliases: [ntpc, rrb ntpc, railway ntpc, railway exam, आरआरबी एनटीपीसी, एनटीपीसी, रेलवे]
+related: [ssc-cgl, ssc-chsl]
+stages: [cbt-1, cbt-2]
+syllabus:
+  summary:
+    en: RRB NTPC has two computer-based tests (CBT 1 and CBT 2), followed by a typing or aptitude test for some posts.
+    hi: आरआरबी एनटीपीसी में दो कंप्यूटर आधारित परीक्षाएं (सीबीटी 1 और सीबीटी 2) होती हैं; कुछ पदों के लिए टाइपिंग या अभिरुचि परीक्षा भी होती है।
+  sections:
+    - name: { en: CBT 1 and CBT 2, hi: सीबीटी 1 और सीबीटी 2 }
+      topics:
+        - { en: Mathematics, hi: गणित }
+        - { en: General Intelligence and Reasoning, hi: सामान्य बुद्धि और तर्क }
+        - { en: General Awareness, hi: सामान्य जागरूकता }

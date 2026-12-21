@@ -1,0 +1,17 @@
+---
+import { langPath, type Lang } from '../i18n/index.ts';
+interface Props { lang: Lang; items: Array<{ name: string; path?: string }> }
+const { lang, items } = Astro.props;
+---
+<nav aria-label="Breadcrumb" class="text-[13px] text-ink-2 mb-3 overflow-x-auto whitespace-nowrap">
+  <ol class="flex items-center gap-1">
+    {items.map((item, i) => (
+      <li class="flex items-center gap-1">
+        {i > 0 && <span aria-hidden="true" class="text-ink-3">/</span>}
+        {item.path && i < items.length - 1
+          ? <a class="hover:text-teal hover:underline" href={langPath(lang, item.path)}>{item.name}</a>
+          : <span aria-current="page">{item.name}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>

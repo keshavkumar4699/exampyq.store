@@ -1,0 +1,26 @@
+name: { en: JEE Main }
+full_name:
+  en: Joint Entrance Examination (Main)
+  hi: संयुक्त प्रवेश परीक्षा (मेन)
+body: nta
+category: engineering-entrance
+popularity: 98
+aliases: [jee, jee mains, jee main, iit jee, nta jee, जेईई, जेईई मेन]
+related: [jee-advanced, neet-ug, gate]
+stages: [paper-1, paper-2]
+syllabus:
+  summary:
+    en: JEE Main Paper 1 is for B.E./B.Tech admissions. Paper 2 is for B.Arch (2A) and B.Planning (2B).
+    hi: जेईई मेन पेपर 1 बी.ई./बी.टेक प्रवेश के लिए है। पेपर 2 बी.आर्क (2A) और बी.प्लानिंग (2B) के लिए है।
+  sections:
+    - name: { en: Paper 1 (B.E./B.Tech), hi: पेपर 1 (बी.ई./बी.टेक) }
+      topics:
+        - { en: Physics, hi: भौतिकी }
+        - { en: Chemistry, hi: रसायन विज्ञान }
+        - { en: Mathematics, hi: गणित }
+    - name: { en: Paper 2 (B.Arch and B.Planning), hi: पेपर 2 (बी.आर्क और बी.प्लानिंग) }
+      topics:
+        - { en: Mathematics, hi: गणित }
+        - { en: Aptitude Test, hi: अभिरुचि परीक्षा }
+        - { en: Drawing Test (B.Arch), hi: ड्रॉइंग टेस्ट (बी.आर्क) }
+        - { en: Planning (B.Planning), hi: प्लानिंग (बी.प्लानिंग) }

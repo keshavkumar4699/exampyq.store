@@ -1,0 +1,131 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import BuyButton from '../components/BuyButton.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icon.astro';
+import { formatDate, langPath, pick, t, type Lang } from '../i18n/index.ts';
+import { bundleTitle, formatPrice, getCatalogue, yearSpan } from '../lib/catalogue.ts';
+import { bundlePath, examPath, sittingPath, syllabusPath } from '../lib/paths.ts';
+import { breadcrumbLd, faqLd, productLd } from '../lib/seo.ts';
+
+interface Props { lang: Lang; id: string }
+const { lang, id } = Astro.props;
+const c = await getCatalogue();
+const bundle = c.bundleById.get(id)!;
+const exam = c.examById.get(bundle.exam)!;
+const examName = pick(exam.data.name, lang);
+const title = bundleTitle(exam, bundle, lang);
+const price = formatPrice(bundle.pricePaise);
+const years = bundle.years ? ` (${yearSpan(bundle.years)})` : '';
+const path = bundlePath(bundle.id);
+const crumbs = [
+  { name: t(lang, 'nav.home'), path: '/' },
+  { name: examName, path: examPath(exam.id) },
+  { name: pick(bundle.name, lang), path },
+];
+const description = t(lang, 'bundle.description', { bundle: title, years, n: bundle.paperCount, price });
+const faq = [
+  { q: t(lang, 'faq.where_q', { exam: title }), a: t(lang, 'faq.where_a', { exam: title, price }) },
+  { q: t(lang, 'faq.pay_q'), a: t(lang, 'faq.pay_a', { price }) },
+  { q: t(lang, 'faq.new_q'), a: t(lang, 'faq.new_a') },
+];
+const includes = [
+  ['bundle.inc_papers', true],
+  ['bundle.inc_keys', bundle.types.has('answer-key')],
+  ['bundle.inc_solutions', bundle.types.has('solutions')],
+  ['bundle.inc_future', true],
+] as const;
+const VISIBLE = 8;
+const first = bundle.sittings.slice(0, VISIBLE);
+const rest = bundle.sittings.slice(VISIBLE);
+const preview = bundle.sittings.find((s) => s.preview.image);
+const jsonld: object[] = [breadcrumbLd(lang, crumbs), faqLd(faq)];
+if (bundle.live) jsonld.push(productLd(lang, { name: title, description, path, sku: bundle.id, pricePaise: bundle.pricePaise }));
+---
+<Base lang={lang} path={path} title={t(lang, 'bundle.title', { bundle: title, years })} description={description}
+  ogType="product" noindex={!bundle.live} withPay jsonld={jsonld}>
+  <Breadcrumbs lang={lang} items={crumbs} />
+  <div class="grid gap-8 lg:grid-cols-[1fr_340px] pb-24 lg:pb-0">
+    <div>
+      <span class="tag mb-2">{t(lang, 'bundle.label')} · {pick(bundle.name, lang)}</span>
+      <h1 class="text-[28px] leading-9 font-semibold">{t(lang, 'exam.h1', { exam: title })}</h1>
+      <p class="text-ink-2 mt-1">
+        {bundle.live
+          ? <>{yearSpan(bundle.years)} · {t(lang, 'bundle.papers', { n: bundle.paperCount })}</>
+          : t(lang, 'bundle.coming_soon')}
+        {bundle.sittings.some((s) => s.example) && <span class="tag tag-muted ml-2">{t(lang, 'common.example')}</span>}
+      </p>
+
+      <section class="card p-4 mt-6" aria-labelledby="inc-title">
+        <h2 id="inc-title" class="font-semibold mb-2">{t(lang, 'bundle.includes', { price })}</h2>
+        <ul class="grid gap-2">
+          {includes.filter(([, on]) => on).map(([key]) => (
+            <li class="flex gap-2"><Icon name="check" class="text-success shrink-0 mt-0.5" />{t(lang, key)}</li>
+          ))}
+          <li class="flex gap-2"><Icon name="check" class="text-success shrink-0 mt-0.5" />
+            <a class="text-teal hover:underline" href={langPath(lang, syllabusPath(exam.id))}>{t(lang, 'bundle.inc_syllabus')}</a>
+          </li>
+        </ul>
+      </section>
+
+      {bundle.live ? (
+        <section class="mt-8" aria-labelledby="years-title">
+          <h2 id="years-title" class="text-[20px] leading-7 font-semibold mb-3">{t(lang, 'bundle.all_years')}</h2>
+          <ul class="card divide-y divide-hairline">
+            {first.map((s) => (
+              <li>
+                <a class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-surface-tint" href={langPath(lang, sittingPath(bundle.id, s.slug))}>
+                  <span class="font-semibold w-12 shrink-0">{s.year}</span>
+                  <span class="flex-1 min-w-0 text-[14px] text-ink-2 truncate">{[s.held_on && formatDate(lang, s.held_on), s.label].filter(Boolean).join(' · ')}</span>
+                  <span class="flex flex-wrap gap-1 w-full pl-15 sm:w-auto sm:pl-0">{s.files.map((f) => <span class="tag tag-muted">{t(lang, `type.${f.type}`)}{f.lang !== 'en' ? ` · ${f.lang.toUpperCase()}` : ''}</span>)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {rest.length > 0 && (
+            <details class="mt-2 group">
+              <summary class="btn btn-ghost cursor-pointer list-none">{t(lang, 'bundle.more_years', { n: bundle.paperCount })}</summary>
+              <ul class="card divide-y divide-hairline mt-2">
+                {rest.map((s) => (
+                  <li><a class="flex items-center gap-3 px-4 py-3 hover:bg-surface-tint" href={langPath(lang, sittingPath(bundle.id, s.slug))}>
+                    <span class="font-semibold w-12 shrink-0">{s.year}</span>
+                    <span class="flex-1 text-[14px] text-ink-2 truncate">{[s.held_on && formatDate(lang, s.held_on), s.label].filter(Boolean).join(' · ')}</span>
+                  </a></li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </section>
+      ) : (
+        <section class="mt-8 card p-4">
+          <p>{t(lang, 'bundle.coming_soon_body')}</p>
+          <button type="button" class="btn btn-secondary mt-3" data-request-paper data-query={title}>{t(lang, 'search.request')}</button>
+          <p class="status mt-2" data-request-status role="status" aria-live="polite"></p>
+        </section>
+      )}
+
+      <Faq title={t(lang, 'exam.faq')} items={faq} />
+    </div>
+
+    <aside class="lg:sticky lg:top-24 self-start grid gap-4">
+      {preview?.preview.image && (
+        <figure class="card overflow-hidden">
+          <img src={`/${preview.preview.image}`} alt={`${title} ${preview.year}`} loading="lazy" width="340" height="440" class="w-full h-auto" />
+          <figcaption class="px-4 py-2 text-[13px] text-ink-2">{t(lang, 'bundle.first_free')}</figcaption>
+        </figure>
+      )}
+      {bundle.live && (
+        <div class="fixed lg:static bottom-0 inset-x-0 z-20 lg:z-auto bg-surface lg:bg-transparent border-t lg:border-0 border-hairline p-3 lg:p-0 shadow-float lg:shadow-none" data-buy-bar>
+          <div class="mx-auto max-w-5xl flex lg:flex-col items-center lg:items-stretch gap-3 lg:card lg:p-4">
+            <div class="lg:mb-1">
+              <p class="text-[22px] leading-7 font-semibold">₹{price}</p>
+              <p class="text-[12px] text-ink-2">{t(lang, 'bundle.one_payment')}</p>
+            </div>
+            <BuyButton lang={lang} exam={exam} bundle={bundle} class="flex-1 lg:w-full" />
+          </div>
+        </div>
+      )}
+    </aside>
+  </div>
+</Base>

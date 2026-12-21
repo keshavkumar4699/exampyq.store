@@ -1,0 +1,25 @@
+---
+import { langPath, t, LANG_META, type Lang } from '../i18n/index.ts';
+import Icon from './Icon.astro';
+import SearchBox from './SearchBox.astro';
+interface Props { lang: Lang; showSearch?: boolean }
+const { lang, showSearch = true } = Astro.props;
+---
+<header class="sticky top-0 z-30 border-b border-hairline bg-canvas/90 backdrop-blur supports-[backdrop-filter]:bg-canvas/75" style="view-transition-name: site-header">
+  <div class="mx-auto max-w-5xl px-4 h-16 flex items-center gap-3">
+    <a href={langPath(lang, '/')} class="flex items-center gap-2 font-semibold text-[17px] shrink-0" aria-label="ExamPYQ home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--color-teal)"/><path d="M9 8.5h9.5a5.5 5.5 0 0 1 0 11H13v4H9zM13 12v4h5.3a2 2 0 0 0 0-4z" fill="var(--color-on-teal)"/></svg>
+      <span lang="en">ExamPYQ</span>
+    </a>
+    {showSearch && <div class="hidden sm:block flex-1 max-w-md"><SearchBox lang={lang} id="hq" /></div>}
+    <div class="ml-auto flex items-center gap-1">
+      {showSearch && <a href={langPath(lang, '/search/')} class="sm:hidden btn btn-ghost px-3" aria-label={t(lang, 'nav.search')}><Icon name="search" /></a>}
+      <button type="button" class="btn btn-ghost px-3" data-open-lang aria-haspopup="dialog" aria-label={t(lang, 'nav.language')}>
+        <Icon name="globe" /><span class="text-[14px]">{LANG_META[lang].native}</span>
+      </button>
+      <a href={langPath(lang, '/library/')} class="btn btn-secondary min-h-10 px-4" data-account-button>
+        <span data-account-label>{t(lang, 'nav.sign_in')}</span>
+      </a>
+    </div>
+  </div>
+</header>

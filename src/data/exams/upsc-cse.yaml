@@ -1,0 +1,29 @@
+name: { en: UPSC CSE }
+full_name:
+  en: UPSC Civil Services Examination
+  hi: यूपीएससी सिविल सेवा परीक्षा
+body: upsc
+category: civil-services
+popularity: 94
+aliases: [upsc, ias, civil services, cse, upsc prelims, upsc mains, यूपीएससी, आईएएस, सिविल सेवा]
+related: [ssc-cgl]
+stages: [prelims, mains]
+syllabus:
+  summary:
+    en: The Civil Services Examination has a Preliminary exam (two objective papers) and a Main exam (nine written papers), followed by an interview.
+    hi: सिविल सेवा परीक्षा में प्रारंभिक परीक्षा (दो वस्तुनिष्ठ प्रश्नपत्र) और मुख्य परीक्षा (नौ लिखित प्रश्नपत्र) होती है, जिसके बाद साक्षात्कार होता है।
+  sections:
+    - name: { en: Prelims, hi: प्रारंभिक परीक्षा }
+      topics:
+        - { en: General Studies Paper I, hi: सामान्य अध्ययन प्रश्नपत्र I }
+        - { en: General Studies Paper II (CSAT), hi: सामान्य अध्ययन प्रश्नपत्र II (सीसैट) }
+    - name: { en: Mains, hi: मुख्य परीक्षा }
+      topics:
+        - { en: Essay, hi: निबंध }
+        - { en: "General Studies I: Indian heritage and culture, history and geography of the world and society", hi: "सामान्य अध्ययन I: भारतीय विरासत और संस्कृति, विश्व और समाज का इतिहास और भूगोल" }
+        - { en: "General Studies II: Governance, Constitution, polity, social justice and international relations", hi: "सामान्य अध्ययन II: शासन, संविधान, राजव्यवस्था, सामाजिक न्याय और अंतरराष्ट्रीय संबंध" }
+        - { en: "General Studies III: Technology, economic development, biodiversity, environment, security and disaster management", hi: "सामान्य अध्ययन III: प्रौद्योगिकी, आर्थिक विकास, जैव विविधता, पर्यावरण, सुरक्षा और आपदा प्रबंधन" }
+        - { en: "General Studies IV: Ethics, integrity and aptitude", hi: "सामान्य अध्ययन IV: नीतिशास्त्र, सत्यनिष्ठा और अभिरुचि" }
+        - { en: Indian language and English (qualifying), hi: भारतीय भाषा और अंग्रेज़ी (क्वालिफाइंग) }
+        - { en: "Optional subject, Papers I and II", hi: "वैकल्पिक विषय, प्रश्नपत्र I और II" }
+  source_url: https://upsc.gov.in/
