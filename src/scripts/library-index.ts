@@ -1,5 +1,11 @@
+import type { Skin } from '../lib/cover.ts';
+
 export interface LibraryBundle {
   n: Record<string, string>;
+  /** Exam and stage, for the cover. */
+  x: Record<string, string>;
+  t: Record<string, string>;
+  skin: Skin;
   u: string;
   y: [number, number] | null;
   s: Array<{

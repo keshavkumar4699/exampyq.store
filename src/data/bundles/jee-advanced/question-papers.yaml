@@ -3,5 +3,6 @@
 exam: jee-advanced
 stage: question-papers
 name: { en: "Paper 1 and Paper 2", hi: "पेपर 1 और पेपर 2" }
+art: prism
 price_paise: 10000
 sittings: []

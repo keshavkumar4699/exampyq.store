@@ -1,7 +1,7 @@
 // What the library and reader need to show owned bundles: titles and files.
 // File ids are not secret; /api/files checks ownership on every request.
 import type { APIRoute } from 'astro';
-import { LANGS } from '../i18n/index.ts';
+import { LANGS, pick, type Lang } from '../i18n/index.ts';
 import { bundleTitle, getCatalogue } from '../lib/catalogue.ts';
 import { bundlePath } from '../lib/paths.ts';
 
@@ -12,10 +12,12 @@ export const GET: APIRoute = async () => {
   const bundles: Record<string, unknown> = {};
   for (const exam of c.exams) {
     for (const b of exam.bundles) {
-      const n: Record<string, string> = {};
-      for (const lang of LANGS) n[lang] = bundleTitle(exam, b, lang);
+      const names = (make: (lang: Lang) => string) => Object.fromEntries(LANGS.map((lang) => [lang, make(lang)]));
       bundles[b.id] = {
-        n,
+        n: names((lang) => bundleTitle(exam, b, lang)),
+        x: names((lang) => pick(exam.data.name, lang)),
+        t: names((lang) => pick(b.name, lang)),
+        skin: b.skin,
         u: bundlePath(b.id),
         y: b.years ? [b.years.from, b.years.to] : null,
         s: b.sittings.map((s) => ({

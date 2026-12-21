@@ -1,7 +1,7 @@
 // The static search index, fetched by the search box on first focus.
 import type { APIRoute } from 'astro';
 import { LANGS, pick } from '../i18n/index.ts';
-import { getCatalogue } from '../lib/catalogue.ts';
+import { formatPrice, getCatalogue } from '../lib/catalogue.ts';
 import { bundlePath, examPath, sittingPath } from '../lib/paths.ts';
 import type { IndexEntry, SearchIndex } from '../lib/search.ts';
 
@@ -33,6 +33,7 @@ export const GET: APIRoute = async () => {
       u: examPath(exam.id),
       ...(exam.years && { y: [exam.years.from, exam.years.to] as [number, number] }),
       c: exam.paperCount,
+      s: exam.skin,
     });
     for (const bundle of exam.bundles) {
       entries.push({
@@ -46,6 +47,9 @@ export const GET: APIRoute = async () => {
         c: bundle.paperCount,
         l: bundle.live,
         e: exam.id,
+        s: bundle.skin,
+        t: names((l) => pick(bundle.name, l)),
+        r: formatPrice(bundle.pricePaise),
       });
       for (const s of bundle.sittings) {
         entries.push({

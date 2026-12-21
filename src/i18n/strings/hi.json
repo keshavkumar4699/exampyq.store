@@ -30,7 +30,7 @@
   "search.title": "प्रश्न पत्र खोजें",
   "search.looking": "“{q}” खोज रहे हैं…",
   "search.found": "“{q}” के लिए {n} परिणाम",
-  "search.found_exam": "{exam}: {bundles} बंडल, {from}–{to} के प्रश्न पत्र",
+  "search.found_exam": "{exam}: {n} बंडल, {from}–{to} के प्रश्न पत्र",
   "search.none": "“{q}” के प्रश्न पत्र अभी नहीं हैं। अनुरोध करें, हम जोड़ देंगे।",
   "search.request": "यह प्रश्न पत्र मांगें",
   "search.requesting": "आपका अनुरोध भेज रहे हैं…",
@@ -180,5 +180,18 @@
   "bundle.title": "{bundle} पिछले वर्ष के प्रश्न पत्र{years} PDF उत्तर कुंजी सहित",
   "bundle.description": "{bundle} के सभी पिछले वर्ष के प्रश्न पत्र{years} एक बंडल में: {n} प्रश्न पत्र, जहां जारी हुई वहां उत्तर कुंजी सहित। ₹{price}, एक भुगतान, तुरंत एक्सेस।",
   "reader.page": "पेज {n} / {total}",
-  "exam.bundle_count": "{n} बंडल"
+  "exam.bundle_count": "{n} बंडल",
+  "common.all": "सभी",
+  "common.previous": "पिछला",
+  "common.next": "अगला",
+  "home.featured": "चुनिंदा बंडल",
+  "filter.title": "फ़िल्टर",
+  "filter.category": "श्रेणी",
+  "filter.body": "आयोजक",
+  "spec.years": "वर्ष",
+  "spec.papers": "प्रश्न पत्र",
+  "spec.format": "फ़ॉर्मेट",
+  "spec.languages": "भाषाएं",
+  "paper.more_questions": "पूरे प्रश्न पत्र में {n} और प्रश्न",
+  "footer.disclaimer": "ExamPYQ किसी भी परीक्षा संस्था से संबद्ध या समर्थित नहीं है। नाम और लोगो उनके स्वामियों के हैं और केवल यह दिखाते हैं कि प्रश्न पत्र किस परीक्षा का है।"
 }

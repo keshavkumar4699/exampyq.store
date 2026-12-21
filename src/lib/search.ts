@@ -2,6 +2,8 @@
 // Relevance: how well the words match (exact > prefix > typo), boosted by how
 // popular the exam is, like views on a video. No server, no cost.
 
+import type { Skin } from './cover.ts';
+
 export type Kind = 'exam' | 'bundle' | 'paper';
 
 export interface IndexEntry {
@@ -23,6 +25,12 @@ export interface IndexEntry {
   l?: boolean;
   /** Parent exam id (bundles and papers). */
   e?: string;
+  /** Cover (exams and bundles; a paper uses its bundle's). */
+  s?: Skin;
+  /** Stage name by language, printed on the cover (bundles). */
+  t?: Record<string, string>;
+  /** Price in rupees (bundles). */
+  r?: string;
 }
 
 export interface SearchIndex {
@@ -159,4 +167,11 @@ export function search(index: SearchIndex, query: string, limit = 30): Hit[] {
 
 export function displayName(entry: IndexEntry, lang: string): string {
   return entry.n[lang] ?? entry.n.en;
+}
+
+/** The cover for a result. A paper uses the cover of the bundle it is in. */
+export function skinOf(index: SearchIndex, entry: IndexEntry): Skin | undefined {
+  if (entry.s) return entry.s;
+  const bundleId = entry.id.slice(0, entry.id.lastIndexOf('/'));
+  return index.entries.find((x) => x.k === 'bundle' && x.id === bundleId)?.s;
 }

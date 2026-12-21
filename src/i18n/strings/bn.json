@@ -30,7 +30,7 @@
   "search.title": "প্রশ্নপত্র খুঁজুন",
   "search.looking": "“{q}” খোঁজা হচ্ছে…",
   "search.found": "“{q}”-এর জন্য {n}টি ফলাফল",
-  "search.found_exam": "{exam}: {bundles}টি বান্ডেল, {from}–{to} সালের প্রশ্নপত্র",
+  "search.found_exam": "{exam}: {n}টি বান্ডেল, {from}–{to} সালের প্রশ্নপত্র",
   "search.none": "“{q}”-এর প্রশ্নপত্র এখনও নেই। অনুরোধ করুন, আমরা যোগ করব।",
   "search.request": "এই প্রশ্নপত্র চান",
   "search.requesting": "আপনার অনুরোধ পাঠানো হচ্ছে…",
@@ -180,5 +180,18 @@
   "bundle.title": "{bundle} বিগত বছরের প্রশ্নপত্র{years} PDF উত্তরমালা সহ",
   "bundle.description": "{bundle}-এর সব বিগত বছরের প্রশ্নপত্র{years} একটি বান্ডেলে: {n}টি প্রশ্নপত্র, যেখানে প্রকাশিত সেখানে উত্তরমালা সহ। ₹{price}, একবার পেমেন্ট, সঙ্গে সঙ্গে অ্যাক্সেস।",
   "reader.page": "পৃষ্ঠা {n} / {total}",
-  "exam.bundle_count": "{n}টি বান্ডেল"
+  "exam.bundle_count": "{n}টি বান্ডেল",
+  "common.all": "সব",
+  "common.previous": "আগের",
+  "common.next": "পরের",
+  "home.featured": "বাছাই করা বান্ডেল",
+  "filter.title": "ফিল্টার",
+  "filter.category": "বিভাগ",
+  "filter.body": "আয়োজক",
+  "spec.years": "বছর",
+  "spec.papers": "প্রশ্নপত্র",
+  "spec.format": "ফরম্যাট",
+  "spec.languages": "ভাষা",
+  "paper.more_questions": "সম্পূর্ণ প্রশ্নপত্রে আরও {n}টি প্রশ্ন",
+  "footer.disclaimer": "ExamPYQ কোনো পরীক্ষা সংস্থার সঙ্গে যুক্ত নয়, তাদের অনুমোদিতও নয়। নাম ও লোগো সংশ্লিষ্ট মালিকদের; প্রশ্নপত্রটি কোন পরীক্ষার, শুধু তা দেখাতেই ব্যবহার করা হয়েছে।"
 }

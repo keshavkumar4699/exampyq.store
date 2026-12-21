@@ -3,6 +3,7 @@
 exam: neet-ug
 stage: question-papers
 name: { en: "All papers", hi: "सभी प्रश्नपत्र" }
+art: neet
 price_paise: 10000
 sittings:
   # Example rows for local testing (example: true). Left out of real builds.

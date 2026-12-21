@@ -3,5 +3,6 @@
 exam: rrb-ntpc
 stage: cbt-2
 name: { en: "CBT 2", hi: "सीबीटी 2" }
+art: signal
 price_paise: 10000
 sittings: []

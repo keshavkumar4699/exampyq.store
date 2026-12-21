@@ -1,19 +1,32 @@
 ---
 import Base from '../layouts/Base.astro';
-import SearchBox from '../components/SearchBox.astro';
+import ExamCard from '../components/ExamCard.astro';
 import StatusLine from '../components/StatusLine.astro';
+import art from '../assets/art.svg?url';
 import { t, type Lang } from '../i18n/index.ts';
+import { getCatalogue } from '../lib/catalogue.ts';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const { exams } = await getCatalogue();
 ---
-<Base lang={lang} path="/search/" title={`${t(lang, 'search.title')} | ExamPYQ`} description={t(lang, 'site.tagline')} noindex showHeaderSearch={false} withPay>
+<Base lang={lang} path="/search/" title={`${t(lang, 'search.title')} | ExamPYQ`} description={t(lang, 'site.tagline')} noindex searchId="search-q" withPay>
   <h1 class="sr-only">{t(lang, 'search.title')}</h1>
-  <div class="max-w-2xl"><SearchBox lang={lang} id="search-q" autofocus /></div>
-  <StatusLine id="search-status" class="mt-4" state="waiting" text={t(lang, 'search.prompt')} />
-  <div data-search-results class="mt-4 grid gap-8"></div>
-  <div data-search-request hidden class="mt-4">
-    <button type="button" class="btn btn-secondary" data-request-paper>{t(lang, 'search.request')}</button>
+  <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 min-h-11">
+    <StatusLine id="search-status" class="text-[19px]" state="waiting" text={t(lang, 'search.prompt')} />
+    <div class="swipe gap-1 max-sm:-mx-4 max-sm:px-4 max-sm:w-screen" role="group" aria-label={t(lang, 'filter.title')} data-search-kinds hidden></div>
   </div>
-  <noscript><p class="mt-4 text-ink-2">{t(lang, 'search.prompt')}</p></noscript>
+  <div data-search-results class="mt-5"></div>
+  <div data-search-request hidden class="mt-6 card p-6 sm:p-10 text-center grid justify-items-center gap-5">
+    <svg width="150" height="150" aria-hidden="true" style="--a:var(--color-price)" viewBox="0 0 200 200"><use href={`${art}#stopwatch`}></use></svg>
+    <button type="button" class="btn btn-solid" data-request-paper>{t(lang, 'search.request')}</button>
+  </div>
+  {/* Somewhere to go when nothing is typed or nothing matches. */}
+  <section data-search-browse hidden class="mt-10 sm:mt-14">
+    <h2 class="display display-md mb-5">{t(lang, 'home.launch_exams')}</h2>
+    <div class="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+      {exams.map((exam) => <ExamCard lang={lang} exam={exam} />)}
+    </div>
+  </section>
+  <noscript><p class="mt-4">{t(lang, 'search.prompt')}</p></noscript>
 </Base>

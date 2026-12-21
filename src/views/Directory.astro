@@ -1,10 +1,14 @@
 ---
-// /exams/ (all categories), /exams/<category>/ and /<body>/ pages.
+// /exams/ (every exam), /exams/<category>/ and /<body>/ pages.
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import ExamCard from '../components/ExamCard.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Icon from '../components/Icon.astro';
+import { tie } from '../i18n/fill.ts';
 import { langPath, listJoin, pick, t, type Lang } from '../i18n/index.ts';
-import { getCatalogue } from '../lib/catalogue.ts';
+import { bodySkin, getCatalogue } from '../lib/catalogue.ts';
+import { logo, thumb } from '../lib/cover.ts';
 import { bodyPath, categoryPath, examPath } from '../lib/paths.ts';
 import { breadcrumbLd, itemListLd } from '../lib/seo.ts';
 
@@ -13,49 +17,95 @@ const { lang, kind, id } = Astro.props;
 const c = await getCatalogue();
 const home = { name: t(lang, 'nav.home'), path: '/' };
 const all = { name: t(lang, 'nav.exams'), path: '/exams/' };
+const names = (list: typeof c.exams) => listJoin(lang, list.map((e) => pick(e.data.name, lang)));
 
+const category = kind === 'category' ? c.categories.find((x) => x.id === id)! : undefined;
+const body = kind === 'body' ? c.bodies.find((x) => x.id === id)! : undefined;
 let title: string, description: string, h1: string, path: string, crumbs: Array<{ name: string; path: string }>;
-let groups: Array<{ name: string; href?: string; exams: typeof c.exams }>;
+let exams = c.exams;
 
-if (kind === 'exams') {
+if (category) {
+  const name = pick(category.name, lang);
+  exams = category.exams;
+  path = categoryPath(category.id);
+  h1 = name;
+  title = t(lang, 'category.title', { category: name });
+  description = t(lang, 'category.description', { category: name, exams: names(exams) });
+  crumbs = [home, all, { name, path }];
+} else if (body) {
+  const name = `${pick(body.name, lang)} (${body.short})`;
+  exams = body.exams;
+  path = bodyPath(body.id);
+  h1 = name;
+  title = t(lang, 'body.title', { body: body.short });
+  description = t(lang, 'body.description', { body: name, exams: names(exams) });
+  crumbs = [home, all, { name: body.short, path }];
+} else {
   path = '/exams/';
   h1 = t(lang, 'exams.h1');
   title = t(lang, 'exams.title');
   description = t(lang, 'exams.description');
   crumbs = [home, all];
-  groups = c.categories.filter((x) => x.exams.length).map((x) => ({ name: pick(x.name, lang), href: categoryPath(x.id), exams: x.exams }));
-} else if (kind === 'category') {
-  const cat = c.categories.find((x) => x.id === id)!;
-  const name = pick(cat.name, lang);
-  path = categoryPath(cat.id);
-  h1 = name;
-  title = t(lang, 'category.title', { category: name });
-  description = t(lang, 'category.description', { category: name, exams: listJoin(lang, cat.exams.map((e) => pick(e.data.name, lang))) });
-  crumbs = [home, all, { name, path }];
-  groups = [{ name: '', exams: cat.exams }];
-} else {
-  const body = c.bodies.find((x) => x.id === id)!;
-  const name = `${pick(body.name, lang)} (${body.short})`;
-  path = bodyPath(body.id);
-  h1 = name;
-  title = t(lang, 'body.title', { body: body.short });
-  description = t(lang, 'body.description', { body: name, exams: listJoin(lang, body.exams.map((e) => pick(e.data.name, lang))) });
-  crumbs = [home, all, { name: body.short, path }];
-  groups = [{ name: '', exams: body.exams }];
 }
-const listed = groups.flatMap((g) => g.exams);
+const skin = body && bodySkin(body);
+const categories = c.categories.filter((x) => x.exams.length);
+const bodies = c.bodies.filter((x) => x.exams.length);
 ---
-<Base lang={lang} path={path} title={title} description={description}
-  jsonld={[breadcrumbLd(lang, crumbs), itemListLd(lang, listed.map((e) => ({ name: pick(e.data.name, lang), path: examPath(e.id) })))]}>
-  <Breadcrumbs lang={lang} items={crumbs} />
-  <h1 class="text-[28px] leading-9 font-semibold">{h1}</h1>
-  <p class="text-ink-2 mt-1">{t(lang, 'exams.count', { n: listed.length })}</p>
-  {groups.map((g) => (
-    <section class="mt-8">
-      {g.name && <h2 class="text-[20px] leading-7 font-semibold mb-3"><a class="hover:text-teal" href={langPath(lang, g.href!)}>{g.name}</a></h2>}
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {g.exams.map((exam) => <ExamCard lang={lang} exam={exam} />)}
+<Base lang={lang} path={path} title={title} description={description} band={category?.color} active={category?.id ?? (kind === 'exams' ? 'all' : undefined)} withPay={kind !== 'exams'}
+  jsonld={[breadcrumbLd(lang, crumbs), itemListLd(lang, exams.map((e) => ({ name: pick(e.data.name, lang), path: examPath(e.id) })))]}>
+  <div slot="head" class="pt-2 pb-8 sm:pb-12">
+    <Breadcrumbs lang={lang} items={crumbs} class="mb-5" />
+    <div class="flex items-center gap-5">
+      {skin && <span class="tile size-24 sm:size-32 shrink-0" set:html={logo(skin, pick(body.name, lang), true)} />}
+      <div>
+        <h1 class="display display-lg">{h1}</h1>
+        <p class="mt-3">{t(lang, 'exams.count', { n: exams.length })}</p>
       </div>
-    </section>
-  ))}
+    </div>
+  </div>
+
+  {kind === 'exams' ? (
+    <div class="grid gap-6 lg:grid-cols-[280px_1fr] lg:gap-10 items-start">
+      <aside>
+        <details class="card lg:hidden group">
+          <summary class="flex items-center justify-between min-h-13 px-4 list-none [&::-webkit-details-marker]:hidden">{t(lang, 'filter.title')}<Icon name="chevron" class="transition-transform group-open:rotate-180" /></summary>
+          <ul class="rows border-t">
+            {categories.map((x) => <li><a class="row-link flex items-center gap-3 px-4 min-h-12" href={langPath(lang, categoryPath(x.id))}><span class="bubble" style={`background-color:${x.color}`}></span>{pick(x.name, lang)}<span class="ml-auto">{x.exams.length}</span></a></li>)}
+          </ul>
+        </details>
+        <div class="hidden lg:block card rows">
+          <section>
+            <h2 class="px-4 py-3.5 font-semibold border-b">{t(lang, 'filter.category')}</h2>
+            <ul class="py-2">
+              {categories.map((x) => <li><a class="row-link flex items-center gap-3 px-4 min-h-11" href={langPath(lang, categoryPath(x.id))}><span class="bubble" style={`background-color:${x.color}`}></span>{pick(x.name, lang)}<span class="ml-auto text-ink-2">{x.exams.length}</span></a></li>)}
+            </ul>
+          </section>
+          <section>
+            <h2 class="px-4 py-3.5 font-semibold border-b">{t(lang, 'filter.body')}</h2>
+            <ul class="py-2">
+              {bodies.map((x) => <li><a class="row-link flex items-center gap-3 px-4 min-h-11" href={langPath(lang, bodyPath(x.id))}>{x.logo && <span class="tile size-6 rounded-full shrink-0" set:html={logo(bodySkin(x))} />}{x.short}<span class="ml-auto text-ink-2">{x.exams.length}</span></a></li>)}
+            </ul>
+          </section>
+        </div>
+      </aside>
+      <div class="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3">
+        {exams.map((exam) => <ExamCard lang={lang} exam={exam} heading="h2" />)}
+      </div>
+    </div>
+  ) : (
+    exams.map((exam, i) => (
+      <section class:list={[i > 0 && 'mt-14 sm:mt-20']} aria-labelledby={`${exam.id}-title`}>
+        <h2 id={`${exam.id}-title`} class="mb-5">
+          <a class="group inline-flex items-center gap-4" href={langPath(lang, examPath(exam.id))}>
+            <Fragment set:html={thumb(exam.skin)} />
+            <span class="display display-md group-hover:underline decoration-2 underline-offset-4">{tie(pick(exam.data.name, lang))}</span>
+            <Icon name="arrow" class="transition-transform group-hover:translate-x-1" />
+          </a>
+        </h2>
+        <div class="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+          {exam.bundles.map((bundle) => <ProductCard lang={lang} exam={exam} bundle={bundle} />)}
+        </div>
+      </section>
+    ))
+  )}
 </Base>

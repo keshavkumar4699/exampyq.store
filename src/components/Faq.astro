@@ -1,17 +1,18 @@
 ---
-interface Props { title: string; items: Array<{ q: string; a: string }> }
-const { title, items } = Astro.props;
+import Icon from './Icon.astro';
+interface Props { title: string; items: Array<{ q: string; a: string }>; class?: string }
+const { title, items, class: cls = '' } = Astro.props;
 ---
-<section class="mt-10" aria-labelledby="faq-title">
-  <h2 id="faq-title" class="text-[20px] leading-7 font-semibold mb-3">{title}</h2>
-  <div class="card divide-y divide-hairline">
+<section class:list={['grid gap-5 lg:grid-cols-[1fr_2fr] lg:gap-12', cls]} aria-labelledby="faq-title" id="faq">
+  <h2 id="faq-title" class="display display-md">{title}</h2>
+  <div class="card rows">
     {items.map((item) => (
-      <details class="group px-4">
-        <summary class="flex items-center justify-between gap-4 min-h-14 cursor-pointer list-none font-medium">
+      <details class="group">
+        <summary class="row-link flex items-center justify-between gap-4 min-h-16 px-4 sm:px-6 py-3 list-none font-semibold [&::-webkit-details-marker]:hidden">
           <span>{item.q}</span>
-          <span class="text-ink-3 transition-transform duration-200 group-open:rotate-180">▾</span>
+          <Icon name="chevron" class="shrink-0 transition-transform duration-200 group-open:rotate-180" />
         </summary>
-        <p class="pb-4 text-ink-2">{item.a}</p>
+        <p class="px-4 sm:px-6 pb-5 max-w-[65ch]">{item.a}</p>
       </details>
     ))}
   </div>

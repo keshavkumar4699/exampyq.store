@@ -3,5 +3,6 @@
 exam: cbse-12
 stage: business-studies
 name: { en: "Business Studies", hi: "व्यवसाय अध्ययन" }
+art: business-studies
 price_paise: 10000
 sittings: []

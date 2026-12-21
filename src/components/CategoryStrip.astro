@@ -1,0 +1,17 @@
+---
+// All · School boards · Engineering … The page you are on gets the outlined pill.
+import { langPath, pick, t, type Lang } from '../i18n/index.ts';
+import { getCatalogue } from '../lib/catalogue.ts';
+import { categoryPath } from '../lib/paths.ts';
+interface Props { lang: Lang; active?: string; onColor?: boolean; rule?: boolean }
+const { lang, active, onColor = false, rule = true } = Astro.props;
+const { categories } = await getCatalogue();
+---
+<nav aria-label={t(lang, 'home.categories')} class:list={['band', onColor && 'on-color', rule && 'rule']} data-strip>
+  <ul class="wrap swipe gap-1 pb-4 pt-0.5">
+    <li><a class="pill" href={langPath(lang, '/exams/')} aria-current={active === 'all' ? 'page' : undefined}>{t(lang, 'common.all')}</a></li>
+    {categories.filter((c) => c.exams.length).map((c) => (
+      <li><a class="pill" href={langPath(lang, categoryPath(c.id))} aria-current={active === c.id ? 'page' : undefined}>{pick(c.name, lang)}</a></li>
+    ))}
+  </ul>
+</nav>

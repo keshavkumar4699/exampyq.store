@@ -1,45 +1,49 @@
 ---
 import Base from '../layouts/Base.astro';
 import StatusLine from '../components/StatusLine.astro';
-import { LANGS, LANG_META, t, type Lang } from '../i18n/index.ts';
+import { LANGS, LANG_META, langPath, t, type Lang } from '../i18n/index.ts';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const row = 'grid gap-3 md:grid-cols-[1fr_2fr] md:gap-10 p-5 sm:p-7';
 ---
 <Base lang={lang} path="/account/" title={`${t(lang, 'account.title')} | ExamPYQ`} description={t(lang, 'site.tagline')} noindex>
-  <h1 class="text-[28px] leading-9 font-semibold">{t(lang, 'account.h1')}</h1>
-  <StatusLine id="account-status" class="mt-3" text={t(lang, 'common.loading')} />
-  <div data-account-signin hidden class="mt-6 card p-5 max-w-md">
-    <p class="mb-3">{t(lang, 'library.sign_in')}</p>
+  <div slot="head" class="pt-2 pb-8 sm:pb-10 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="display display-lg">{t(lang, 'account.h1')}</h1>
+      <StatusLine id="account-status" class="mt-4" text={t(lang, 'common.loading')} />
+    </div>
+    <a href={langPath(lang, '/library/')} class="btn btn-line">{t(lang, 'nav.library')}</a>
+  </div>
+  <div data-account-signin hidden class="card shadow-hard p-6 sm:p-8 max-w-md">
+    <p class="mb-5 text-[19px]">{t(lang, 'library.sign_in')}</p>
     <div data-gsi-button class="min-h-11"></div>
   </div>
-  <div data-account-body hidden class="mt-6 grid gap-4 max-w-xl">
-    <section class="card p-4">
-      <p class="text-[13px] text-ink-2">{t(lang, 'account.email')}</p>
-      <p class="font-medium break-all" data-account-email></p>
+  <div data-account-body hidden class="card rows">
+    <section class={row}>
+      <h2 class="display display-sm">{t(lang, 'account.email')}</h2>
+      <p class="break-all" data-account-email></p>
     </section>
-    <section class="card p-4">
-      <label for="account-lang" class="text-[13px] text-ink-2">{t(lang, 'account.language')}</label>
-      <select id="account-lang" class="input mt-1" data-account-lang>
-        {LANGS.map((l) => <option value={l} selected={l === lang}>{LANG_META[l].native} · {LANG_META[l].english}</option>)}
+    <section class={row}>
+      <h2 class="display display-sm"><label for="account-lang">{t(lang, 'account.language')}</label></h2>
+      <select id="account-lang" class="field max-w-sm" data-account-lang>
+        {LANGS.map((l) => <option value={l} selected={l === lang}>{l === 'en' ? 'English' : `${LANG_META[l].native} · ${LANG_META[l].english}`}</option>)}
       </select>
     </section>
-    <section class="card p-4">
-      <fieldset>
-        <legend class="text-[13px] text-ink-2 mb-2">{t(lang, 'account.theme')}</legend>
-        <div class="flex gap-2">
-          {(['system', 'light', 'dark'] as const).map((v) => (
-            <label class="chip cursor-pointer has-[:checked]:bg-surface-tint has-[:checked]:text-teal">
-              <input type="radio" name="theme" value={v} class="sr-only" data-theme-choice />{t(lang, `account.theme_${v}`)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+    <section class={row}>
+      <h2 class="display display-sm" id="theme-title">{t(lang, 'account.theme')}</h2>
+      <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="theme-title">
+        {(['system', 'light', 'dark'] as const).map((v) => (
+          <label class="pill">
+            <input type="radio" name="theme" value={v} class="sr-only" data-theme-choice /><span class="bubble" aria-hidden="true"></span>{t(lang, `account.theme_${v}`)}
+          </label>
+        ))}
+      </div>
     </section>
-    <section class="card p-4">
-      <h2 class="font-semibold mb-2">{t(lang, 'account.purchases')}</h2>
-      <ul data-account-purchases class="grid gap-2 text-[14px]"></ul>
+    <section class={row}>
+      <h2 class="display display-sm">{t(lang, 'account.purchases')}</h2>
+      <ul data-account-purchases class="rows -my-3 [&>li]:py-3"></ul>
     </section>
-    <button type="button" class="btn btn-secondary justify-self-start" data-sign-out>{t(lang, 'nav.sign_out')}</button>
+    <div class="p-5 sm:p-7"><button type="button" class="btn btn-line" data-sign-out>{t(lang, 'nav.sign_out')}</button></div>
   </div>
 </Base>

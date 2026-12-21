@@ -11,19 +11,7 @@ import ml from './strings/ml.json';
 
 import { DEFAULT_LANG, isLang, type Lang } from './langs.ts';
 
-export { LANGS, DEFAULT_LANG, isLang, type Lang } from './langs.ts';
-
-export const LANG_META: Record<Lang, { native: string; english: string; hreflang: string }> = {
-  en: { native: 'English', english: 'English', hreflang: 'en-IN' },
-  hi: { native: 'हिन्दी', english: 'Hindi', hreflang: 'hi-IN' },
-  bn: { native: 'বাংলা', english: 'Bengali', hreflang: 'bn-IN' },
-  mr: { native: 'मराठी', english: 'Marathi', hreflang: 'mr-IN' },
-  te: { native: 'తెలుగు', english: 'Telugu', hreflang: 'te-IN' },
-  ta: { native: 'தமிழ்', english: 'Tamil', hreflang: 'ta-IN' },
-  gu: { native: 'ગુજરાતી', english: 'Gujarati', hreflang: 'gu-IN' },
-  kn: { native: 'ಕನ್ನಡ', english: 'Kannada', hreflang: 'kn-IN' },
-  ml: { native: 'മലയാളം', english: 'Malayalam', hreflang: 'ml-IN' },
-};
+export { LANGS, LANG_META, DEFAULT_LANG, isLang, type Lang } from './langs.ts';
 
 export { fill };
 export type Key = keyof typeof en;

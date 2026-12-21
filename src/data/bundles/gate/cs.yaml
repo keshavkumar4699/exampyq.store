@@ -3,5 +3,6 @@
 exam: gate
 stage: cs
 name: { en: "Computer Science and IT (CS)", hi: "कंप्यूटर साइंस और आईटी (CS)" }
+art: cs
 price_paise: 10000
 sittings: []

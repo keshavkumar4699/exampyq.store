@@ -3,5 +3,6 @@
 exam: cbse-10
 stage: science
 name: { en: "Science", hi: "विज्ञान" }
+art: chemistry
 price_paise: 10000
 sittings: []

@@ -3,5 +3,6 @@
 exam: cbse-12
 stage: chemistry
 name: { en: "Chemistry", hi: "रसायन विज्ञान" }
+art: chemistry
 price_paise: 10000
 sittings: []

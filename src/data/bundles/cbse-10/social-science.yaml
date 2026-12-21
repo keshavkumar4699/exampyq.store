@@ -3,5 +3,6 @@
 exam: cbse-10
 stage: social-science
 name: { en: "Social Science", hi: "सामाजिक विज्ञान" }
+art: social-science
 price_paise: 10000
 sittings: []

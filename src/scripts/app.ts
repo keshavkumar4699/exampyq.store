@@ -19,6 +19,27 @@ document.querySelectorAll<HTMLAnchorElement>('[data-set-lang]').forEach((a) =>
   }),
 );
 
+// The header gets a rule under it once the page scrolls beneath it.
+const header = document.querySelector('[data-header]');
+const strip = document.querySelector('[data-strip]');
+if (header && strip) {
+  new IntersectionObserver(([entry]) => header.toggleAttribute('data-stuck', !entry.isIntersecting), { rootMargin: '-96px 0px 0px' }).observe(strip);
+}
+
+// On phones the category you are in may be off to the right: bring it into view.
+const pills = strip?.querySelector('ul');
+const here = strip?.querySelector('[aria-current]')?.getBoundingClientRect();
+if (pills && here && here.right > innerWidth) pills.scrollLeft = here.left - (innerWidth - here.width) / 2;
+
+// Opening a bundle: the cover you clicked grows into the cover on its page.
+let clicked: Element | null = null;
+document.addEventListener('click', (e) => {
+  const href = (e.target as Element).closest('a')?.getAttribute('href');
+  clicked = href ? document.querySelector(`[data-cover-for="${CSS.escape(href)}"]`) : null;
+});
+addEventListener('pageswap', () => clicked && ((clicked as HTMLElement).style.viewTransitionName = 'cover'));
+addEventListener('pageshow', () => clicked && ((clicked as HTMLElement).style.viewTransitionName = ''));
+
 const themeToggle = document.querySelector<HTMLInputElement>('[data-theme-toggle]');
 if (themeToggle) {
   themeToggle.checked = document.documentElement.classList.contains('dark');
@@ -37,10 +58,10 @@ function renderAccount(me: Me) {
     const initial = (me.user.name || me.user.email || '?').trim().charAt(0).toUpperCase();
     label.innerHTML = '';
     const dot = document.createElement('span');
-    dot.className = 'grid place-items-center size-6 rounded-full bg-teal text-on-teal text-[12px] font-semibold';
+    dot.className = 'grid place-items-center size-6 rounded-full bg-on-solid text-solid text-[13px] font-bold';
     dot.textContent = initial;
     label.append(dot, document.createTextNode(' ' + s('nav.library')));
-    label.className = 'inline-flex items-center gap-2';
+    label.className = 'inline-flex items-center gap-2 min-w-0';
   } else {
     label.textContent = s('nav.sign_in');
   }
@@ -53,8 +74,8 @@ function renderOwnership(me: Me) {
     const has = owned.has(btn.dataset.buy!);
     btn.dataset.owned = has ? '1' : '';
     btn.textContent = has ? s('bundle.owned') : s('bundle.buy', { price: btn.dataset.price! });
-    btn.classList.toggle('btn-primary', !has);
-    btn.classList.toggle('btn-secondary', has);
+    btn.classList.toggle('btn-buy', !has);
+    btn.classList.toggle('btn-line', has);
   });
   document.querySelectorAll<HTMLElement>('[data-file]').forEach((row) => {
     const has = owned.has(row.dataset.bundle!);
@@ -91,3 +112,4 @@ if (document.querySelector('[data-library-list]')) import('./library.ts');
 if (document.querySelector('[data-reader-pages]')) import('./reader.ts');
 if (document.querySelector('[data-account-body]')) import('./account.ts');
 if (document.querySelector('[data-continue]')) import('./home.ts');
+if (document.querySelector('[data-carousel]')) import('./carousel.ts');

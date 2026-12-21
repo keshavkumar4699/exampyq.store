@@ -1,8 +1,9 @@
 // Translations, the catalogue YAML, URL helpers and the upload script's helpers.
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { parse } from 'yaml';
 import { buildCatalogueIndex } from '../integrations/catalogue-index.mjs';
 import { fill } from '../src/i18n/fill.ts';
 import { LANGS, isLang } from '../src/i18n/langs.ts';
@@ -11,6 +12,7 @@ import { previewQuestions, slugify } from '../scripts/upload.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const strings = Object.fromEntries(LANGS.map((l) => [l, JSON.parse(readFileSync(new URL(`../src/i18n/strings/${l}.json`, import.meta.url), 'utf8'))]));
+const file = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const holes = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
 
 describe('translations', () => {
@@ -66,6 +68,35 @@ describe('catalogue', () => {
     for (const exam of exams) {
       const bundles = readdirSync(new URL(`../src/data/bundles/${exam}/`, import.meta.url)).map((f) => f.replace(/\.yaml$/, ''));
       assert.ok(bundles.length > 0, `${exam} has no bundles`);
+    }
+  });
+});
+
+describe('covers', () => {
+  const read = (dir: string) => readdirSync(new URL(`../${dir}`, import.meta.url), { recursive: true, encoding: 'utf8' })
+    .filter((f) => f.endsWith('.yaml'))
+    .map((f) => [f, parse(file(`${dir}${f}`))] as [string, Record<string, any>]);
+  const exams = read('src/data/exams/');
+  const bundles = read('src/data/bundles/');
+
+  it('every logo is a file in public/logos', () => {
+    const bodies = Object.entries<Record<string, any>>(parse(file('src/data/bodies.yaml')));
+    for (const [name, { logo }] of [...bodies, ...exams]) {
+      if (logo) assert.ok(existsSync(new URL(`../public/logos/${logo}`, import.meta.url)), `${name}: public/logos/${logo} is missing`);
+    }
+  });
+
+  it('every drawing exists in art.svg', () => {
+    const ids = new Set([...file('src/assets/art.svg').matchAll(/<symbol id="([\w-]+)"/g)].map((m) => m[1]));
+    for (const [name, { art }] of [...exams, ...bundles]) if (art) assert.ok(ids.has(art), `${name}: no drawing called "${art}"`);
+  });
+
+  it('black text is readable on every category colour', () => {
+    const linear = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    for (const [name, { color }] of Object.entries<{ color: string }>(parse(file('src/data/categories.yaml')))) {
+      const [r, g, b] = [1, 3, 5].map((i) => linear(parseInt(color.slice(i, i + 2), 16) / 255));
+      const contrast = (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) / 0.05;
+      assert.ok(contrast >= 7, `${name}: ${color} is too dark (${contrast.toFixed(1)}:1, needs 7:1)`);
     }
   });
 });

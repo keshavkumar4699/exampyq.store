@@ -3,5 +3,6 @@
 exam: cbse-10
 stage: mathematics
 name: { en: "Mathematics", hi: "गणित" }
+art: mathematics
 price_paise: 10000
 sittings: []

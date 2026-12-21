@@ -1,6 +1,9 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang, Localized } from '../i18n/index.ts';
 import { pick } from '../i18n/index.ts';
+import { SITE } from '../site.config.ts';
+import artSvg from '../assets/art.svg?raw';
+import type { Skin } from './cover.ts';
 import { fileId, RESERVED_SLUGS } from './paths.ts';
 
 type SittingData = CollectionEntry<'bundles'>['data']['sittings'][number];
@@ -25,6 +28,8 @@ export interface Bundle {
   languages: Set<string>;
   /** Buyable: it has at least one paper. */
   live: boolean;
+  /** Cover colours, drawing and logo. */
+  skin: Skin;
 }
 
 export interface Exam {
@@ -33,14 +38,18 @@ export interface Exam {
   bundles: Bundle[];
   years: { from: number; to: number } | null;
   paperCount: number;
+  skin: Skin;
 }
+
+export type Category = { id: string; name: Localized; order: number; color: string; accent: string; exams: Exam[] };
+export type Body = { id: string; short: string; name: Localized; logo?: string; exams: Exam[] };
 
 export interface Catalogue {
   exams: Exam[];
   examById: Map<string, Exam>;
   bundleById: Map<string, Bundle>;
-  categories: Array<{ id: string; name: Localized; order: number; exams: Exam[] }>;
-  bodies: Array<{ id: string; short: string; name: Localized; exams: Exam[] }>;
+  categories: Category[];
+  bodies: Body[];
   showExamples: boolean;
 }
 
@@ -73,6 +82,25 @@ async function build(): Promise<Catalogue> {
   ]);
 
   const problems: string[] = [];
+  const drawings = new Set([...artSvg.matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]));
+  const drawing = (id: string, where: string) => {
+    if (!drawings.has(id)) problems.push(`${where}: no drawing called "${id}" in src/assets/art.svg`);
+    return id;
+  };
+  const categoryById = new Map(categoryEntries.map((c) => [c.id, c.data]));
+  const bodyById = new Map(bodyEntries.map((b) => [b.id, b.data]));
+  const examSkin = new Map<string, Skin>(
+    examEntries.map(({ id, data: d }) => [
+      id,
+      {
+        c: categoryById.get(d.category)?.color ?? '#ffc900',
+        a: categoryById.get(d.category)?.accent ?? '#ffffff',
+        m: drawing(d.art, `exams/${id}.yaml`),
+        g: SITE.showLogos ? (d.logo ?? bodyById.get(d.body)?.logo ?? '') : '',
+        i: bodyById.get(d.body)?.short ?? d.name.en.slice(0, 4),
+      },
+    ]),
+  );
   const bundleById = new Map<string, Bundle>();
 
   for (const entry of bundleEntries) {
@@ -107,18 +135,16 @@ async function build(): Promise<Catalogue> {
       types,
       languages,
       live: sittings.length > 0,
+      skin: { ...examSkin.get(d.exam)!, ...(d.art && { m: drawing(d.art, `bundles/${id}.yaml`) }) },
     });
   }
-
-  const categoryIds = new Set(categoryEntries.map((c) => c.id));
-  const bodyIds = new Set(bodyEntries.map((b) => b.id));
 
   const exams: Exam[] = examEntries.map((entry) => {
     const d = entry.data;
     if (RESERVED_SLUGS.has(entry.id)) problems.push(`exam id "${entry.id}" is reserved`);
-    if (bodyIds.has(entry.id)) problems.push(`exam id "${entry.id}" clashes with a body id`);
-    if (!categoryIds.has(d.category)) problems.push(`${entry.id}: unknown category "${d.category}"`);
-    if (!bodyIds.has(d.body)) problems.push(`${entry.id}: unknown body "${d.body}"`);
+    if (bodyById.has(entry.id)) problems.push(`exam id "${entry.id}" clashes with a body id`);
+    if (!categoryById.has(d.category)) problems.push(`${entry.id}: unknown category "${d.category}"`);
+    if (!bodyById.has(d.body)) problems.push(`${entry.id}: unknown body "${d.body}"`);
     const bundles = d.stages.map((stage) => {
       if (stage === 'syllabus') problems.push(`${entry.id}: a stage cannot be called "syllabus"`);
       const bundle = bundleById.get(`${entry.id}/${stage}`);
@@ -126,7 +152,7 @@ async function build(): Promise<Catalogue> {
       return bundle;
     }).filter((b): b is Bundle => Boolean(b));
     const all = bundles.flatMap((b) => b.sittings);
-    return { id: entry.id, data: d, bundles, years: yearRange(all), paperCount: all.length };
+    return { id: entry.id, data: d, bundles, years: yearRange(all), paperCount: all.length, skin: examSkin.get(entry.id)! };
   });
 
   const examById = new Map(exams.map((e) => [e.id, e]));
@@ -157,13 +183,23 @@ async function build(): Promise<Catalogue> {
   return { exams, examById, bundleById, categories, bodies, showExamples: SHOW_EXAMPLES };
 }
 
-/** "SSC CGL Tier 1", or "CBSE Class 12 Physics". */
+/** A body's own look, for its page and the "by SSC" rows. */
+export function bodySkin(body: Body): Skin {
+  return { ...body.exams[0].skin, g: SITE.showLogos ? (body.logo ?? '') : '', i: body.short };
+}
+
+/** The years a bundle covers, newest first. */
+export function bundleYears(bundle: Bundle): number[] {
+  return [...new Set(bundle.sittings.map((s) => s.year))];
+}
+
 /** "2015–2024", or just "2024" for a single year. */
 export function yearSpan(years: { from: number; to: number } | null): string {
   if (!years) return '';
   return years.from === years.to ? String(years.from) : `${years.from}–${years.to}`;
 }
 
+/** "SSC CGL Tier 1", or "CBSE Class 12 Physics". */
 export function bundleTitle(exam: Exam, bundle: Bundle, lang: Lang): string {
   return `${pick(exam.data.name, lang)} ${pick(bundle.name, lang)}`;
 }

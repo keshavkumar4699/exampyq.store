@@ -28,7 +28,7 @@ async function render(me: Me) {
   const index = await loadLibraryIndex().catch(() => ({}) as Record<string, any>);
   const fmt = (ms: number) => new Intl.DateTimeFormat(`${cfg.lang}-IN`, { dateStyle: 'medium' }).format(new Date(ms));
   body.querySelector('[data-account-purchases]')!.innerHTML = (me.orders ?? [])
-    .map((o) => `<li class="flex justify-between gap-3"><span>${escapeHtml(index[o.bundle_id]?.n?.[cfg.lang] ?? index[o.bundle_id]?.n?.en ?? o.bundle_id)}</span><span class="text-ink-2">₹${o.amount_paise / 100} · ${fmt(o.paid_at)}</span></li>`)
+    .map((o) => `<li class="flex flex-wrap justify-between gap-x-4 gap-y-1"><span class="font-semibold">${escapeHtml(index[o.bundle_id]?.n?.[cfg.lang] ?? index[o.bundle_id]?.n?.en ?? o.bundle_id)}</span><span class="text-ink-2">₹${o.amount_paise / 100} · ${fmt(o.paid_at)}</span></li>`)
     .join('') || `<li class="text-ink-2">${escapeHtml(s('library.empty'))}</li>`;
 }
 

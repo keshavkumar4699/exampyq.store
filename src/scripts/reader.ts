@@ -56,7 +56,7 @@ async function main() {
     const [exam, stage] = fileId.split('/');
     setStatus(status, 'problem', s('reader.no_access'));
     const a = document.createElement('a');
-    a.className = 'btn btn-primary mt-3';
+    a.className = 'btn btn-solid';
     a.href = lp(`/${exam}/${stage}/`);
     a.textContent = s('bundle.label');
     pages.append(a);

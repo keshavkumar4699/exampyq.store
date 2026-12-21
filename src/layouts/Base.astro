@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import { LANGS, LANG_META, clientStrings, langPath, type Lang } from '../i18n/index.ts';
 import { SITE } from '../site.config.ts';
+import latinFont from '../assets/fonts/anek-latin.woff2?url';
+import CategoryStrip from '../components/CategoryStrip.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import LanguageSheet from '../components/LanguageSheet.astro';
@@ -18,7 +20,12 @@ interface Props {
   noindex?: boolean;
   jsonld?: object[];
   ogType?: 'website' | 'product' | 'article';
-  showHeaderSearch?: boolean;
+  /** Colour of the header and page title: a category's colour. */
+  band?: string;
+  /** The pill to outline in the category strip: a category id, or "all". */
+  active?: string;
+  /** The header search box's id ("search-q" on the search page). */
+  searchId?: string;
   /** Include the ₹100 payment sheet (pages with a Buy button). */
   withPay?: boolean;
 }
@@ -32,10 +39,13 @@ const {
   noindex = false,
   jsonld = [],
   ogType = 'website',
-  showHeaderSearch = true,
+  band,
+  active,
+  searchId,
   withPay = false,
 } = Astro.props;
 
+const hasHead = Astro.slots.has('head');
 const site = SITE.url;
 const canonical = site + langPath(lang, path);
 const ld = (value: object) => JSON.stringify(value).replace(/</g, '\\u003c');
@@ -48,7 +58,7 @@ const config = {
   library: langPath(lang, '/library/'),
   strings: clientStrings(lang, [
     'pay.', 'auth.', 'search.', 'library.', 'reader.', 'status.', 'bundle.', 'nav.', 'common.',
-    'type.', 'account.', 'paper.questions',
+    'type.', 'account.', 'exam.bundle_count', 'paper.questions',
   ]),
 };
 ---
@@ -72,7 +82,8 @@ const config = {
     <meta property="og:type" content={ogType} />
     <meta property="og:locale" content={LANG_META[lang].hreflang.replace('-', '_')} />
     <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#016a71" />
+    <meta name="theme-color" content={band ?? '#f4f4f0'} />
+    <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script is:inline>
@@ -85,11 +96,13 @@ const config = {
     </script>
     {jsonld.map((item) => <script type="application/ld+json" set:html={ld(item)} />)}
   </head>
-  <body class="font-sans antialiased bg-canvas text-ink">
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn btn-primary">{config.strings['nav.skip']}</a>
-    <Header lang={lang} showSearch={showHeaderSearch} />
-    <main id="main" class="mx-auto max-w-5xl px-4 pt-6">
-      <slot />
+  <body class="font-sans antialiased bg-canvas text-ink" style={band && `--band:${band}`}>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn btn-solid">{config.strings['nav.skip']}</a>
+    <Header lang={lang} onColor={Boolean(band)} searchId={searchId} />
+    <CategoryStrip lang={lang} active={active} onColor={Boolean(band)} rule={!hasHead} />
+    <main id="main" class="flex-1">
+      {hasHead && <div class:list={['band rule overflow-clip', band && 'on-color']}><div class="wrap"><slot name="head" /></div></div>}
+      <div class="wrap pt-8 sm:pt-12 pb-20 sm:pb-28"><slot /></div>
     </main>
     <Footer lang={lang} />
     <LanguageSheet lang={lang} path={path} localized={localized} />

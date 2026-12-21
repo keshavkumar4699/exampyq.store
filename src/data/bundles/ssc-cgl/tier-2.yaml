@@ -3,5 +3,6 @@
 exam: ssc-cgl
 stage: tier-2
 name: { en: "Tier 2", hi: "टियर 2" }
+art: pencil
 price_paise: 10000
 sittings: []

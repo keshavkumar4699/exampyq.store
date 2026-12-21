@@ -30,7 +30,7 @@
   "search.title": "પ્રશ્નપત્રો શોધો",
   "search.looking": "“{q}” શોધી રહ્યા છીએ…",
   "search.found": "“{q}” માટે {n} પરિણામો",
-  "search.found_exam": "{exam}: {bundles} બંડલ, {from}–{to}નાં પ્રશ્નપત્રો",
+  "search.found_exam": "{exam}: {n} બંડલ, {from}–{to}નાં પ્રશ્નપત્રો",
   "search.none": "“{q}”નાં પ્રશ્નપત્રો હજુ નથી. વિનંતી કરો, અમે ઉમેરીશું.",
   "search.request": "આ પ્રશ્નપત્રની વિનંતી કરો",
   "search.requesting": "તમારી વિનંતી મોકલી રહ્યા છીએ…",
@@ -180,5 +180,18 @@
   "bundle.title": "{bundle} પાછલાં વર્ષોનાં પ્રશ્નપત્રો{years} PDF ઉત્તરવહી સાથે",
   "bundle.description": "{bundle}નાં બધાં પાછલાં વર્ષોનાં પ્રશ્નપત્રો{years} એક બંડલમાં: {n} પ્રશ્નપત્રો, જ્યાં જાહેર થઈ ત્યાં ઉત્તરવહી સાથે. ₹{price}, એક ચુકવણી, તરત ઍક્સેસ.",
   "reader.page": "પાનું {n} / {total}",
-  "exam.bundle_count": "{n} બંડલ"
+  "exam.bundle_count": "{n} બંડલ",
+  "common.all": "બધા",
+  "common.previous": "પાછલું",
+  "common.next": "આગળનું",
+  "home.featured": "પસંદ કરેલાં બંડલ",
+  "filter.title": "ફિલ્ટર",
+  "filter.category": "શ્રેણી",
+  "filter.body": "આયોજક",
+  "spec.years": "વર્ષ",
+  "spec.papers": "પ્રશ્નપત્રો",
+  "spec.format": "ફોર્મેટ",
+  "spec.languages": "ભાષાઓ",
+  "paper.more_questions": "આખા પ્રશ્નપત્રમાં બીજા {n} પ્રશ્નો",
+  "footer.disclaimer": "ExamPYQ કોઈ પરીક્ષા સંસ્થા સાથે જોડાયેલું કે તેના દ્વારા માન્ય નથી. નામ અને લોગો તેમના માલિકોનાં છે અને પ્રશ્નપત્ર કઈ પરીક્ષાનું છે તે બતાવવા માટે જ વપરાય છે."
 }

@@ -3,5 +3,6 @@
 exam: cbse-12
 stage: physics
 name: { en: "Physics", hi: "भौतिकी" }
+art: physics
 price_paise: 10000
 sittings: []

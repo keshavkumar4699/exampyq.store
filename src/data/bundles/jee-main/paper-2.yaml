@@ -3,5 +3,6 @@
 exam: jee-main
 stage: paper-2
 name: { en: "Paper 2 (B.Arch/B.Planning)", hi: "पेपर 2 (बी.आर्क/बी.प्लानिंग)" }
+art: building
 price_paise: 10000
 sittings: []

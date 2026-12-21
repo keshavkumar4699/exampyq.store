@@ -3,5 +3,6 @@
 exam: upsc-cse
 stage: prelims
 name: { en: "Prelims", hi: "प्रारंभिक परीक्षा" }
+art: parliament
 price_paise: 10000
 sittings: []

@@ -16,4 +16,6 @@ export const SITE = {
   refundWindowDays: 7,
   /** Default bundle price in paise, used in copy before a bundle is known. */
   pricePaise: 10000,
+  /** Show exam bodies' logos on covers. false shows their initials everywhere. */
+  showLogos: true,
 };

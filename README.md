@@ -36,6 +36,8 @@ src/data/            The catalogue, in YAML: categories, exam bodies, exams
                      its years and PDFs.
 src/pages, views/    Static pages, prerendered at build time for every language.
 src/i18n/strings/    Interface text, one JSON file per language.
+src/styles/          The design system: colours, type and components.
+src/lib/cover.ts     Draws the question-paper covers.
 src/scripts/         Browser code: search, sign-in, the payment sheet, the
                      library and the PDF reader.
 src/pages/api/       The Worker's endpoints.
@@ -130,6 +132,32 @@ preview questions by hand under `preview.questions` if you want them.
 
 Then publish with `npm run deploy`. New exams or stages are a new YAML file in
 `src/data/exams/` or `src/data/bundles/<exam>/`; copy an existing one.
+
+## Logos, drawings and colours
+
+Every cover is built from three things in the YAML, so a new exam looks right
+without any design work:
+
+| What | Where it is set |
+| --- | --- |
+| Logo | `logo:` in `src/data/bodies.yaml`, naming a file in `public/logos/`. An exam with its own logo sets `logo:` in its own file. |
+| Drawing | `art:` in an exam or bundle file, naming an `id` in `src/assets/art.svg`. |
+| Colour | `color:` and `accent:` in `src/data/categories.yaml`. Text on `color` is black, so keep it light. |
+
+Logos are WebP files, up to 360 px a side, with the empty margin cropped off.
+`logo_source` records where each one came from. The JEE Advanced and GATE logos carry the
+year, so replace them when the next year's exam is announced.
+
+The logos belong to the exam bodies. If one asks you to stop using its logo,
+delete its `logo:` line and the covers show its initials instead. To turn every
+logo off, set `showLogos: false` in `src/site.config.ts`.
+
+The typeface is [Anek](https://github.com/EkType/Anek), under the SIL Open Font
+License (`src/assets/fonts/OFL.txt`). The files are cut down from the
+`@fontsource-variable/anek-*` packages with `pyftsubset` and
+`fonttools varLib.instancer`: the Latin one keeps weights 400 to 800 and widths
+100 to 125, and each Indian script keeps one weight for headings only. The body
+text in those scripts uses the font already on the phone or computer.
 
 ## Go live
 

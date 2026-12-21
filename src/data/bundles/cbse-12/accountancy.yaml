@@ -3,5 +3,6 @@
 exam: cbse-12
 stage: accountancy
 name: { en: "Accountancy", hi: "लेखाशास्त्र" }
+art: accountancy
 price_paise: 10000
 sittings: []

@@ -17,6 +17,8 @@ const localized = z
   })
   .strict();
 
+const hex = z.string().regex(/^#[0-9a-f]{6}$/);
+const logoFile = z.string().regex(/^[a-z0-9-]+\.(webp|png|svg)$/);
 const lang = z.enum(['en', 'hi', 'bn', 'mr', 'te', 'ta', 'gu', 'kn', 'ml']);
 
 const categories = defineCollection({
@@ -24,6 +26,10 @@ const categories = defineCollection({
   schema: z.object({
     name: localized,
     order: z.number().int(),
+    /** Fills the covers and the page header. Black text must be readable on it. */
+    color: hex,
+    /** Second colour in the cover drawing. */
+    accent: hex,
   }),
 });
 
@@ -32,6 +38,10 @@ const bodies = defineCollection({
   schema: z.object({
     short: z.string(),
     name: localized,
+    /** File in public/logos/. Without it, covers show the initials. */
+    logo: logoFile.optional(),
+    /** Where the logo came from. */
+    logo_source: z.url().optional(),
   }),
 });
 
@@ -42,6 +52,11 @@ const exams = defineCollection({
     full_name: localized,
     body: z.string(),
     category: z.string(),
+    /** Cover drawing: a <symbol> id in src/assets/art.svg. */
+    art: z.string().default('bubbles'),
+    /** The exam's own logo, when it has one. Otherwise the body's logo is used. */
+    logo: logoFile.optional(),
+    logo_source: z.url().optional(),
     level: z.enum(['national', 'state']).default('national'),
     state: z.string().optional(),
     /** 0–100. Ranks search results and shelves, like views on a video. */
@@ -77,6 +92,8 @@ const bundles = defineCollection({
     exam: z.string(),
     stage: z.string(),
     name: localized,
+    /** Cover drawing. Without it, the exam's drawing is used. */
+    art: z.string().optional(),
     price_paise: z.number().int().positive().default(10000),
     sittings: z
       .array(

@@ -3,5 +3,6 @@
 exam: gate
 stage: ec
 name: { en: "Electronics and Communication (EC)", hi: "इलेक्ट्रॉनिक्स और कम्युनिकेशन (EC)" }
+art: ec
 price_paise: 10000
 sittings: []

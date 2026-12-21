@@ -1,0 +1,29 @@
+---
+// A wide card in the featured row. On phones the cover sits on top.
+import { tie } from '../i18n/fill.ts';
+import { langPath, pick, t, type Lang } from '../i18n/index.ts';
+import { bundlePath } from '../lib/paths.ts';
+import { bundleTitle, getCatalogue, yearSpan, type Bundle, type Exam } from '../lib/catalogue.ts';
+import { bundleCover } from '../lib/cover.ts';
+import By from './By.astro';
+import Price from './Price.astro';
+interface Props { lang: Lang; exam: Exam; bundle: Bundle }
+const { lang, exam, bundle } = Astro.props;
+const { bodies } = await getCatalogue();
+const body = bodies.find((b) => b.id === exam.data.body)!;
+const href = langPath(lang, bundlePath(bundle.id));
+---
+<article class="card card-link snap-start shrink-0 w-[236px] sm:w-[280px] lg:w-[calc(50%-12px)] lg:min-w-[560px] flex flex-col lg:flex-row">
+  <div class="border-b lg:border-b-0 lg:border-r lg:w-[54%] shrink-0" data-cover-for={href} set:html={bundleCover(bundle.skin, pick(exam.data.name, lang), pick(bundle.name, lang))} />
+  <div class="flex-1 min-w-0 flex flex-col">
+    <div class="p-4 lg:p-6 flex-1 flex flex-col gap-2 lg:gap-3">
+      <h3 class="display display-sm lg:text-[23px]"><a class="stretch" href={href}>{tie(bundleTitle(exam, bundle, lang))}</a></h3>
+      <p class="hidden lg:block text-[16px] leading-snug text-ink-2 line-clamp-5">{pick(exam.data.syllabus.summary, lang)}</p>
+      <By lang={lang} body={body} />
+    </div>
+    <div class="px-4 lg:px-6 py-3 lg:pb-6 lg:pt-0 border-t lg:border-t-0 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <Price paise={bundle.pricePaise} />
+      <span class="text-[15px] text-ink-2">{bundle.live ? `${yearSpan(bundle.years)} · ${t(lang, 'bundle.papers', { n: bundle.paperCount })}` : t(lang, 'bundle.coming_soon')}</span>
+    </div>
+  </div>
+</article>

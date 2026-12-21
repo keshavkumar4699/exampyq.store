@@ -1,7 +1,10 @@
 ---
-import { langPath, t, type Lang } from '../i18n/index.ts';
+import { langPath, pick, t, type Lang } from '../i18n/index.ts';
+import { getCatalogue } from '../lib/catalogue.ts';
+import { categoryPath, examPath } from '../lib/paths.ts';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const { exams, categories } = await getCatalogue();
 const year = new Date().getFullYear();
 const policies = [
   ['footer.about', '/about/'],
@@ -12,23 +15,35 @@ const policies = [
   ['footer.delivery', '/delivery-policy/'],
 ] as const;
 ---
-<footer class="mt-16 border-t border-hairline">
-  <div class="mx-auto max-w-5xl px-4 py-8 grid gap-6 sm:grid-cols-[1fr_auto]">
-    <div>
-      <p class="font-semibold" lang="en">ExamPYQ</p>
-      <p class="text-ink-2 text-[14px]">{t(lang, 'site.tagline')}</p>
-      <p class="mt-3 text-[14px]"><a class="text-teal hover:underline" href={langPath(lang, '/exams/')}>{t(lang, 'nav.exams')}</a></p>
-    </div>
-    <div>
-      <ul class="flex flex-wrap gap-x-4 gap-y-2 text-[14px]">
-        {policies.map(([key, path]) => <li><a class="hover:text-teal hover:underline" href={path}>{t(lang, key)}</a></li>)}
-      </ul>
-      {lang !== 'en' && <p class="mt-2 text-[12px] text-ink-3">{t(lang, 'footer.legal_en')}</p>}
-      <label class="mt-4 inline-flex items-center gap-2 text-[14px] cursor-pointer">
-        <input type="checkbox" data-theme-toggle class="size-4 accent-[var(--color-teal)]" />
+<footer class="bg-black text-white dark:border-t">
+  <div class="wrap py-12 lg:py-16 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <div class="col-span-2 lg:col-span-1">
+      <p class="wordmark text-[40px]" lang="en">ExamPYQ</p>
+      <p class="mt-3 max-w-[30ch]">{t(lang, 'site.tagline')}</p>
+      <label class="mt-6 inline-flex items-center gap-3">
+        <input type="checkbox" data-theme-toggle class="sr-only peer" />
+        <span class="relative w-12 h-7 rounded-full border border-white after:absolute after:top-1 after:left-1 after:size-[18px] after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5 peer-checked:bg-price peer-checked:after:bg-black peer-focus-visible:outline-3 peer-focus-visible:outline-white peer-focus-visible:outline-offset-2"></span>
         {t(lang, 'footer.theme')}
       </label>
     </div>
+    <ul class="grid gap-2 content-start">
+      {exams.map((e) => <li><a class="hover:underline underline-offset-4" href={langPath(lang, examPath(e.id))}>{pick(e.data.name, lang)}</a></li>)}
+    </ul>
+    <ul class="grid gap-2 content-start">
+      <li><a class="hover:underline underline-offset-4" href={langPath(lang, '/exams/')}>{t(lang, 'nav.exams')}</a></li>
+      {categories.filter((c) => c.exams.length).map((c) => <li><a class="hover:underline underline-offset-4" href={langPath(lang, categoryPath(c.id))}>{pick(c.name, lang)}</a></li>)}
+    </ul>
+    <div>
+      <ul class="grid gap-2">
+        {policies.map(([key, path]) => <li><a class="hover:underline underline-offset-4" href={path}>{t(lang, key)}</a></li>)}
+      </ul>
+      {lang !== 'en' && <p class="mt-3 text-[15px] text-white/70">{t(lang, 'footer.legal_en')}</p>}
+    </div>
   </div>
-  <p class="mx-auto max-w-5xl px-4 pb-8 text-[12px] text-ink-3">© {year} ExamPYQ · {t(lang, 'footer.made')}</p>
+  <div class="border-t border-white/30">
+    <div class="wrap py-6 flex flex-wrap justify-between gap-x-10 gap-y-3 text-[15px] text-white/75">
+      <p class="max-w-[90ch]">{t(lang, 'footer.disclaimer')}</p>
+      <p>© {year} ExamPYQ · {t(lang, 'footer.made')}</p>
+    </div>
+  </div>
 </footer>

@@ -30,7 +30,7 @@
   "search.title": "प्रश्नपत्रिका शोधा",
   "search.looking": "“{q}” शोधत आहोत…",
   "search.found": "“{q}” साठी {n} निकाल",
-  "search.found_exam": "{exam}: {bundles} बंडल, {from}–{to} मधील प्रश्नपत्रिका",
+  "search.found_exam": "{exam}: {n} बंडल, {from}–{to} मधील प्रश्नपत्रिका",
   "search.none": "“{q}” च्या प्रश्नपत्रिका अजून नाहीत. विनंती करा, आम्ही जोडू.",
   "search.request": "ही प्रश्नपत्रिका मागवा",
   "search.requesting": "तुमची विनंती पाठवत आहोत…",
@@ -180,5 +180,18 @@
   "bundle.title": "{bundle} मागील वर्षांच्या प्रश्नपत्रिका{years} PDF उत्तरसूचीसह",
   "bundle.description": "{bundle} च्या सर्व मागील वर्षांच्या प्रश्नपत्रिका{years} एका बंडलमध्ये: {n} प्रश्नपत्रिका, जिथे प्रसिद्ध झाली तिथे उत्तरसूचीसह. ₹{price}, एकदाच पेमेंट, लगेच ॲक्सेस.",
   "reader.page": "पान {n} / {total}",
-  "exam.bundle_count": "{n} बंडल"
+  "exam.bundle_count": "{n} बंडल",
+  "common.all": "सर्व",
+  "common.previous": "मागील",
+  "common.next": "पुढील",
+  "home.featured": "निवडक बंडल",
+  "filter.title": "फिल्टर",
+  "filter.category": "श्रेणी",
+  "filter.body": "आयोजक",
+  "spec.years": "वर्षे",
+  "spec.papers": "प्रश्नपत्रिका",
+  "spec.format": "फॉरमॅट",
+  "spec.languages": "भाषा",
+  "paper.more_questions": "पूर्ण प्रश्नपत्रिकेत आणखी {n} प्रश्न",
+  "footer.disclaimer": "ExamPYQ कोणत्याही परीक्षा संस्थेशी संलग्न नाही किंवा त्यांची मान्यता नाही. नावे आणि लोगो त्यांच्या मालकांचे आहेत; प्रश्नपत्रिका कोणत्या परीक्षेची आहे एवढेच ते दाखवतात."
 }

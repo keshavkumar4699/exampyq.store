@@ -3,5 +3,6 @@
 exam: cbse-12
 stage: english
 name: { en: "English Core", hi: "अंग्रेज़ी कोर" }
+art: english
 price_paise: 10000
 sittings: []

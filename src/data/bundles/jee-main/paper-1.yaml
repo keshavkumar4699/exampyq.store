@@ -3,5 +3,6 @@
 exam: jee-main
 stage: paper-1
 name: { en: "Paper 1 (B.E./B.Tech)", hi: "पेपर 1 (बी.ई./बी.टेक)" }
+art: geometry
 price_paise: 10000
 sittings: []

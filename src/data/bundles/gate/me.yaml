@@ -3,5 +3,6 @@
 exam: gate
 stage: me
 name: { en: "Mechanical Engineering (ME)", hi: "मैकेनिकल इंजीनियरिंग (ME)" }
+art: me
 price_paise: 10000
 sittings: []

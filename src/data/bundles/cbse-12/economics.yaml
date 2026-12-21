@@ -3,5 +3,6 @@
 exam: cbse-12
 stage: economics
 name: { en: "Economics", hi: "अर्थशास्त्र" }
+art: economics
 price_paise: 10000
 sittings: []

@@ -4,7 +4,7 @@
   "description": "Previous year papers for India's top exams",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf8f5",
-  "theme_color": "#016a71",
+  "background_color": "#f4f4f0",
+  "theme_color": "#f1f333",
   "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

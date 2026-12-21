@@ -3,5 +3,6 @@
 exam: upsc-cse
 stage: mains
 name: { en: "Mains", hi: "मुख्य परीक्षा" }
+art: nib
 price_paise: 10000
 sittings: []

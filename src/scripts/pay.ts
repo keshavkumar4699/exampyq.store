@@ -199,7 +199,7 @@ async function openCheckout(myRun: number) {
     name: 'ExamPYQ',
     description: bundle.title,
     prefill: { name: me.user?.name, email: me.user?.email },
-    theme: { color: '#016a71' },
+    theme: { color: '#000000' },
     config: {
       display: {
         blocks: { upi: { name: 'UPI', instruments: [{ method: 'upi' }] } },

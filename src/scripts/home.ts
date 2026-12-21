@@ -2,6 +2,7 @@
 import { cfg, escapeHtml, s } from './config.ts';
 import { loadLibraryIndex } from './library-index.ts';
 import { cachedMe } from './me.ts';
+import { thumb } from '../lib/cover.ts';
 
 const me = cachedMe();
 const box = document.querySelector('[data-continue]') as HTMLElement;
@@ -13,7 +14,7 @@ if (me.user && me.owned.length) {
       box.querySelector('[data-continue-list]')!.innerHTML = items
         .map((id) => {
           const b = index[id];
-          return `<li><a class="card p-4 flex items-center justify-between gap-3" href="${escapeHtml(cfg.library)}"><span class="font-semibold">${escapeHtml(b.n[cfg.lang] ?? b.n.en)}</span><span class="tag">${escapeHtml(s('library.read'))}</span></a></li>`;
+          return `<li><a class="card card-link flex items-center gap-4 p-3 h-full" href="${escapeHtml(cfg.library)}">${thumb(b.skin)}<span class="min-w-0 leading-snug"><span class="block font-semibold">${escapeHtml(b.n[cfg.lang] ?? b.n.en)}</span><span class="link">${escapeHtml(s('library.read'))}</span></span></a></li>`;
         })
         .join('');
       box.hidden = false;

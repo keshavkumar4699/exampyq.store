@@ -1,4 +1,6 @@
 // /library/: the bundles this account owns, with every paper ready to read.
+import { bundleCover } from '../lib/cover.ts';
+import { LANG_META, type Lang } from '../i18n/langs.ts';
 import { signIn } from './auth.ts';
 import { cfg, escapeHtml, lp, s, setStatus } from './config.ts';
 import { loadLibraryIndex } from './library-index.ts';
@@ -41,14 +43,17 @@ async function render(me: Me) {
       const years = b.y ? (b.y[0] === b.y[1] ? String(b.y[0]) : `${b.y[0]}–${b.y[1]}`) : '';
       const rows = b.s
         .map((sit) => {
+          // Name the language only when the same document comes in more than one.
+          const many = (type: string) => sit.files.filter((f) => f.type === type).length > 1;
           const files = sit.files
-            .map((f) => `<a class="chip" href="${escapeHtml(lp(`/library/read/?f=${encodeURIComponent(f.id)}`))}">${escapeHtml(s(`type.${f.type}`))}${f.lang !== 'en' ? ` · ${escapeHtml(f.lang.toUpperCase())}` : ''}</a>`)
+            .map((f) => `<a class="btn btn-line min-h-11 px-3.5" href="${escapeHtml(lp(`/library/read/?f=${encodeURIComponent(f.id)}`))}">${escapeHtml(s(`type.${f.type}`))}${many(f.type) ? ` · ${escapeHtml(LANG_META[f.lang as Lang].native)}` : ''}</a>`)
             .join('');
           const when = [sit.date && fmtDate(sit.date), sit.label].filter(Boolean).join(' · ');
-          return `<li class="flex flex-wrap items-center gap-2 px-4 py-3"><span class="font-semibold w-12">${sit.year}</span><span class="text-[13px] text-ink-2 flex-1 min-w-[120px]">${escapeHtml(when)}</span><span class="flex flex-wrap gap-2">${files}</span></li>`;
+          return `<li class="flex flex-wrap items-center gap-x-4 gap-y-2.5 px-4 sm:px-6 py-3"><span class="display text-[22px] w-16">${sit.year}</span><span class="flex-1 min-w-[140px]">${escapeHtml(when)}</span><span class="flex flex-wrap gap-2">${files}</span></li>`;
         })
         .join('');
-      return `<li class="card enter"><div class="p-4 flex items-center justify-between gap-3"><div><a class="font-semibold text-[17px] hover:text-teal" href="${escapeHtml(lp(b.u))}">${escapeHtml(b.n[cfg.lang] ?? b.n.en)}</a><p class="text-[13px] text-ink-2">${escapeHtml(years)} · ${escapeHtml(s('bundle.papers', { n: b.s.length }))}</p></div><span class="tag">${escapeHtml(s('bundle.owned_note'))}</span></div><ul class="divide-y divide-hairline border-t border-hairline">${rows}</ul></li>`;
+      const en = (names: Record<string, string>) => names[cfg.lang] ?? names.en;
+      return `<li class="card enter grid md:grid-cols-[240px_minmax(0,1fr)]"><div class="hidden md:block border-r" style="background:${escapeHtml(b.skin.c)}">${bundleCover(b.skin, en(b.x), en(b.t))}</div><div><div class="p-4 sm:px-6 sm:py-5"><h2 class="display display-md"><a class="hover:underline decoration-2 underline-offset-4" href="${escapeHtml(lp(b.u))}">${escapeHtml(en(b.n))}</a></h2><p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5"><span class="label"><span class="bubble bubble-on size-3!"></span>${escapeHtml(s('bundle.owned_note'))}</span>${escapeHtml([years, s('bundle.papers', { n: b.s.length })].filter(Boolean).join(' · '))}</p></div><ul class="rows border-t">${rows}</ul></div></li>`;
     })
     .join('');
   setStatus(status, 'done', s('library.loaded', { n: owned.length }));

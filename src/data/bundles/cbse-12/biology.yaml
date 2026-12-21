@@ -3,5 +3,6 @@
 exam: cbse-12
 stage: biology
 name: { en: "Biology", hi: "जीव विज्ञान" }
+art: biology
 price_paise: 10000
 sittings: []

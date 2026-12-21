@@ -1,12 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
-import SearchBox from '../components/SearchBox.astro';
+import ExamCard from '../components/ExamCard.astro';
 import { t } from '../i18n/index.ts';
+import { getCatalogue } from '../lib/catalogue.ts';
+const { exams } = await getCatalogue();
 ---
-<Base lang="en" path="/404/" localized={false} noindex title={t('en', 'notfound.title')} description={t('en', 'notfound.body')} showHeaderSearch={false}>
-  <section class="max-w-xl mx-auto text-center py-10">
-    <h1 class="text-[28px] leading-9 font-semibold">{t('en', 'notfound.h1')}</h1>
-    <p class="text-ink-2 mt-2 mb-6">{t('en', 'notfound.body')}</p>
-    <div class="text-left"><SearchBox lang="en" id="nf-q" /></div>
-  </section>
+<Base lang="en" path="/404/" localized={false} noindex title={t('en', 'notfound.title')} description={t('en', 'notfound.body')}>
+  <div slot="head" class="pt-4 pb-10 sm:pb-14">
+    <h1 class="display display-lg">{t('en', 'notfound.h1')}</h1>
+    <p class="mt-4 text-[19px]">{t('en', 'notfound.body')}</p>
+  </div>
+  <div class="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+    {exams.slice(0, 5).map((exam) => <ExamCard lang="en" exam={exam} heading="h2" />)}
+  </div>
 </Base>
