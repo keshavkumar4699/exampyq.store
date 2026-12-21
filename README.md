@@ -59,11 +59,16 @@ pays twice for one order (QR and app), the second payment is recorded in the
 
 ## Run it on your computer
 
-You need Node.js 22 or later.
+You need Node.js 22.23.4 or later (Astro 7.5 refuses older versions; check with
+`node -v`).
 
 ```bash
-npm install
+npm ci
 ```
+
+`npm ci` installs exactly the versions in `package-lock.json`. If an install is
+interrupted, delete `node_modules` and run it again rather than `npm install`,
+which can leave mismatched versions behind.
 
 ```bash
 cp .env.example .env
