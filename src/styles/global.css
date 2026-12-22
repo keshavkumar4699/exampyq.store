@@ -910,7 +910,8 @@ html:not([lang="en"]) .paper b {
 /* Kept in the page when empty, or screen readers miss the first message. */
 .status:empty { min-height: 0; margin: 0; }
 
-/* Corner messages (src/scripts/toast.ts): slips of paper, newest at the bottom. */
+/* Corner messages (src/scripts/toast.ts): slips of paper, newest at the bottom.
+   Phones show them at the top while a sheet covers the bottom. */
 .toasts {
   position: fixed;
   z-index: 45;
@@ -923,6 +924,9 @@ html:not([lang="en"]) .paper b {
 }
 @media (max-width: 1023px) {
   body:has([data-buy-bar], .reader-bar:not([hidden])) .toasts { bottom: calc(86px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 639px) {
+  dialog .toasts { top: calc(16px + env(safe-area-inset-top)); bottom: auto; }
 }
 .toast {
   display: flex;

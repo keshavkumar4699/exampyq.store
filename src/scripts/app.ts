@@ -2,7 +2,7 @@
 import { busy, cfg, s } from './config.ts';
 import { cachedMe, onMe, refreshMe, type Me } from './me.ts';
 import { go, watchLinks } from './nav.ts';
-import { offline, onceOnline, watchConnection } from './net.ts';
+import { offline, onceOnline, sayOffline, watchConnection } from './net.ts';
 import { KEYS, loadText, saveText } from './store.ts';
 import { flash, showFlash, toast } from './toast.ts';
 
@@ -15,8 +15,10 @@ async function part<T>(get: () => Promise<T>): Promise<T | null> {
   try {
     return await get();
   } catch {
-    if (offline()) onceOnline(() => location.reload());
-    else toast({ id: 'part', state: 'problem', text: s('common.updated'), action: { label: s('common.reload'), run: () => location.reload() }, stay: true });
+    if (offline()) {
+      sayOffline();
+      onceOnline(() => location.reload());
+    } else toast({ id: 'part', state: 'problem', text: s('common.updated'), action: { label: s('common.reload'), run: () => location.reload() }, stay: true });
     return null;
   }
 }
@@ -46,6 +48,7 @@ function choose(lang: string) {
 }
 
 function offerLanguage() {
+  if (document.querySelector('dialog[open]')) return void setTimeout(offerLanguage, 1_500);
   const saved = loadText(KEYS.lang);
   const theirs = (navigator.languages ?? [navigator.language]).map((l) => l.slice(0, 2).toLowerCase());
   if (saved ? saved === cfg.lang : theirs.includes(cfg.lang)) return;
@@ -153,6 +156,10 @@ document.addEventListener('click', async (e) => {
   busy(buy, false);
   pay?.openPay({ id: buy.dataset.buy!, title: buy.dataset.title!, price: buy.dataset.price! });
 });
+
+// The payment code follows by itself, so that Buy answers at once, even when
+// the connection has dropped by then.
+if (document.querySelector('[data-buy]')) setTimeout(() => import('./pay.ts').catch(() => {}), 2_000);
 
 watchLinks();
 watchConnection();

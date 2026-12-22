@@ -44,7 +44,7 @@ function bundleCard(id: string, b: LibraryBundle, read: Map<string, Place>): str
 
 /** After buying, "Open bundle" lands on that bundle. */
 function goToBundle() {
-  const card = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const card = document.getElementById(location.hash.slice(1));
   if (!card || !list.contains(card)) return;
   card.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
   card.classList.add('shadow-hard');

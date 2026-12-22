@@ -25,12 +25,13 @@ export function onceOnline(fn: () => void): () => void {
   return () => removeEventListener('online', fn);
 }
 
+export const sayOffline = () => toast({ id: 'net', state: 'waiting', text: s('net.offline'), stay: true });
+
 export function watchConnection() {
-  const gone = () => toast({ id: 'net', state: 'waiting', text: s('net.offline'), stay: true });
-  addEventListener('offline', gone);
+  addEventListener('offline', sayOffline);
   addEventListener('online', () => {
     dismiss('net');
     toast({ id: 'net', state: 'done', text: s('net.online') });
   });
-  if (offline()) reachable().then((ok) => ok || gone());
+  if (offline()) reachable().then((ok) => ok || sayOffline());
 }

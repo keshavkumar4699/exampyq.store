@@ -50,6 +50,9 @@ let pollFrom = 0;
 /** A QR was shown or a UPI app opened, so money may be on its way. */
 let couldHavePaid = false;
 let cancelRetry: (() => void) | null = null;
+/** Razorpay's window, while it is open. Ours steps aside then: a modal dialog
+ *  makes everything outside it unusable, Razorpay's window included. */
+let razorpay: { open(): void; close(): void; on(event: string, fn: () => void): void } | null = null;
 
 type Step = 'order' | 'payment' | 'confirmed' | 'unlocked';
 const STEPS: Step[] = ['order', 'payment', 'confirmed', 'unlocked'];
@@ -61,6 +64,14 @@ function step(current: Step | null, doneUpTo: number) {
     if (id === current) li.setAttribute('aria-current', 'step');
     else li.removeAttribute('aria-current');
   });
+}
+
+function comeBack() {
+  const theirs = razorpay;
+  razorpay = null;
+  if (!sheet.open) sheet.showModal();
+  // Does nothing when it has already closed itself.
+  theirs?.close();
 }
 
 function show(panel: keyof typeof panels | null) {
@@ -113,11 +124,12 @@ export function openPay(ref: BundleRef) {
   step('order', 0);
   show(null);
   retry(null);
-  if (!sheet.open) sheet.showModal();
+  comeBack();
   start(run);
 }
 
 sheet.addEventListener('close', () => {
+  if (razorpay || sheet.open) return;
   run++;
   stopTimers();
   if (order && couldHavePaid && (order.status === 'created' || order.status === 'awaiting_payment')) follow(order.id, bundle);
@@ -242,7 +254,7 @@ async function openCheckout(myRun: number) {
   if (myRun !== run) return;
   couldHavePaid = true;
   const me = cachedMe();
-  const rzp = new (window as any).Razorpay({
+  const theirs: NonNullable<typeof razorpay> = new (window as any).Razorpay({
     key: cfg.razorpayKeyId,
     order_id: order.razorpay_order_id,
     amount: order.amount_paise,
@@ -260,6 +272,7 @@ async function openCheckout(myRun: number) {
     },
     handler: async (r: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string }) => {
       if (myRun !== run || !order) return;
+      comeBack();
       setStatus(status, 'working', s('pay.received', { price: bundle.price }));
       step('confirmed', 2);
       const res = await api<OrderView>(`/api/orders/${order.id}/verify`, { method: 'POST', body: r });
@@ -269,14 +282,18 @@ async function openCheckout(myRun: number) {
     },
     modal: {
       ondismiss: () => {
-        if (myRun === run && order?.status !== 'paid' && qrWrap.hidden) setStatus(status, 'waiting', s('pay.waiting'));
+        if (myRun !== run || !razorpay) return;
+        comeBack();
+        if (qrWrap.hidden) setStatus(status, 'waiting', s('pay.waiting'));
       },
     },
   });
-  rzp.on('payment.failed', () => {
+  theirs.on('payment.failed', () => {
     if (myRun === run) setStatus(status, 'problem', s('pay.failed'));
   });
-  rzp.open();
+  razorpay = theirs;
+  sheet.close();
+  theirs.open();
 }
 
 let checkoutLoading: Promise<void> | null = null;
@@ -327,13 +344,14 @@ async function check(myRun: number) {
 
 function gaveUp() {
   stopTimers();
+  comeBack();
   show(null);
   problem(s('pay.timed_out'), () => createOrder(run));
 }
 
 // Back from the UPI app: look at once instead of at the next turn.
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && sheet.open && order && !panels.pay.hidden) poll(run, 0);
+  if (!document.hidden && (sheet.open || razorpay) && order && !panels.pay.hidden) poll(run, 0);
 });
 
 /** Shows the bundle as owned at once; the server has the last word. */
@@ -344,7 +362,9 @@ async function own(id: string) {
 }
 
 async function paid(myRun: number) {
+  if (order?.status === 'paid') return; // two answers can arrive together
   stopTimers();
+  comeBack();
   if (order) order = { ...order, status: 'paid' };
   show(null);
   retry(null);

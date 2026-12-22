@@ -20,7 +20,6 @@ const { lang } = Astro.props;
     <a href={langPath(lang, '/account/')} class="btn btn-line" data-account-link hidden><Icon name="user" />{t(lang, 'nav.account')}</a>
   </div>
   <div data-library-signin hidden class="card shadow-hard p-6 sm:p-8 max-w-md">
-    <p class="mb-5 text-[19px]">{t(lang, 'library.sign_in')}</p>
     <div data-gsi-button class="min-h-11"></div>
   </div>
   <div data-library-empty hidden class="card shadow-hard p-6 sm:p-8 max-w-md">

@@ -20,6 +20,14 @@ export interface Message {
 const box = document.getElementById('toasts');
 const MOST = 3;
 
+// An open dialog makes everything outside it unusable, so messages move into it.
+const place = () => {
+  const home = document.querySelector('dialog[open]') ?? document.body;
+  if (box && box.parentElement !== home) home.append(box);
+};
+const dialogs = new MutationObserver(place);
+for (const d of document.querySelectorAll('dialog')) dialogs.observe(d, { attributeFilter: ['open'] });
+
 function remove(el: Element) {
   el.setAttribute('data-out', '');
   setTimeout(() => el.remove(), 160);
