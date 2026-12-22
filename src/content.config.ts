@@ -98,13 +98,14 @@ const bundles = defineCollection({
     covers: z.array(z.string()).default([]),
     /** Cover drawing. Without it, the exam's drawing is used. */
     art: z.string().optional(),
-    price_paise: z.number().int().positive().default(10000),
+    /** In paise: 10000 is ₹100. Razorpay takes ₹1 or more. */
+    price_paise: z.number().int().min(100).default(10000),
     sittings: z
       .array(
         z.object({
           /** URL part, e.g. 2024-09-09-shift-1 */
           slug: z.string().regex(/^[a-z0-9-]+$/),
-          year: z.number().int().min(1990).max(2100),
+          year: z.number().int().min(1950).max(2100),
           held_on: z.coerce.date().optional(),
           /** Shift, set or paper label, e.g. "Shift 1", "Set A", "Paper 2". */
           label: z.string().optional(),

@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import tailwindcss from '@tailwindcss/vite';
 import catalogueIndex from './integrations/catalogue-index.mjs';
+import csp from './integrations/csp.mjs';
 import language404 from './integrations/language-404.mjs';
 
 // Pages are prebuilt HTML served as free static assets. Only /api/* runs in
@@ -17,7 +18,7 @@ export default defineConfig({
   session: false,
   // Static pages prerender in Node; only the API runs in workerd.
   adapter: cloudflare({ imageService: 'passthrough', prerenderEnvironment: 'node' }),
-  integrations: [catalogueIndex(), language404()],
+  integrations: [catalogueIndex(), language404(), csp()],
   // Pages load while the finger or mouse is still on the link. They are static
   // files, so this costs nothing.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },

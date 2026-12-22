@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Add a paper (or a syllabus) to the site.
 //
-// A paper: stamps a small "exampyq.store" footer on every page, uploads the PDF
-// to the private R2 bucket, makes a first-page preview image, and adds the
-// file to the bundle's YAML (creating the year/shift row if needed).
+// A paper: checks the PDF, stamps a small "exampyq.store" footer on every page,
+// uploads it to the private R2 bucket, makes a first-page preview image, and
+// adds the file to the bundle's YAML (creating the year/shift row if needed).
 //
 //   npm run upload -- paper.pdf --bundle ssc-cgl/tier-1 --date 2024-09-09 --label "Shift 1"
 //   npm run upload -- key.pdf   --bundle ssc-cgl/tier-1 --date 2024-09-09 --label "Shift 1" --type answer-key
@@ -20,73 +20,111 @@
 //   --slug 2024-set-a      URL part, if the automatic one is not right
 //   --questions 100        number of questions, shown on the page
 //   --sections "Reasoning, General Awareness"
+//   --replace              put this PDF in place of one that is already there
 //   --local                upload to the local development bucket
 //   --no-r2                do not upload (update the YAML only)
 //   --no-preview           do not make a preview image
+//   --no-footer            do not stamp the footer
 //   --dry-run              print what would happen; change nothing
 //
-// Then rebuild and deploy (npm run deploy) for the paper to appear.
+// Then publish with: npm run deploy
 
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { isMap, isSeq, parseDocument, Scalar } from 'yaml';
+import { ROOT, bucket, cf } from './cf.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['en', 'hi', 'bn', 'mr', 'te', 'ta', 'gu', 'kn', 'ml'];
 const TYPES = ['question-paper', 'answer-key', 'solutions'];
+/** Above this a paper takes long on a phone. */
+const HEAVY = 20 * 1024 * 1024;
+/** Cloudflare does not take larger files in public/. */
+const LARGEST_PUBLIC = 25 * 1024 * 1024;
 
 // True when run as a script; tests import the helpers without the CLI.
 const isMain = !!process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
-const { values: opt, positionals } = !isMain ? { values: {}, positionals: [] } : parseArgs({
-  allowPositionals: true,
-  options: {
-    bundle: { type: 'string' },
-    exam: { type: 'string' },
-    syllabus: { type: 'string' },
-    date: { type: 'string' },
-    year: { type: 'string' },
-    label: { type: 'string' },
-    slug: { type: 'string' },
-    type: { type: 'string', default: 'question-paper' },
-    lang: { type: 'string', default: 'en' },
-    questions: { type: 'string' },
-    sections: { type: 'string' },
-    local: { type: 'boolean', default: false },
-    'no-r2': { type: 'boolean', default: false },
-    'no-preview': { type: 'boolean', default: false },
-    'no-footer': { type: 'boolean', default: false },
-    'dry-run': { type: 'boolean', default: false },
-    help: { type: 'boolean', short: 'h', default: false },
-  },
-});
+function readOptions() {
+  try {
+    return parseArgs({
+      allowPositionals: true,
+      options: {
+        bundle: { type: 'string' },
+        exam: { type: 'string' },
+        syllabus: { type: 'string' },
+        date: { type: 'string' },
+        year: { type: 'string' },
+        label: { type: 'string' },
+        slug: { type: 'string' },
+        type: { type: 'string', default: 'question-paper' },
+        lang: { type: 'string', default: 'en' },
+        questions: { type: 'string' },
+        sections: { type: 'string' },
+        replace: { type: 'boolean', default: false },
+        local: { type: 'boolean', default: false },
+        'no-r2': { type: 'boolean', default: false },
+        'no-preview': { type: 'boolean', default: false },
+        'no-footer': { type: 'boolean', default: false },
+        'dry-run': { type: 'boolean', default: false },
+        help: { type: 'boolean', short: 'h', default: false },
+      },
+    });
+  } catch (e) {
+    fail(e.message);
+  }
+}
+const { values: opt, positionals } = isMain ? readOptions() : { values: {}, positionals: [] };
+const dry = opt['dry-run'];
 
 function fail(message) {
   console.error(`upload: ${message}`);
   process.exit(1);
 }
 
-if (isMain && opt.help) {
-  console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).map((l) => l.slice(3)).join('\n'));
-  process.exit(0);
-}
-if (isMain && !LANGS.includes(opt.lang)) fail(`--lang must be one of ${LANGS.join(', ')}`);
-const dry = opt['dry-run'];
-
 export function slugify(text) {
   return text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
-/** Adds a small footer to every page. Returns the original bytes if the PDF cannot be edited. */
-async function stamp(bytes) {
+/** What is wrong with an exam date, or null. "2024-02-31" looks like a date but is not one. */
+export function dateProblem(date, today = new Date().toISOString().slice(0, 10)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return 'must look like 2024-09-09';
+  const day = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== date) return `is not a real date: ${date}`;
+  if (date > today) return `is in the future: ${date}`;
+  return null;
+}
+
+// ---- Reading PDFs (the same library as the reader on the site) ----------------
+
+async function openPdf(bytes) {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const at = (dir) => `${join(ROOT, 'node_modules', 'pdfjs-dist', dir)}/`;
+  return pdfjs.getDocument({ data: new Uint8Array(bytes), useSystemFonts: true, verbosity: 0, wasmUrl: at('wasm'), standardFontDataUrl: at('standard_fonts') }).promise;
+}
+
+/** Number of pages. Throws, in plain words, for anything a buyer could not open. */
+export async function countPages(bytes) {
+  if (!Buffer.from(bytes.subarray(0, 1024)).includes('%PDF-')) throw new Error('this is not a PDF file');
+  try {
+    const doc = await openPdf(bytes);
+    const pages = doc.numPages;
+    await doc.getPage(1);
+    await doc.loadingTask.destroy();
+    return pages;
+  } catch (e) {
+    if (e.name === 'PasswordException') throw new Error('this PDF asks for a password. Save a copy without one and upload that');
+    throw new Error(`this PDF is damaged and cannot be opened (${e.message})`);
+  }
+}
+
+/** Adds a small footer to every page. Keeps the original when that does not work out. */
+async function stamp(bytes, pages) {
+  if (opt['no-footer']) return bytes;
   try {
     const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
-    const pages = pdf.getPageCount();
-    if (opt['no-footer']) return { bytes, pages };
     const font = await pdf.embedFont(StandardFonts.Helvetica);
     for (const page of pdf.getPages()) {
       const { width } = page.getSize();
@@ -94,11 +132,12 @@ async function stamp(bytes) {
       const size = 7;
       page.drawText(text, { x: (width - font.widthOfTextAtSize(text, size)) / 2, y: 8, size, font, color: rgb(0.45, 0.45, 0.45), opacity: 0.8 });
     }
-    return { bytes: await pdf.save(), pages };
+    const stamped = await pdf.save();
+    if ((await countPages(stamped)) !== pages) throw new Error('some pages were lost');
+    return stamped;
   } catch (e) {
-    console.warn(`upload: could not add the footer (${e.message}); uploading the PDF as it is`);
-    const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true }).catch(() => null);
-    return { bytes, pages: pdf?.getPageCount() };
+    console.warn(`  could not add the footer (${e.message.split('\n')[0]}); using the PDF as it is`);
+    return bytes;
   }
 }
 
@@ -121,18 +160,30 @@ async function pageLines(page) {
 const QUESTION_START = /^(?:(?:Q|Que|Ques|Question|प्रश्न)\s*\.?\s*(\d{1,3})\s*[.):-]?|(\d{1,3})\s*[.)])\s+(.*)$/i;
 const OPTION_START = /^(?:\(?[a-dA-D1-4]\)|[a-dA-D]\.\s|\([i]{1,3}v?\))/;
 
+const SCRIPTS = { hi: /\p{Script=Devanagari}/gu, mr: /\p{Script=Devanagari}/gu, bn: /\p{Script=Bengali}/gu, te: /\p{Script=Telugu}/gu, ta: /\p{Script=Tamil}/gu, gu: /\p{Script=Gujarati}/gu, kn: /\p{Script=Kannada}/gu, ml: /\p{Script=Malayalam}/gu };
+
+/**
+ * Is this readable text of that language? Many Hindi PDFs are set in old fonts
+ * such as Kruti Dev: they look right on paper, but their text reads "iz'u i=k".
+ */
+export function readable(text, lang) {
+  const letters = text.match(/\p{L}/gu)?.length ?? 0;
+  if (!letters || /[\u0000-\u001f\ufffd\ue000-\uf8ff]/.test(text)) return false;
+  return lang === 'en' ? (text.match(/[a-z]/gi)?.length ?? 0) > letters * 0.6 : (text.match(SCRIPTS[lang])?.length ?? 0) > letters * 0.3;
+}
+
 /** First questions on the first two pages, for the free preview. Text PDFs only. */
-export async function previewQuestions(bytes, max = 2) {
+export async function previewQuestions(bytes, max = 2, lang = 'en') {
   try {
-    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-    const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes), useSystemFonts: true, verbosity: 0 }).promise;
+    const doc = await openPdf(bytes);
     const lines = [];
     for (let n = 1; n <= Math.min(2, doc.numPages); n++) lines.push(...(await pageLines(await doc.getPage(n))), '');
+    await doc.loadingTask.destroy();
     const found = [];
     let current = null;
     const finish = () => {
       const q = current?.join(' ').replace(/\s+/g, ' ').trim();
-      if (q && q.length >= 20) found.push(q.length > 220 ? q.slice(0, 217) + '…' : q);
+      if (q && q.length >= 20 && readable(q, lang)) found.push(q.length > 220 ? `${q.slice(0, 217)}…` : q);
       current = null;
     };
     for (const line of lines) {
@@ -154,28 +205,24 @@ export async function previewQuestions(bytes, max = 2) {
   }
 }
 
-function makePreviewImage(pdfPath, outFile) {
-  const which = spawnSync('pdftoppm', ['-v']);
-  if (which.error) {
-    console.warn('upload: pdftoppm not found (install poppler-utils), so no preview image');
-    return false;
-  }
-  mkdirSync(dirname(outFile), { recursive: true });
-  const base = outFile.replace(/\.jpg$/, '');
-  const r = spawnSync('pdftoppm', ['-f', '1', '-l', '1', '-singlefile', '-scale-to', '680', '-jpeg', '-jpegopt', 'quality=72', pdfPath, base]);
-  return r.status === 0 && existsSync(outFile);
-}
-
-function r2Bucket() {
-  const config = readFileSync(join(ROOT, 'cloudflare.config.ts'), 'utf8');
-  return config.match(/bindings\.r2\(\{\s*name:\s*'([^']+)'/)?.[1] ?? fail('R2 bucket name not found in cloudflare.config.ts');
+/** The first page as a JPEG, 680 px wide. */
+export async function previewImage(bytes) {
+  const { createCanvas } = await import('@napi-rs/canvas');
+  const doc = await openPdf(bytes);
+  const page = await doc.getPage(1);
+  const viewport = page.getViewport({ scale: 680 / page.getViewport({ scale: 1 }).width });
+  const canvas = createCanvas(Math.floor(viewport.width), Math.floor(viewport.height));
+  await page.render({ canvas, viewport }).promise;
+  await doc.loadingTask.destroy();
+  return canvas.toBuffer('image/jpeg', 72);
 }
 
 function putR2(key, file) {
-  const args = ['cf', 'r2', 'objects', 'put', key, '--bucket-name', r2Bucket(), '--file', file, '--content-type', 'application/pdf'];
+  if (!bucket) fail('R2 bucket name not found in cloudflare.config.ts');
+  const args = ['r2', 'objects', 'put', key, '--bucket-name', bucket, '--file', file, '--content-type', 'application/pdf'];
   if (opt.local) args.push('--local');
-  const r = spawnSync('npx', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' });
-  if (r.status !== 0) fail(`R2 upload failed. Are you signed in? Run: npx cf auth login`);
+  const r = cf(args, { stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' });
+  if (r.status !== 0) fail('the upload to Cloudflare failed, so nothing was changed. Are you signed in? Run: npx cf auth login');
 }
 
 const quoted = (value) => {
@@ -184,46 +231,66 @@ const quoted = (value) => {
   return s;
 };
 
+/** As the files are written by hand: [a, b] and { a: 1 }. */
+const yamlText = (doc) => doc.toString({ lineWidth: 0 }).replace(/^([\s-]*[\w-]+: )\[ (.+) \]$/gm, '$1[$2]');
+
+const pageCount = (n) => `${n} page${n === 1 ? '' : 's'}`;
+const megabytes = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+
+async function readPdf(path) {
+  const src = resolve(path);
+  if (!existsSync(src) || !statSync(src).isFile()) fail(`file not found: ${src}`);
+  const original = readFileSync(src);
+  const pages = await countPages(original).catch((e) => fail(`${src}: ${e.message}.`));
+  return { original, pages, bytes: await stamp(original, pages) };
+}
+
+const listYaml = (dir) => readdirSync(join(ROOT, dir)).filter((f) => f.endsWith('.yaml')).map((f) => f.slice(0, -5));
+
 // ---- Syllabus ---------------------------------------------------------------
 
 async function uploadSyllabus() {
-  const src = resolve(opt.syllabus);
   const exam = opt.exam ?? fail('--exam is required with --syllabus');
   const yamlPath = join(ROOT, 'src/data/exams', `${exam}.yaml`);
-  if (!existsSync(yamlPath)) fail(`no exam "${exam}" in src/data/exams`);
-  if (!existsSync(src)) fail(`file not found: ${src}`);
+  if (!existsSync(yamlPath)) fail(`no exam "${exam}". There are: ${listYaml('src/data/exams').join(', ')}`);
+  const { bytes, pages } = await readPdf(opt.syllabus);
+  if (bytes.length > LARGEST_PUBLIC) fail(`this syllabus is ${megabytes(bytes.length)}; Cloudflare takes at most 25 MB. Make the PDF smaller and try again`);
   const rel = `syllabus/${exam}/${opt.lang}.pdf`;
-  const { bytes, pages } = await stamp(readFileSync(src));
-  console.log(`syllabus: ${exam} (${opt.lang}), ${pages ?? '?'} pages → public/${rel}`);
+  console.log(`syllabus: ${exam} (${opt.lang}), ${pageCount(pages)}, ${megabytes(bytes.length)} → public/${rel}`);
   if (dry) return;
   mkdirSync(join(ROOT, 'public', dirname(rel)), { recursive: true });
   writeFileSync(join(ROOT, 'public', rel), bytes);
   const doc = parseDocument(readFileSync(yamlPath, 'utf8'));
   doc.setIn(['syllabus', 'files', opt.lang], rel);
-  writeFileSync(yamlPath, doc.toString({ lineWidth: 0 }));
+  writeFileSync(yamlPath, yamlText(doc));
   console.log(`updated src/data/exams/${exam}.yaml`);
+  console.log('Publish it with: npm run deploy');
 }
 
 // ---- Paper ------------------------------------------------------------------
 
 async function uploadPaper() {
-  const src = resolve(positionals[0] ?? fail('give the PDF to upload, e.g. npm run upload -- paper.pdf --bundle ssc-cgl/tier-1 --date 2024-09-09'));
-  if (!existsSync(src) || !statSync(src).isFile()) fail(`file not found: ${src}`);
+  if (!positionals[0]) fail('give the PDF to upload, e.g. npm run upload -- paper.pdf --bundle ssc-cgl/tier-1 --date 2024-09-09');
+  if (positionals.length > 1) fail(`one PDF at a time, please. If the name has spaces, put it in quotes: "${positionals.join(' ')}"`);
   const bundle = opt.bundle ?? fail('--bundle exam/stage is required, e.g. --bundle ssc-cgl/tier-1');
   const [exam, stage] = bundle.split('/');
   const yamlPath = join(ROOT, 'src/data/bundles', exam ?? '', `${stage ?? ''}.yaml`);
-  if (!existsSync(yamlPath)) fail(`no bundle "${bundle}" (expected ${yamlPath})`);
+  if (!existsSync(yamlPath)) {
+    const all = readdirSync(join(ROOT, 'src/data/bundles')).flatMap((e) => listYaml(`src/data/bundles/${e}`).map((s) => `${e}/${s}`));
+    const near = all.filter((id) => id.startsWith(`${exam}/`));
+    fail(`no bundle "${bundle}". There are: ${(near.length ? near : all).join(', ')}`);
+  }
   if (!TYPES.includes(opt.type)) fail(`--type must be one of ${TYPES.join(', ')}`);
-  if (opt.date && !/^\d{4}-\d{2}-\d{2}$/.test(opt.date)) fail('--date must look like 2024-09-09');
+  const wrong = opt.date && dateProblem(opt.date);
+  if (wrong) fail(`--date ${wrong}`);
   const year = Number(opt.year ?? opt.date?.slice(0, 4));
-  if (!year || year < 1990 || year > 2100) fail('give --date 2024-09-09 or --year 2024');
+  if (!Number.isInteger(year) || year < 1950 || year > new Date().getFullYear()) fail('give --date 2024-09-09 or --year 2024');
+  if (opt.questions !== undefined && !/^[1-9]\d{0,3}$/.test(opt.questions)) fail('--questions must be a number, e.g. --questions 100');
+  if (opt.date && opt.year && opt.year !== opt.date.slice(0, 4)) fail(`--year ${opt.year} and --date ${opt.date} are different years`);
+  // "सेट क" has nothing a URL could use, and two such sets would land on one page.
+  if (opt.label && !opt.slug && !slugify(opt.label)) fail(`the label "${opt.label}" gives no URL part; add one with --slug, e.g. --slug ${opt.date ?? year}-set-a`);
   const slug = opt.slug ?? [opt.date ?? String(year), opt.label ? slugify(opt.label) : ''].filter(Boolean).join('-');
   if (!/^[a-z0-9-]+$/.test(slug)) fail(`"${slug}" cannot be a URL part; pass --slug, e.g. --slug ${year}-set-a`);
-
-  const fileId = `${bundle}/${slug}/${opt.type}-${opt.lang}`;
-  const original = readFileSync(src);
-  const { bytes, pages } = await stamp(original);
-  console.log(`paper: ${fileId} (${pages ?? '?'} pages, ${(bytes.length / 1024).toFixed(0)} KB)`);
 
   const doc = parseDocument(readFileSync(yamlPath, 'utf8'));
   let sittings = doc.get('sittings');
@@ -233,6 +300,21 @@ async function uploadPaper() {
   }
   sittings.flow = false; // "sittings: []" in a new bundle file
   let sitting = sittings.items.find((item) => isMap(item) && String(item.get('slug')) === slug);
+  // An example row never reaches the real site: the real paper takes its place.
+  if (sitting?.get('example')) {
+    sittings.items.splice(sittings.items.indexOf(sitting), 1);
+    sitting = undefined;
+  }
+  const sameFile = (f) => isMap(f) && f.get('type') === opt.type && (f.get('lang') ?? 'en') === opt.lang;
+  if (!opt.replace && isSeq(sitting?.get('files')) && sitting.get('files').items.some(sameFile)) {
+    fail(`${slug} already has this ${opt.type} (${opt.lang}). Add --replace to put this PDF in its place, or --label "Shift 2" if it is another paper of that day`);
+  }
+
+  const fileId = `${bundle}/${slug}/${opt.type}-${opt.lang}`;
+  const { original, bytes, pages } = await readPdf(positionals[0]);
+  console.log(`paper: ${fileId} (${pageCount(pages)}, ${megabytes(bytes.length)})`);
+  if (bytes.length > HEAVY) console.warn(`  this is large for a phone (${megabytes(bytes.length)}); a compressed copy would open faster`);
+
   const isNew = !sitting;
   if (!sitting) {
     sitting = doc.createNode({ slug: '', year });
@@ -257,30 +339,37 @@ async function uploadPaper() {
     files = sitting.get('files');
   }
   files.flow = false;
-  const entry = doc.createNode({ type: opt.type, lang: opt.lang, ...(pages ? { pages } : {}), bytes: bytes.length });
+  const entry = doc.createNode({ type: opt.type, lang: opt.lang, pages, bytes: bytes.length });
   entry.flow = true;
-  const at = files.items.findIndex((f) => isMap(f) && f.get('type') === opt.type && (f.get('lang') ?? 'en') === opt.lang);
+  const at = files.items.findIndex(sameFile);
   if (at >= 0) files.items[at] = entry;
   else files.items.push(entry);
 
   // Free preview: the first page as an image, and two questions as text.
+  let image = null;
   if (opt.type === 'question-paper') {
     const preview = sitting.get('preview');
     const hasQuestions = isMap(preview) && isSeq(preview.get('questions')) && preview.get('questions').items.length > 0;
     if (!hasQuestions) {
-      const questions = await previewQuestions(original);
+      const questions = await previewQuestions(original, 2, opt.lang);
       if (questions.length) sitting.setIn(['preview', 'questions'], doc.createNode(questions));
-      else console.log('  no preview questions found (scanned PDF?); add them by hand under preview.questions if you like');
+      else console.log('  no readable questions found (a scan, or an old font); add some by hand under preview.questions if you like');
     }
-    if (!opt['no-preview'] && !dry) {
-      const image = `previews/${bundle}/${slug}.jpg`;
-      if (makePreviewImage(src, join(ROOT, 'public', image))) sitting.setIn(['preview', 'image'], image);
+    const path = `previews/${bundle}/${slug}.jpg`;
+    // A second language does not replace the preview of the first.
+    if (!opt['no-preview'] && (opt.replace || !(isMap(preview) && preview.get('image')))) {
+      try {
+        image = { path, data: await previewImage(original) };
+        sitting.setIn(['preview', 'image'], path);
+      } catch (e) {
+        console.warn(`  no preview image (${e.message.split('\n')[0]})`);
+      }
     }
   }
 
   if (dry) {
-    console.log(`dry run: would upload papers/${fileId}.pdf and write ${yamlPath}:\n`);
-    console.log(doc.toString({ lineWidth: 0 }));
+    console.log(`dry run: would upload papers/${fileId}.pdf${image ? `, write public/${image.path} (${Math.round(image.data.length / 1024)} KB)` : ''} and write ${yamlPath}:\n`);
+    console.log(yamlText(doc));
     return;
   }
   if (!opt['no-r2']) {
@@ -291,12 +380,22 @@ async function uploadPaper() {
     rmSync(staged);
     console.log(`  uploaded to R2${opt.local ? ' (local)' : ''}: papers/${fileId}.pdf`);
   }
-  writeFileSync(yamlPath, doc.toString({ lineWidth: 0 }));
+  if (image) {
+    mkdirSync(join(ROOT, 'public', dirname(image.path)), { recursive: true });
+    writeFileSync(join(ROOT, 'public', image.path), image.data);
+  }
+  writeFileSync(yamlPath, yamlText(doc));
   console.log(`  ${isNew ? 'added' : 'updated'} ${slug} in src/data/bundles/${bundle}.yaml`);
-  console.log('Rebuild and deploy (npm run deploy) to publish it.');
+  console.log('Publish it with: npm run deploy');
 }
 
 if (isMain) {
-  if (opt.syllabus) await uploadSyllabus();
-  else await uploadPaper();
+  if (opt.help) {
+    const lines = readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1);
+    console.log(lines.slice(0, lines.findIndex((l) => !l.startsWith('//'))).map((l) => l.slice(3)).join('\n'));
+  } else {
+    if (!LANGS.includes(opt.lang)) fail(`--lang must be one of ${LANGS.join(', ')}`);
+    if (opt.syllabus) await uploadSyllabus();
+    else await uploadPaper();
+  }
 }

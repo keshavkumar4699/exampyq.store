@@ -27,6 +27,12 @@ export async function sitemapPaths(type: SitemapType): Promise<string[]> {
   }
 }
 
+/** The types that have something in them: an empty sitemap is an error to search engines. */
+export async function sitemapTypes(): Promise<SitemapType[]> {
+  const sizes = await Promise.all(SITEMAP_TYPES.map(async (type) => (await sitemapPaths(type)).length));
+  return SITEMAP_TYPES.filter((_, i) => sizes[i] > 0);
+}
+
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 export async function sitemapXml(type: SitemapType): Promise<string> {

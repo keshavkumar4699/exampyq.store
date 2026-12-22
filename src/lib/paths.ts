@@ -27,6 +27,6 @@ export function bundleOfFile(id: string): string | null {
 /** First-level paths that are not exam or body slugs. */
 export const RESERVED_SLUGS = new Set([
   'api', 'exams', 'search', 'library', 'account', 'about', 'contact', 'privacy', 'terms',
-  'refund-policy', 'delivery-policy', 'syllabus', 'previews', 'sitemap', 'robots',
+  'refund-policy', 'delivery-policy', 'syllabus', 'previews', 'share', 'icons', 'logos', 'sitemap', 'robots',
   'en', 'hi', 'bn', 'mr', 'te', 'ta', 'gu', 'kn', 'ml', '_astro',
 ]);

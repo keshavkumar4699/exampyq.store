@@ -99,7 +99,7 @@ const config = {
     <link rel="manifest" href="/manifest.webmanifest" />
     <script is:inline>
       // Theme before first paint: saved choice, else the system setting.
-      // public/_headers allows this script by its hash (npm test checks it).
+      // The security policy allows this script by its fingerprint: see integrations/csp.mjs.
       try {
         var saved = localStorage.getItem('epq.theme');
         var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
