@@ -15,7 +15,11 @@ export default defineConfig({
     entrypoint: './src/worker.ts',
     domains: ['exampyq.store'],
     triggers: [triggers.scheduled({ schedule: '* * * * *' })],
-    observability: { enabled: true, headSamplingRate: 0.1 },
+    // Only /api/* runs the Worker. Pages, missing pages and bots' guesses such as
+    // /wp-login.php are answered from static files, which are free and unlimited.
+    assets: { notFoundHandling: '404-page', runWorkerFirst: ['/api/*'] },
+    // Keep every log line: a lost payment error is one nobody can look up.
+    observability: { enabled: true, headSamplingRate: 1 },
     env: {
       DB: bindings.d1({ name: 'exampyq', id: D1_DATABASE_ID }),
       PAPERS: bindings.r2({ name: 'exampyq-papers' }),

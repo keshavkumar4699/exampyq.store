@@ -174,7 +174,8 @@ export interface OrderView {
   bundle_id: string;
   amount_paise: number;
   razorpay_order_id: string | null;
-  qr: { image_url: string; expires_at: number } | null;
+  /** `expires_in` is in milliseconds from now: the buyer's own clock may be wrong. */
+  qr: { image_url: string; expires_in: number } | null;
   prefill: { name: string; email: string };
 }
 
@@ -185,7 +186,7 @@ export function orderView(order: OrderRow, user: Pick<UserRow, 'name' | 'email'>
     bundle_id: order.bundle_id,
     amount_paise: order.amount_paise,
     razorpay_order_id: order.razorpay_order_id,
-    qr: order.qr_image_url && order.qr_expires_at ? { image_url: order.qr_image_url, expires_at: order.qr_expires_at } : null,
+    qr: order.qr_image_url && order.qr_expires_at ? { image_url: order.qr_image_url, expires_in: Math.max(0, order.qr_expires_at - Date.now()) } : null,
     prefill: { name: user.name, email: user.email },
   };
 }
