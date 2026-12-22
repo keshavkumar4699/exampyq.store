@@ -1,0 +1,9 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle cbse-12/economics ...
+exam: cbse-12
+stage: economics
+name: { en: "Economics", hi: "अर्थशास्त्र", bn: "অর্থনীতি", mr: "अर्थशास्त्र", te: "అర్థశాస్త్రం", ta: "பொருளியல்", gu: "અર્થશાસ્ત્ર", kn: "ಅರ್ಥಶಾಸ್ತ್ರ", ml: "സാമ്പത്തികശാസ്ത്രം" }
+aliases: [eco]
+art: economics
+price_paise: 10000
+sittings: []

@@ -1,0 +1,132 @@
+---
+import '../styles/global.css';
+import { LANGS, LANG_META, clientStrings, langPath, type Lang } from '../i18n/index.ts';
+import { SITE } from '../site.config.ts';
+import latinFont from '../assets/fonts/anek-latin.woff2?url';
+import CategoryStrip from '../components/CategoryStrip.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import LanguageSheet from '../components/LanguageSheet.astro';
+import PaySheet from '../components/PaySheet.astro';
+import { SHARE_DEFAULT } from '../lib/seo.ts';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Language-free path, e.g. /ssc-cgl/. */
+  path: string;
+  /** The page exists in all 9 languages (adds hreflang alternates). */
+  localized?: boolean;
+  noindex?: boolean;
+  jsonld?: object[];
+  ogType?: 'website' | 'product' | 'article';
+  /** Picture shown when the page is shared, 1200×630 in public/share/. */
+  share?: string;
+  /** Colour of the header and page title: a category's colour. */
+  band?: string;
+  /** The pill to outline in the category strip: a category id, or "all". */
+  active?: string;
+  /** The header search box's id ("search-q" on the search page). */
+  searchId?: string;
+  /** Include the ₹100 payment sheet (pages with a Buy button). */
+  withPay?: boolean;
+  /** For pages that fill in after loading: keeps the footer out of sight, so that it does not jump. */
+  fills?: boolean;
+}
+
+const {
+  lang,
+  title,
+  description,
+  path,
+  localized = true,
+  noindex = false,
+  jsonld = [],
+  ogType = 'website',
+  share = SHARE_DEFAULT,
+  band,
+  active,
+  searchId,
+  withPay = false,
+  fills = false,
+} = Astro.props;
+
+const hasHead = Astro.slots.has('head');
+const site = SITE.url;
+const canonical = site + langPath(lang, path);
+const ld = (value: object) => JSON.stringify(value).replace(/</g, '\\u003c');
+
+const config = {
+  lang,
+  googleClientId: import.meta.env.PUBLIC_GOOGLE_CLIENT_ID ?? '',
+  razorpayKeyId: import.meta.env.PUBLIC_RAZORPAY_KEY_ID ?? '',
+  supportEmail: SITE.supportEmail,
+  home: langPath(lang, '/'),
+  library: langPath(lang, '/library/'),
+  strings: clientStrings(lang, [
+    'pay.', 'auth.', 'search.', 'library.', 'reader.', 'bundle.owned', 'bundle.label', 'bundle.papers', 'bundle.coming_soon',
+    'bundle.first_free', 'nav.', 'net.', 'common.', 'type.', 'account.', 'lang.changed', 'exam.bundle_count', 'exam.syllabus', 'spec.papers',
+  ]),
+};
+---
+<!doctype html>
+<html lang={lang} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {localized && LANGS.map((l) => (
+      <link rel="alternate" hreflang={LANG_META[l].hreflang} href={site + langPath(l, path)} />
+    ))}
+    {localized && <link rel="alternate" hreflang="x-default" href={site + path} />}
+    {noindex && <meta name="robots" content="noindex,follow" />}
+    <meta property="og:site_name" content="ExamPYQ" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content={LANG_META[lang].hreflang.replace('-', '_')} />
+    <meta property="og:image" content={site + share} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content={band ?? '#f4f4f0'} />
+    <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script is:inline>
+      // Theme before first paint: saved choice, else the system setting.
+      // The security policy allows this script by its fingerprint: see integrations/csp.mjs.
+      try {
+        var saved = localStorage.getItem('epq.theme');
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
+    {jsonld.map((item) => <script type="application/ld+json" set:html={ld(item)} />)}
+  </head>
+  <body class="font-sans antialiased bg-canvas text-ink" style={band && `--band:${band}`}>
+    <div id="loading-bar" class="loading-bar" aria-hidden="true" hidden></div>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn btn-solid">{config.strings['nav.skip']}</a>
+    <Header lang={lang} onColor={Boolean(band)} searchId={searchId} />
+    <CategoryStrip lang={lang} active={active} onColor={Boolean(band)} rule={!hasHead} />
+    <main id="main" class="flex-1">
+      {hasHead && <div class:list={['band rule overflow-clip', band && 'on-color']}><div class="wrap"><slot name="head" /></div></div>}
+      <div class:list={['wrap pt-8 sm:pt-12 pb-20 sm:pb-28', fills && 'min-h-svh']}><slot /></div>
+    </main>
+    <Footer lang={lang} />
+    <LanguageSheet lang={lang} path={path} localized={localized} />
+    {withPay && <PaySheet lang={lang} />}
+    <div id="toasts" class="toasts" role="status" aria-live="polite" aria-relevant="additions"></div>
+    <script type="application/json" id="epq-config" set:html={ld(config)} />
+    <script>
+      import '../scripts/app.ts';
+    </script>
+  </body>
+</html>

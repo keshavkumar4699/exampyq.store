@@ -1,0 +1,9 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle gate/cs ...
+exam: gate
+stage: cs
+name: { en: "Computer Science and IT (CS)", hi: "कंप्यूटर साइंस और आईटी (CS)" }
+aliases: [cse, cs, it]
+art: cs
+price_paise: 10000
+sittings: []

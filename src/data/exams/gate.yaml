@@ -1,0 +1,49 @@
+name: { en: GATE }
+full_name:
+  en: Graduate Aptitude Test in Engineering
+  hi: ग्रेजुएट एप्टीट्यूड टेस्ट इन इंजीनियरिंग
+body: iit
+category: postgraduate
+art: me
+logo: gate.webp
+logo_source: https://gate2027.iitm.ac.in/static/img/logos/GATE27_logo.svg
+popularity: 87
+bundle_kind: subject
+aliases:
+  - gate
+  - गेट
+  - গেট
+  - గేట్
+  - கேட்
+  - ગેટ
+  - ಗೇಟ್
+  - ഗേറ്റ്
+related: [jee-main, jee-advanced]
+stages: [cs, ec, ee, me, ce]
+syllabus:
+  summary:
+    en: Every GATE paper has a common General Aptitude section and a subject section. Each paper is its own bundle.
+    hi: हर गेट पेपर में एक साझा सामान्य अभिरुचि खंड और एक विषय खंड होता है। हर पेपर अलग बंडल है।
+    bn: প্রতিটি GATE পেপারে সবার জন্য একই সাধারণ দক্ষতা অংশ এবং একটি বিষয়ভিত্তিক অংশ থাকে। প্রতিটি পেপার আলাদা বান্ডেল।
+    mr: प्रत्येक GATE पेपरमध्ये सामान्य अभियोग्यतेचा एक समान विभाग आणि एक विषय विभाग असतो. प्रत्येक पेपरचे वेगळे बंडल आहे.
+    te: ప్రతి GATE పేపర్‌లో అందరికీ ఒకే జనరల్ ఆప్టిట్యూడ్ విభాగం, ఒక సబ్జెక్ట్ విభాగం ఉంటాయి. ప్రతి పేపర్ ఒక ప్రత్యేక బండిల్.
+    ta: ஒவ்வொரு GATE தாளிலும் அனைவருக்கும் பொதுவான திறனறிவுப் பகுதியும் ஒரு பாடப் பகுதியும் உண்டு. ஒவ்வொரு தாளும் தனித் தொகுப்பு.
+    gu: દરેક GATE પેપરમાં સામાન્ય અભિરુચિનો એક સમાન વિભાગ અને એક વિષય વિભાગ હોય છે. દરેક પેપરનું અલગ બંડલ છે.
+    kn: ಪ್ರತಿ GATE ಪತ್ರಿಕೆಯಲ್ಲಿ ಎಲ್ಲರಿಗೂ ಒಂದೇ ಸಾಮಾನ್ಯ ಅಭಿಕ್ಷಮತೆ ವಿಭಾಗ ಮತ್ತು ಒಂದು ವಿಷಯ ವಿಭಾಗ ಇರುತ್ತದೆ. ಪ್ರತಿ ಪತ್ರಿಕೆಯೂ ಪ್ರತ್ಯೇಕ ಬಂಡಲ್.
+    ml: ഓരോ GATE പേപ്പറിലും എല്ലാവർക്കും പൊതുവായ ഒരു അഭിരുചി വിഭാഗവും ഒരു വിഷയ വിഭാഗവും ഉണ്ട്. ഓരോ പേപ്പറും പ്രത്യേക ബണ്ടിലാണ്.
+  sections:
+    - name: { en: Every paper, hi: हर पेपर }
+      topics:
+        - { en: General Aptitude, hi: सामान्य अभिरुचि }
+        - { en: Engineering Mathematics, hi: इंजीनियरिंग गणित }
+    - name: { en: Computer Science and IT (CS), hi: कंप्यूटर साइंस और आईटी (CS) }
+      topics:
+        - { en: Digital Logic, hi: डिजिटल लॉजिक }
+        - { en: Computer Organization and Architecture, hi: कंप्यूटर संगठन और आर्किटेक्चर }
+        - { en: Programming and Data Structures, hi: प्रोग्रामिंग और डेटा स्ट्रक्चर }
+        - { en: Algorithms, hi: एल्गोरिदम }
+        - { en: Theory of Computation, hi: थ्योरी ऑफ़ कम्प्यूटेशन }
+        - { en: Compiler Design, hi: कंपाइलर डिज़ाइन }
+        - { en: Operating System, hi: ऑपरेटिंग सिस्टम }
+        - { en: Databases, hi: डेटाबेस }
+        - { en: Computer Networks, hi: कंप्यूटर नेटवर्क }

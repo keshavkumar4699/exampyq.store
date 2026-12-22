@@ -1,0 +1,48 @@
+name: { en: SSC CGL }
+full_name:
+  en: SSC Combined Graduate Level Examination
+  hi: एसएससी संयुक्त स्नातक स्तरीय परीक्षा
+body: ssc
+category: government-jobs
+art: bubbles
+popularity: 96
+aliases:
+  - cgl
+  - ssc cgl
+  - combined graduate level
+  - एसएससी सीजीएल
+  - এসএসসি সিজিএল
+  - ఎస్ఎస్సీ సీజీఎల్
+  - எஸ்எஸ்சி சிஜிஎல்
+  - એસએસસી સીજીએલ
+  - ಎಸ್ಎಸ್ಸಿ ಸಿಜಿಎಲ್
+  - എസ്എസ്സി സിജിഎൽ
+related: [ssc-chsl, rrb-ntpc, upsc-cse]
+stages: [tier-1, tier-2]
+syllabus:
+  summary:
+    en: SSC CGL has two computer-based tiers. Tier 1 is a qualifying screening test; Tier 2 decides the merit list.
+    hi: एसएससी सीजीएल में दो कंप्यूटर आधारित टियर होते हैं। टियर 1 स्क्रीनिंग परीक्षा है; टियर 2 से मेरिट सूची बनती है।
+    bn: SSC CGL-এ দুটি কম্পিউটারভিত্তিক ধাপ আছে। Tier 1 বাছাই পরীক্ষা; Tier 2-এর নম্বরে মেধাতালিকা তৈরি হয়।
+    mr: SSC CGL मध्ये दोन संगणक-आधारित टप्पे असतात. Tier 1 ही पात्रता परीक्षा आहे; Tier 2 वरून गुणवत्ता यादी ठरते.
+    te: SSC CGLలో రెండు కంప్యూటర్ ఆధారిత దశలు ఉంటాయి. Tier 1 అర్హత పరీక్ష; మెరిట్ జాబితాను Tier 2 నిర్ణయిస్తుంది.
+    ta: SSC CGL தேர்வில் இரண்டு கணினி வழி நிலைகள் உண்டு. Tier 1 தகுதித் தேர்வு; தரவரிசைப் பட்டியலை Tier 2 முடிவு செய்கிறது.
+    gu: SSC CGLમાં બે કમ્પ્યુટર આધારિત તબક્કા હોય છે. Tier 1 ક્વોલિફાઇંગ પરીક્ષા છે; Tier 2 પરથી મેરિટ યાદી બને છે.
+    kn: SSC CGLನಲ್ಲಿ ಎರಡು ಕಂಪ್ಯೂಟರ್ ಆಧಾರಿತ ಹಂತಗಳಿವೆ. Tier 1 ಅರ್ಹತಾ ಪರೀಕ್ಷೆ; ಮೆರಿಟ್ ಪಟ್ಟಿಯನ್ನು Tier 2 ನಿರ್ಧರಿಸುತ್ತದೆ.
+    ml: SSC CGL-ൽ കമ്പ്യൂട്ടർ അധിഷ്ഠിതമായ രണ്ട് ഘട്ടങ്ങളുണ്ട്. Tier 1 യോഗ്യതാ പരീക്ഷയാണ്; മെറിറ്റ് ലിസ്റ്റ് Tier 2 തീരുമാനിക്കുന്നു.
+  sections:
+    - name: { en: Tier 1, hi: टियर 1 }
+      topics:
+        - { en: General Intelligence and Reasoning, hi: सामान्य बुद्धि और तर्क }
+        - { en: General Awareness, hi: सामान्य जागरूकता }
+        - { en: Quantitative Aptitude, hi: मात्रात्मक योग्यता }
+        - { en: English Comprehension, hi: अंग्रेज़ी बोध }
+    - name: { en: Tier 2, hi: टियर 2 }
+      topics:
+        - { en: Mathematical Abilities, hi: गणितीय क्षमता }
+        - { en: Reasoning and General Intelligence, hi: तर्क और सामान्य बुद्धि }
+        - { en: English Language and Comprehension, hi: अंग्रेज़ी भाषा और बोध }
+        - { en: General Awareness, hi: सामान्य जागरूकता }
+        - { en: Computer Knowledge, hi: कंप्यूटर ज्ञान }
+        - { en: Data Entry Speed Test, hi: डेटा एंट्री स्पीड टेस्ट }
+  source_url: https://ssc.gov.in/

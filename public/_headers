@@ -1,0 +1,29 @@
+# Sent with every page and file (Cloudflare reads this; the Worker sets its own
+# for /api/*). integrations/csp.mjs replaces {inline-scripts} when the site is
+# built. Do not set Cache-Control under /*: the files in /_astro/ would lose
+# their long caching.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' {inline-scripts} https://accounts.google.com/gsi/client https://*.razorpay.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://accounts.google.com/gsi/ https://*.razorpay.com https://cloudflareinsights.com; frame-src https://accounts.google.com/gsi/ https://*.razorpay.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.razorpay.com; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/logos/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/icons/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/share/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+/previews/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+# The list behind search: the copy on the phone answers at once, and a newer
+# one is fetched behind it. (Not the library's list: a new buyer needs today's.)
+/search-index.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400

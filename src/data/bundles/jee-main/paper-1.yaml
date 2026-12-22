@@ -1,0 +1,10 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle jee-main/paper-1 ...
+exam: jee-main
+stage: paper-1
+name: { en: "Paper 1 (B.E./B.Tech)", hi: "पेपर 1 (बी.ई./बी.टेक)" }
+aliases: [btech, be, পেপার 1, పేపర్ 1, பேப்பர் 1, પેપર 1, ಪೇಪರ್ 1, പേപ്പർ 1]
+covers: [physics, chemistry, maths, mathematics, भौतिकी, रसायन विज्ञान, गणित]
+art: geometry
+price_paise: 10000
+sittings: []

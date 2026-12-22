@@ -1,0 +1,8 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle cbse-12/biology ...
+exam: cbse-12
+stage: biology
+name: { en: "Biology", hi: "जीव विज्ञान", bn: "জীববিদ্যা", mr: "जीवशास्त्र", te: "జీవ శాస్త్రం", ta: "உயிரியல்", gu: "જીવવિજ્ઞાન", kn: "ಜೀವಶಾಸ್ತ್ರ", ml: "ജീവശാസ്ത്രം" }
+art: biology
+price_paise: 10000
+sittings: []

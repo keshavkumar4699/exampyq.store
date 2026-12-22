@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icon.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { tie } from '../i18n/fill.ts';
+import { LANGS, LANG_META, langPath, listJoin, pick, t, type Lang } from '../i18n/index.ts';
+import { getCatalogue } from '../lib/catalogue.ts';
+import { logo } from '../lib/cover.ts';
+import { examPath, syllabusPath } from '../lib/paths.ts';
+import { breadcrumbLd, faqLd, sharePicture } from '../lib/seo.ts';
+
+interface Props { lang: Lang; id: string }
+const { lang, id } = Astro.props;
+const c = await getCatalogue();
+const exam = c.examById.get(id)!;
+const body = c.bodies.find((b) => b.id === exam.data.body)!;
+const s = exam.data.syllabus;
+const name = pick(exam.data.name, lang);
+const stages = listJoin(lang, s.sections.map((x) => pick(x.name, lang)));
+const path = syllabusPath(exam.id);
+// The PDF in this language first, then the others.
+const pdfs = [lang, ...LANGS.filter((l) => l !== lang)].filter((l) => s.files[l]);
+const pdf = pdfs.length > 0;
+const crumbs = [
+  { name: t(lang, 'nav.home'), path: '/' },
+  { name, path: examPath(exam.id) },
+  { name: t(lang, 'exam.syllabus'), path },
+];
+const faq = [{ q: t(lang, 'faq.syllabus_q', { exam: name }), a: t(lang, pdf ? 'faq.syllabus_a' : 'faq.syllabus_a_plain') }];
+---
+<Base lang={lang} path={path} ogType="article" band={exam.skin.c} active={exam.data.category} share={sharePicture(exam.id)}
+  title={t(lang, pdf ? 'syllabus.title' : 'syllabus.title_plain', { exam: name, stages })}
+  description={t(lang, pdf ? 'syllabus.description' : 'syllabus.description_plain', { exam: name, stages })}
+  jsonld={[breadcrumbLd(lang, crumbs), faqLd(faq)]}>
+  <div slot="head" class="pt-2 pb-8 sm:pb-10">
+    <Breadcrumbs lang={lang} items={crumbs} class="mb-5" />
+    <div class="flex items-center gap-4 sm:gap-7">
+      <span class="tile size-22 sm:size-36 shrink-0" set:html={logo(exam.skin, pick(body.name, lang), true)} />
+      <h1 class="display display-lg min-w-0">{tie(t(lang, 'syllabus.h1', { exam: name }))}</h1>
+    </div>
+    <div class="mt-6 flex flex-wrap items-center gap-4">
+      <span class="price price-lg">₹0</span>
+      {pdf
+        ? pdfs.map((l, i) => (
+          <a class:list={['btn', i ? 'btn-line' : 'btn-solid']} href={`/${s.files[l]}`} download={`${exam.id}-syllabus-${l}.pdf`} data-astro-prefetch="false" aria-label={`${t(lang, 'syllabus.download')} · ${LANG_META[l].native}`}>
+            <Icon name="download" />{i === 0 && t(lang, 'syllabus.download')}{i === 0 && l !== lang && ' · '}{(i > 0 || l !== lang) && LANG_META[l].native}
+          </a>
+        ))
+        : <p class="max-w-[40ch]">{t(lang, 'syllabus.no_pdf')}</p>}
+    </div>
+  </div>
+
+  <div class="grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-12">
+    <div>
+      <p class="text-[19px] sm:text-[21px] leading-normal max-w-[60ch]">{pick(s.summary, lang)}</p>
+      {s.source_url && <p class="mt-5"><a class="link" href={s.source_url} rel="nofollow noopener" target="_blank">{t(lang, 'exam.official_site')}</a></p>}
+    </div>
+    <div class:list={['grid gap-4 sm:gap-5 items-start', s.sections.length > 1 && 'md:grid-cols-2']}>
+      {s.sections.map((section) => (
+        <section class="card">
+          <h2 class="display display-sm px-4 sm:px-6 py-4 border-b">{pick(section.name, lang)}</h2>
+          {section.topics.length > 0 && <ul class="px-4 sm:px-6 py-4 grid gap-3">{section.topics.map((topic) => <li class="flex gap-3"><span class="bubble mt-0.5" aria-hidden="true"></span>{pick(topic, lang)}</li>)}</ul>}
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <section class="mt-14 sm:mt-20" aria-labelledby="practise-title">
+    <h2 id="practise-title" class="display display-md mb-5"><a class="hover:underline decoration-2 underline-offset-4" href={langPath(lang, examPath(exam.id))}>{t(lang, 'syllabus.papers_cta')}</a></h2>
+    <div class="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+      {exam.bundles.slice(0, 4).map((bundle) => <ProductCard lang={lang} exam={exam} bundle={bundle} />)}
+    </div>
+  </section>
+  <Faq title={t(lang, 'exam.faq')} items={faq} class="mt-14 sm:mt-20" />
+</Base>

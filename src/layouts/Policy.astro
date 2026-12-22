@@ -1,0 +1,14 @@
+---
+import Base from './Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+interface Props { title: string; description: string; path: string; updated?: string }
+const { title, description, path, updated = '21 December 2026' } = Astro.props;
+---
+<Base lang="en" path={path} localized={false} title={`${title} | ExamPYQ`} description={description}>
+  <div slot="head" class="pt-2 pb-8 sm:pb-12">
+    <Breadcrumbs lang="en" items={[{ name: 'Home', path: '/' }, { name: title, path }]} class="mb-5" />
+    <h1 class="display display-lg">{title}</h1>
+    <p class="mt-3">Last updated: {updated}</p>
+  </div>
+  <article class="prose-epq max-w-[70ch]"><slot /></article>
+</Base>

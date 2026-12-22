@@ -1,0 +1,20 @@
+---
+import Policy from '../layouts/Policy.astro';
+import Email from '../components/Email.astro';
+import { SITE } from '../site.config.ts';
+const price = SITE.pricePaise / 100;
+---
+<Policy title="About ExamPYQ" path="/about/" description="ExamPYQ collects previous year question papers for India's top exams, with answer keys and solutions, and a free syllabus for every exam.">
+  <p>ExamPYQ collects previous year question papers for India’s most popular exams in one place, so you can find every year of your exam with one search.</p>
+  <h2>What you get</h2>
+  <ul>
+    <li>A <strong>bundle</strong> is one exam stage (or one subject, for school boards) across every year we have. It costs ₹{price}, paid once with UPI.</li>
+    <li>Bundles include official answer keys where they were released and worked solutions where available.</li>
+    <li>Papers added to a bundle later are free for everyone who owns it.</li>
+    <li>The syllabus for every exam is free to read and download, with no sign-in.</li>
+  </ul>
+  <h2>Languages</h2>
+  <p>The site works in English, हिन्दी, বাংলা, मराठी, తెలుగు, தமிழ், ગુજરાતી, ಕನ್ನಡ and മലയാളം. Papers are in the languages the exam was held in.</p>
+  <h2>Contact</h2>
+  <p>Write to <Email />. See the <a href="/contact/">contact page</a> for details.</p>
+</Policy>

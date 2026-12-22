@@ -1,0 +1,27 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle neet-ug/question-papers ...
+exam: neet-ug
+stage: question-papers
+name: { en: "All papers", hi: "सभी प्रश्नपत्र" }
+covers: [biology, physics, chemistry, botany, zoology, जीव विज्ञान, भौतिकी, रसायन विज्ञान]
+art: neet
+price_paise: 10000
+sittings:
+  # Example rows for local testing (example: true). Left out of real builds.
+  - slug: "2024-05-05"
+    year: 2024
+    held_on: 2024-05-05
+    question_count: 200
+    sections: [Physics, Chemistry, Botany, Zoology]
+    files:
+      - { type: question-paper, lang: en, pages: 32 }
+      - { type: question-paper, lang: hi, pages: 32 }
+      - { type: answer-key, lang: en, pages: 2 }
+    example: true
+  - slug: "2023-05-07"
+    year: 2023
+    held_on: 2023-05-07
+    question_count: 200
+    files:
+      - { type: question-paper, lang: en, pages: 32 }
+    example: true

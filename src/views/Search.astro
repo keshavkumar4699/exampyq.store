@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import ExamCard from '../components/ExamCard.astro';
+import NoScript from '../components/NoScript.astro';
+import StatusLine from '../components/StatusLine.astro';
+import art from '../assets/art.svg?url';
+import { t, type Lang } from '../i18n/index.ts';
+import { getCatalogue } from '../lib/catalogue.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { exams } = await getCatalogue();
+---
+<Base lang={lang} path="/search/" title={`${t(lang, 'search.title')} | ExamPYQ`} description={t(lang, 'site.tagline')} noindex searchId="search-q" withPay fills>
+  <h1 class="sr-only">{t(lang, 'search.title')}</h1>
+  <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 min-h-11">
+    <StatusLine id="search-status" class="text-[19px]" state="waiting" text={t(lang, 'search.prompt')} />
+    <div class="swipe gap-1 max-sm:-mx-4 max-sm:px-4 max-sm:w-screen" role="group" aria-label={t(lang, 'filter.title')} data-search-kinds hidden></div>
+  </div>
+  <button type="button" class="btn btn-line mt-4" data-search-again hidden>{t(lang, 'common.retry')}</button>
+  <NoScript lang={lang} />
+  <div data-search-waiting data-text={t(lang, 'search.looking')} hidden aria-hidden="true" class="mt-5 grid gap-3 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {[0, 1, 2].map(() => <div class="ghost h-24"></div>)}
+  </div>
+  <script is:inline>
+    // One file answers every search, and on a slow phone the code that searches
+    // arrives late. This shows at once what is being looked for.
+    (function () {
+      var q = (new URLSearchParams(location.search).get('q') || '').trim().slice(0, 100);
+      if (!q) return;
+      var waiting = document.querySelector('[data-search-waiting]');
+      var status = document.getElementById('search-status');
+      document.getElementById('search-q').value = q;
+      status.dataset.state = 'working';
+      status.lastChild.textContent = waiting.dataset.text.replace('{q}', function () { return q; });
+      waiting.hidden = false;
+    })();
+  </script>
+  <div data-search-results class="mt-5"></div>
+  <div data-search-request hidden class="mt-6 card p-6 sm:p-10 text-center grid justify-items-center gap-5">
+    <svg width="150" height="150" aria-hidden="true" style="--a:var(--color-price)" viewBox="0 0 200 200"><use href={`${art}#stopwatch`}></use></svg>
+    <button type="button" class="btn btn-solid" data-request-paper>{t(lang, 'search.request')}</button>
+    <p class="status" data-request-status role="status" aria-live="polite"></p>
+  </div>
+  {/* Somewhere to go when nothing is typed or nothing matches. */}
+  <section data-search-browse hidden class="mt-10 sm:mt-14">
+    <h2 class="display display-md mb-5">{t(lang, 'home.launch_exams')}</h2>
+    <div class="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+      {exams.map((exam) => <ExamCard lang={lang} exam={exam} />)}
+    </div>
+  </section>
+</Base>

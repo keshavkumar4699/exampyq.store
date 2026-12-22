@@ -1,0 +1,31 @@
+# Exam conducting bodies. Each gets a page at /<id>/.
+# logo is a file in public/logos/. Delete the line to show the initials instead,
+# or set showLogos to false in src/site.config.ts to turn every logo off.
+cbse:
+  short: CBSE
+  logo: cbse.webp
+  logo_source: https://www.cbse.gov.in/cbsenew/images/cbse_logo.png
+  name: { en: Central Board of Secondary Education, hi: केन्द्रीय माध्यमिक शिक्षा बोर्ड }
+upsc:
+  short: UPSC
+  logo: upsc.webp
+  logo_source: https://upsconline.gov.in/images/upsc_logo.png
+  name: { en: Union Public Service Commission, hi: संघ लोक सेवा आयोग }
+ssc:
+  short: SSC
+  logo: ssc.webp
+  logo_source: https://www.sscnwr.org/img/ssc-logo.png
+  name: { en: Staff Selection Commission, hi: कर्मचारी चयन आयोग }
+nta:
+  short: NTA
+  logo: nta.webp
+  logo_source: https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf
+  name: { en: National Testing Agency, hi: राष्ट्रीय परीक्षा एजेंसी }
+iit:
+  short: IITs
+  name: { en: Indian Institutes of Technology, hi: भारतीय प्रौद्योगिकी संस्थान }
+rrb:
+  short: RRB
+  logo: indian-railways.webp
+  logo_source: https://www.rrc-wr.com/Content/Images/Hindi-English-Railway-Logo.png
+  name: { en: Railway Recruitment Boards, hi: रेलवे भर्ती बोर्ड }

@@ -1,0 +1,61 @@
+name:
+  en: CBSE Class 12
+  hi: सीबीएसई कक्षा 12
+  bn: সিবিএসই দ্বাদশ শ্রেণি
+  mr: सीबीएसई इयत्ता 12वी
+  te: సీబీఎస్ఈ 12వ తరగతి
+  ta: சிபிஎஸ்இ 12ஆம் வகுப்பு
+  gu: સીબીએસઈ ધોરણ 12
+  kn: ಸಿಬಿಎಸ್ಇ 12ನೇ ತರಗತಿ
+  ml: സിബിഎസ്ഇ പന്ത്രണ്ടാം ക്ലാസ്
+full_name:
+  en: CBSE Class 12 Board Exam
+  hi: सीबीएसई कक्षा 12 बोर्ड परीक्षा
+body: cbse
+category: school-boards
+art: physics
+popularity: 97
+bundle_kind: subject
+aliases:
+  - cbse 12
+  - class 12
+  - class xii
+  - 12th board
+  - senior secondary
+  - सीबीएसई 12
+  - बारहवीं
+  - बारावी
+  - সিবিএসই ক্লাস 12
+  - పన్నెండో తరగతి
+  - பன்னிரண்டாம் வகுப்பு
+  - ಹನ್ನೆರಡನೇ ತರಗತಿ
+  - സിബിഎസ്ഇ ക്ലാസ് 12
+related: [cbse-10, jee-main, neet-ug]
+stages: [physics, chemistry, mathematics, biology, english, accountancy, economics, business-studies]
+syllabus:
+  summary:
+    en: The CBSE Class 12 board exam has one theory paper per subject. Each subject is its own bundle.
+    hi: सीबीएसई कक्षा 12 बोर्ड परीक्षा में हर विषय का एक सैद्धांतिक प्रश्नपत्र होता है। हर विषय अलग बंडल है।
+    bn: সিবিএসই দ্বাদশ শ্রেণির বোর্ড পরীক্ষায় প্রতিটি বিষয়ের একটি লিখিত প্রশ্নপত্র থাকে। প্রতিটি বিষয় আলাদা বান্ডেল।
+    mr: सीबीएसई इयत्ता 12वी बोर्ड परीक्षेत प्रत्येक विषयाची एक लेखी प्रश्नपत्रिका असते. प्रत्येक विषयाचे वेगळे बंडल आहे.
+    te: సీబీఎస్ఈ 12వ తరగతి బోర్డు పరీక్షలో ప్రతి సబ్జెక్టుకు ఒక రాత ప్రశ్నపత్రం ఉంటుంది. ప్రతి సబ్జెక్టు ఒక ప్రత్యేక బండిల్.
+    ta: சிபிஎஸ்இ 12ஆம் வகுப்பு பொதுத் தேர்வில் ஒவ்வொரு பாடத்துக்கும் ஒரு எழுத்துத் தாள் உண்டு. ஒவ்வொரு பாடமும் தனித் தொகுப்பு.
+    gu: સીબીએસઈ ધોરણ 12 બોર્ડ પરીક્ષામાં દરેક વિષયનું એક લેખિત પ્રશ્નપત્ર હોય છે. દરેક વિષયનું અલગ બંડલ છે.
+    kn: ಸಿಬಿಎಸ್ಇ 12ನೇ ತರಗತಿ ಬೋರ್ಡ್ ಪರೀಕ್ಷೆಯಲ್ಲಿ ಪ್ರತಿ ವಿಷಯಕ್ಕೆ ಒಂದು ಲಿಖಿತ ಪ್ರಶ್ನೆಪತ್ರಿಕೆ ಇರುತ್ತದೆ. ಪ್ರತಿ ವಿಷಯವೂ ಪ್ರತ್ಯೇಕ ಬಂಡಲ್.
+    ml: സിബിഎസ്ഇ പന്ത്രണ്ടാം ക്ലാസ് ബോർഡ് പരീക്ഷയിൽ ഓരോ വിഷയത്തിനും ഒരു ചോദ്യപേപ്പർ ഉണ്ട്. ഓരോ വിഷയവും പ്രത്യേക ബണ്ടിലാണ്.
+  sections:
+    - name: { en: Science, hi: विज्ञान }
+      topics:
+        - { en: Physics, hi: भौतिकी }
+        - { en: Chemistry, hi: रसायन विज्ञान }
+        - { en: Mathematics, hi: गणित }
+        - { en: Biology, hi: जीव विज्ञान }
+    - name: { en: Commerce, hi: वाणिज्य }
+      topics:
+        - { en: Accountancy, hi: लेखाशास्त्र }
+        - { en: Economics, hi: अर्थशास्त्र }
+        - { en: Business Studies, hi: व्यवसाय अध्ययन }
+    - name: { en: Languages, hi: भाषाएं }
+      topics:
+        - { en: English Core, hi: अंग्रेज़ी कोर }
+  source_url: https://cbseacademic.nic.in/

@@ -1,0 +1,160 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import BuyButton from '../components/BuyButton.astro';
+import By from '../components/By.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icon.astro';
+import NoScript from '../components/NoScript.astro';
+import Price from '../components/Price.astro';
+import ProductCard from '../components/ProductCard.astro';
+import SittingRow from '../components/SittingRow.astro';
+import { tie } from '../i18n/fill.ts';
+import { LANG_META, langPath, pick, t, type Lang } from '../i18n/index.ts';
+import { bundleTitle, bundleYears, formatPrice, getCatalogue, yearSpan } from '../lib/catalogue.ts';
+import { yearsCover } from '../lib/cover.ts';
+import { bundlePath, examPath, syllabusPath } from '../lib/paths.ts';
+import { breadcrumbLd, faqLd, productLd, sharePicture } from '../lib/seo.ts';
+
+interface Props { lang: Lang; id: string }
+const { lang, id } = Astro.props;
+const c = await getCatalogue();
+const bundle = c.bundleById.get(id)!;
+const exam = c.examById.get(bundle.exam)!;
+const body = c.bodies.find((b) => b.id === exam.data.body)!;
+const examName = pick(exam.data.name, lang);
+const title = bundleTitle(exam, bundle, lang);
+const price = formatPrice(bundle.pricePaise);
+const years = bundle.years ? ` (${yearSpan(bundle.years)})` : '';
+const path = bundlePath(bundle.id);
+const crumbs = [
+  { name: t(lang, 'nav.home'), path: '/' },
+  { name: examName, path: examPath(exam.id) },
+  { name: pick(bundle.name, lang), path },
+];
+const hasKeys = bundle.types.has('answer-key');
+const share = sharePicture(exam.id);
+const description = bundle.live
+  ? t(lang, 'bundle.description', { bundle: title, years, n: bundle.paperCount, price })
+  : t(lang, 'bundle.description_soon', { bundle: title });
+const faq = [
+  ...(bundle.live ? [{ q: t(lang, 'faq.where_q', { exam: title }), a: t(lang, hasKeys ? 'faq.where_a' : 'faq.where_a_plain', { exam: title, price }) }] : []),
+  { q: t(lang, 'faq.pay_q'), a: t(lang, 'faq.pay_a', { price }) },
+  { q: t(lang, 'faq.new_q'), a: t(lang, 'faq.new_a') },
+];
+const includes = ([
+  ['bundle.inc_papers', true],
+  ['bundle.inc_keys', hasKeys],
+  ['bundle.inc_solutions', bundle.types.has('solutions')],
+  ['bundle.inc_future', true],
+] as const).filter(([, on]) => on).map(([key]) => key);
+const VISIBLE = 8;
+const first = bundle.sittings.slice(0, VISIBLE);
+const rest = bundle.sittings.slice(VISIBLE);
+const preview = bundle.sittings.find((s) => s.preview.image);
+const more = exam.bundles.filter((b) => b.id !== bundle.id).slice(0, 4);
+const jsonld: object[] = [breadcrumbLd(lang, crumbs), faqLd(faq)];
+if (bundle.live) jsonld.push(productLd(lang, { name: title, description, path, sku: bundle.id, image: share, pricePaise: bundle.pricePaise }));
+const specs = bundle.live
+  ? [
+      [t(lang, 'spec.years'), yearSpan(bundle.years)],
+      [t(lang, 'spec.papers'), String(bundle.paperCount)],
+      [t(lang, 'spec.format'), 'PDF'],
+      [t(lang, 'spec.languages'), [...bundle.languages].map((l) => LANG_META[l as Lang].native).join(', ')],
+    ]
+  : [];
+---
+<Base lang={lang} path={path}  share={share} description={description}
+  title={t(lang, hasKeys ? 'bundle.title' : 'bundle.title_plain', { bundle: title, years })}
+  ogType="product" noindex={!bundle.live} withPay jsonld={jsonld} active={exam.data.category}>
+  <Breadcrumbs lang={lang} items={crumbs} class="mb-5" />
+  <article class="card">
+    <div class="border-b cv-page" set:html={yearsCover(bundle.skin, examName, pick(bundle.name, lang), bundleYears(bundle))} />
+    {/* On phones: title, price, details. On computers the price is a second column. */}
+    <div class="grid lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr]">
+      <div>
+        <h1 class="display display-lg p-5 sm:p-7">{tie(t(lang, 'exam.h1', { exam: title }))}</h1>
+        <div class="cells">
+          <div><By lang={lang} body={body} /></div>
+          {bundle.live && <div>{yearSpan(bundle.years)} · {t(lang, 'bundle.papers', { n: bundle.paperCount })}</div>}
+        </div>
+      </div>
+
+      <aside class="border-b lg:border-b-0 lg:border-l lg:row-span-2">
+        <div class="p-5 sm:p-7 lg:sticky lg:top-24">
+          <p class="label text-[16px] px-3 py-1.5 gap-2" data-if-owned={bundle.id} hidden><span class="bubble bubble-on size-3.5!"></span>{t(lang, 'bundle.owned_note')}</p>
+          <div class="flex items-center gap-4" data-unless-owned={bundle.id}>
+            <Price paise={bundle.pricePaise} large />
+            <span class="leading-snug">{bundle.live ? t(lang, 'bundle.one_payment') : t(lang, 'bundle.coming_soon')}</span>
+          </div>
+          {bundle.live ? (
+            <Fragment>
+              <BuyButton lang={lang} exam={exam} bundle={bundle} class="hidden lg:flex w-full mt-5 min-h-14 text-[19px]" />
+              <NoScript lang={lang} />
+              <dl class="card rows mt-5">
+                {specs.map(([label, value]) => <div class="flex justify-between gap-4 px-4 py-2.5"><dt class="text-ink-2">{label}</dt><dd class="font-semibold text-right">{value}</dd></div>)}
+              </dl>
+              <p class="mt-5 flex gap-2 text-[15px] text-ink-2"><Icon name="lock" size={18} class="shrink-0 mt-0.5" />{t(lang, 'pay.secure')}</p>
+            </Fragment>
+          ) : (
+            <div class="mt-5">
+              <p>{t(lang, 'bundle.coming_soon_body')}</p>
+              <button type="button" class="btn btn-solid w-full mt-4" data-request-paper data-query={title}>{t(lang, 'search.request')}</button>
+              <p class="status mt-3" data-request-status role="status" aria-live="polite"></p>
+            </div>
+          )}
+        </div>
+      </aside>
+
+      <div class="min-w-0">
+        <section class="p-5 sm:p-7" aria-labelledby="inc-title">
+          <h2 id="inc-title" class="display display-md">{t(lang, 'bundle.includes', { price })}</h2>
+          <ul class="mt-4 grid gap-3">
+            {includes.map((key) => <li class="flex gap-3"><Icon name="check" size={22} class="shrink-0 mt-px" />{t(lang, key)}</li>)}
+            <li class="flex gap-3"><Icon name="check" size={22} class="shrink-0 mt-px" /><a class="link" href={langPath(lang, syllabusPath(exam.id))}>{t(lang, 'bundle.inc_syllabus')}</a></li>
+          </ul>
+        </section>
+
+        {bundle.live && (
+          <section class="border-t" aria-labelledby="years-title">
+            <div class="flex flex-wrap items-center gap-3 p-5 sm:px-7">
+              <h2 id="years-title" class="display display-md">{t(lang, 'bundle.all_years')}</h2>
+              {bundle.sittings.some((s) => s.example) && <span class="label label-dark">{t(lang, 'common.example')}</span>}
+            </div>
+            <ul class="rows border-t">{first.map((s) => <SittingRow lang={lang} sitting={s} />)}</ul>
+            {rest.length > 0 && (
+              <details class="border-t group">
+                <summary class="row-link flex items-center justify-center gap-2 min-h-14 font-semibold list-none group-open:border-b [&::-webkit-details-marker]:hidden">{t(lang, 'bundle.more_years', { n: bundle.paperCount })}<Icon name="chevron" class="group-open:rotate-180 transition-transform" /></summary>
+                <ul class="rows">{rest.map((s) => <SittingRow lang={lang} sitting={s} />)}</ul>
+              </details>
+            )}
+          </section>
+        )}
+
+        {preview?.preview.image && (
+          <figure class="border-t p-5 sm:p-7 bg-wash">
+            <img src={`/${preview.preview.image}`} alt={`${title} ${preview.year}`} loading="lazy" width="680" height="962" class="block mx-auto w-full max-w-[420px] h-auto border bg-white" />
+            <figcaption class="mt-3 text-center text-[15px]">{t(lang, 'bundle.first_free_page')}</figcaption>
+          </figure>
+        )}
+      </div>
+    </div>
+  </article>
+
+  <Faq title={t(lang, 'exam.faq')} items={faq} class="mt-14 sm:mt-20" />
+
+  {more.length > 0 && (
+    <section class="mt-14 sm:mt-20" aria-labelledby="more-title">
+      <h2 id="more-title" class="display display-md mb-5"><a class="hover:underline decoration-2 underline-offset-4" href={langPath(lang, examPath(exam.id))}>{examName}</a></h2>
+      <div class="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-4">
+        {more.map((b) => <ProductCard lang={lang} exam={exam} bundle={b} />)}
+      </div>
+    </section>
+  )}
+
+  {bundle.live && (
+    <div class="buy-bar" data-buy-bar>
+      <BuyButton lang={lang} exam={exam} bundle={bundle} class="w-full" />
+    </div>
+  )}
+</Base>

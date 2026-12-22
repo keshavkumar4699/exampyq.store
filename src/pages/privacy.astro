@@ -1,0 +1,30 @@
+---
+import Policy from '../layouts/Policy.astro';
+import Email from '../components/Email.astro';
+import { SITE } from '../site.config.ts';
+---
+<Policy title="Privacy policy" path="/privacy/" description="What ExamPYQ collects, why, and how long we keep it.">
+  <p>This policy explains what {SITE.legalName || 'ExamPYQ'} (“we”) collects when you use exampyq.store, and why.</p>
+  <h2>What we collect</h2>
+  <ul>
+    <li><strong>Google sign-in:</strong> your name, email address and Google account ID. We use them to keep your library and purchases in your account and to answer support requests.</li>
+    <li><strong>Purchases:</strong> the bundles you buy, the amount, the time and the payment reference from Razorpay.</li>
+    <li><strong>Preferences:</strong> your interface language.</li>
+    <li><strong>Paper requests:</strong> the search text when you request a missing paper. Requests are not linked to your account.</li>
+    <li><strong>Visits:</strong> Cloudflare, which hosts the site, counts page views and loading times for us without cookies, and keeps technical logs with IP addresses for a short time to protect the site.</li>
+  </ul>
+  <h2>What we do not collect</h2>
+  <p>Payments are handled by Razorpay. We never see or store your UPI PIN, bank account, card number or UPI app details. We do not use advertising trackers or sell your data.</p>
+  <h2>Cookies</h2>
+  <p>We set one sign-in cookie that keeps you signed in for 30 days. It is required for the site to work. Your theme and language choices are kept in your browser.</p>
+  <h2>Who we share data with</h2>
+  <ul>
+    <li>Google, to sign you in.</li>
+    <li>Razorpay, to take payments.</li>
+    <li>Cloudflare, which hosts the site and stores our data.</li>
+  </ul>
+  <h2>Keeping and deleting your data</h2>
+  <p>We keep your account while you use it, and purchase records for as long as the law requires. To delete your account, email <Email /> from the address you signed in with.</p>
+  <h2>Changes</h2>
+  <p>If we change this policy we will update the date at the top of this page.</p>
+</Policy>

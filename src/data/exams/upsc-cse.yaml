@@ -1,0 +1,49 @@
+name: { en: UPSC CSE }
+full_name:
+  en: UPSC Civil Services Examination
+  hi: यूपीएससी सिविल सेवा परीक्षा
+body: upsc
+category: civil-services
+art: parliament
+popularity: 94
+aliases:
+  - upsc
+  - ias
+  - ips
+  - civil services
+  - यूपीएससी सिविल सेवा
+  - आईएएस
+  - ইউপিএসসি সিভিল সার্ভিস
+  - యూపీఎస్సీ సివిల్ సర్వీసెస్
+  - யுபிஎஸ்சி சிவில் சர்வீஸ்
+  - યુપીએસસી સિવિલ સર્વિસ
+  - ಯುಪಿಎಸ್ಸಿ ನಾಗರಿಕ ಸೇವೆ
+  - യുപിഎസ്സി സിവിൽ സർവീസ്
+related: [ssc-cgl]
+stages: [prelims, mains]
+syllabus:
+  summary:
+    en: The Civil Services Examination has a Preliminary exam (two objective papers) and a Main exam (nine written papers), followed by an interview.
+    hi: सिविल सेवा परीक्षा में प्रारंभिक परीक्षा (दो वस्तुनिष्ठ प्रश्नपत्र) और मुख्य परीक्षा (नौ लिखित प्रश्नपत्र) होती है, जिसके बाद साक्षात्कार होता है।
+    bn: সিভিল সার্ভিস পরীক্ষায় প্রিলিমিনারি (দুটি নৈর্ব্যক্তিক পেপার) ও মেইনস (নয়টি লিখিত পেপার) থাকে, তারপর ইন্টারভিউ।
+    mr: नागरी सेवा परीक्षेत पूर्व परीक्षा (दोन वस्तुनिष्ठ पेपर) आणि मुख्य परीक्षा (नऊ लेखी पेपर) असते, त्यानंतर मुलाखत होते.
+    te: సివిల్ సర్వీసెస్ పరీక్షలో ప్రిలిమ్స్ (రెండు ఆబ్జెక్టివ్ పేపర్లు), మెయిన్స్ (తొమ్మిది రాత పేపర్లు) ఉంటాయి; ఆ తర్వాత ఇంటర్వ్యూ ఉంటుంది.
+    ta: குடிமைப் பணிகள் தேர்வில் முதல்நிலைத் தேர்வு (இரண்டு கொள்குறித் தாள்கள்), முதன்மைத் தேர்வு (ஒன்பது எழுத்துத் தாள்கள்), அதன் பிறகு நேர்முகத் தேர்வு நடைபெறும்.
+    gu: સિવિલ સેવા પરીક્ષામાં પ્રારંભિક પરીક્ષા (બે હેતુલક્ષી પેપર) અને મુખ્ય પરીક્ષા (નવ લેખિત પેપર) હોય છે, ત્યાર બાદ ઇન્ટરવ્યૂ હોય છે.
+    kn: ನಾಗರಿಕ ಸೇವೆಗಳ ಪರೀಕ್ಷೆಯಲ್ಲಿ ಪೂರ್ವಭಾವಿ ಪರೀಕ್ಷೆ (ಎರಡು ವಸ್ತುನಿಷ್ಠ ಪತ್ರಿಕೆಗಳು) ಮತ್ತು ಮುಖ್ಯ ಪರೀಕ್ಷೆ (ಒಂಬತ್ತು ಲಿಖಿತ ಪತ್ರಿಕೆಗಳು) ಇರುತ್ತವೆ; ನಂತರ ಸಂದರ್ಶನ ಇರುತ್ತದೆ.
+    ml: സിവിൽ സർവീസസ് പരീക്ഷയിൽ പ്രിലിമിനറിയും (രണ്ട് ഒബ്ജക്ടീവ് പേപ്പറുകൾ) മെയിൻസും (ഒമ്പത് എഴുത്തുപേപ്പറുകൾ) ഉണ്ട്; തുടർന്ന് അഭിമുഖവും.
+  sections:
+    - name: { en: Prelims, hi: प्रारंभिक परीक्षा }
+      topics:
+        - { en: General Studies Paper I, hi: सामान्य अध्ययन प्रश्नपत्र I }
+        - { en: General Studies Paper II (CSAT), hi: सामान्य अध्ययन प्रश्नपत्र II (सीसैट) }
+    - name: { en: Mains, hi: मुख्य परीक्षा }
+      topics:
+        - { en: Essay, hi: निबंध }
+        - { en: "General Studies I: Indian heritage and culture, history and geography of the world and society", hi: "सामान्य अध्ययन I: भारतीय विरासत और संस्कृति, विश्व और समाज का इतिहास और भूगोल" }
+        - { en: "General Studies II: Governance, Constitution, polity, social justice and international relations", hi: "सामान्य अध्ययन II: शासन, संविधान, राजव्यवस्था, सामाजिक न्याय और अंतरराष्ट्रीय संबंध" }
+        - { en: "General Studies III: Technology, economic development, biodiversity, environment, security and disaster management", hi: "सामान्य अध्ययन III: प्रौद्योगिकी, आर्थिक विकास, जैव विविधता, पर्यावरण, सुरक्षा और आपदा प्रबंधन" }
+        - { en: "General Studies IV: Ethics, integrity and aptitude", hi: "सामान्य अध्ययन IV: नीतिशास्त्र, सत्यनिष्ठा और अभिरुचि" }
+        - { en: Indian language and English (qualifying), hi: भारतीय भाषा और अंग्रेज़ी (क्वालिफाइंग) }
+        - { en: "Optional subject, Papers I and II", hi: "वैकल्पिक विषय, प्रश्नपत्र I और II" }
+  source_url: https://upsc.gov.in/

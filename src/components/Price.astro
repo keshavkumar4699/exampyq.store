@@ -1,0 +1,7 @@
+---
+// The pink price tag. Only prices use this colour and shape.
+interface Props { paise: number; large?: boolean; class?: string }
+import { formatPrice } from '../lib/catalogue.ts';
+const { paise, large = false, class: cls = '' } = Astro.props;
+---
+<span class:list={['price', large && 'price-lg', cls]}>₹{formatPrice(paise)}</span>

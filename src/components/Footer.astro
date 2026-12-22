@@ -1,0 +1,49 @@
+---
+import { langPath, pick, t, type Lang } from '../i18n/index.ts';
+import { getCatalogue } from '../lib/catalogue.ts';
+import { categoryPath, examPath } from '../lib/paths.ts';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { exams, categories } = await getCatalogue();
+const year = new Date().getFullYear();
+const policies = [
+  ['footer.about', '/about/'],
+  ['footer.contact', '/contact/'],
+  ['footer.privacy', '/privacy/'],
+  ['footer.terms', '/terms/'],
+  ['footer.refund', '/refund-policy/'],
+  ['footer.delivery', '/delivery-policy/'],
+] as const;
+---
+<footer class="bg-black text-white dark:border-t">
+  <div class="wrap py-12 lg:py-16 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <div class="col-span-2 lg:col-span-1">
+      <p class="wordmark text-[40px]" lang="en">ExamPYQ</p>
+      <p class="mt-3 max-w-[30ch]">{t(lang, 'site.tagline')}</p>
+      <label class="mt-6 inline-flex items-center gap-3">
+        <input type="checkbox" data-theme-toggle class="sr-only peer" />
+        <span class="relative w-12 h-7 rounded-full border border-white after:absolute after:top-1 after:left-1 after:size-[18px] after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5 peer-checked:bg-price peer-checked:after:bg-black peer-focus-visible:outline-3 peer-focus-visible:outline-white peer-focus-visible:outline-offset-2"></span>
+        {t(lang, 'footer.theme')}
+      </label>
+    </div>
+    <ul class="grid gap-2 content-start">
+      {exams.map((e) => <li><a class="hover:underline underline-offset-4" href={langPath(lang, examPath(e.id))}>{pick(e.data.name, lang)}</a></li>)}
+    </ul>
+    <ul class="grid gap-2 content-start">
+      <li><a class="hover:underline underline-offset-4" href={langPath(lang, '/exams/')}>{t(lang, 'nav.exams')}</a></li>
+      {categories.filter((c) => c.exams.length).map((c) => <li><a class="hover:underline underline-offset-4" href={langPath(lang, categoryPath(c.id))}>{pick(c.name, lang)}</a></li>)}
+    </ul>
+    <div>
+      <ul class="grid gap-2">
+        {policies.map(([key, path]) => <li><a class="hover:underline underline-offset-4" href={path}>{t(lang, key)}</a></li>)}
+      </ul>
+      {lang !== 'en' && <p class="mt-3 text-[15px] text-white/70">{t(lang, 'footer.legal_en')}</p>}
+    </div>
+  </div>
+  <div class="border-t border-white/30">
+    <div class="wrap py-6 flex flex-wrap justify-between gap-x-10 gap-y-3 text-[15px] text-white/75">
+      <p class="max-w-[90ch]">{t(lang, 'footer.disclaimer')}</p>
+      <p>© {year} ExamPYQ · {t(lang, 'footer.made')}</p>
+    </div>
+  </div>
+</footer>

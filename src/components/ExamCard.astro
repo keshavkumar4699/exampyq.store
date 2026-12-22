@@ -1,0 +1,26 @@
+---
+// An exam: its real logo, its bundles and what they cost.
+import { tie } from '../i18n/fill.ts';
+import { langPath, pick, t, type Lang } from '../i18n/index.ts';
+import { examPath } from '../lib/paths.ts';
+import type { Exam } from '../lib/catalogue.ts';
+import { SITE } from '../site.config.ts';
+import { examCover } from '../lib/cover.ts';
+import Price from './Price.astro';
+interface Props { lang: Lang; exam: Exam; heading?: 'h2' | 'h3' }
+const { lang, exam, heading = 'h3' } = Astro.props;
+const H = heading;
+const href = langPath(lang, examPath(exam.id));
+---
+<article class="card card-link flex flex-col">
+  <div class="border-b" set:html={examCover(exam.skin)} />
+  <div class="p-3 sm:p-4 flex-1">
+    <H class="display display-sm"><a class="stretch" href={href}>{tie(pick(exam.data.name, lang))}</a></H>
+    <p class="mt-1 text-[15px] leading-snug text-ink-2 line-clamp-3">{pick(exam.data.full_name, lang)}</p>
+  </div>
+  {/* Longer words in other languages go under the price on phones. */}
+  <div class:list={['px-3 sm:px-4 pb-3 sm:pb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1', lang !== 'en' && 'max-sm:flex-col max-sm:items-start']}>
+    <Price paise={exam.bundles[0]?.pricePaise ?? SITE.pricePaise} />
+    <span class="text-[15px] text-ink-2">{t(lang, 'exam.bundle_count', { n: exam.bundles.length })}</span>
+  </div>
+</article>

@@ -1,0 +1,9 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle cbse-10/science ...
+exam: cbse-10
+stage: science
+name: { en: "Science", hi: "विज्ञान", bn: "বিজ্ঞান", mr: "विज्ञान", te: "విజ్ఞాన శాస్త్రం", ta: "அறிவியல்", gu: "વિજ્ઞાન", kn: "ವಿಜ್ಞಾನ", ml: "ശാസ്ത്രം" }
+covers: [physics, chemistry, biology]
+art: chemistry
+price_paise: 10000
+sittings: []

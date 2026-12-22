@@ -1,0 +1,32 @@
+---
+import { LANGS, LANG_META, langPath, t, type Lang } from '../i18n/index.ts';
+import Icon from './Icon.astro';
+interface Props { lang: Lang; path: string; localized: boolean }
+const { lang, path, localized } = Astro.props;
+---
+<dialog id="lang-sheet" class="modal" aria-labelledby="lang-sheet-title">
+  <div class="flex items-center justify-between pl-5 pr-2 py-2 border-b">
+    <h2 id="lang-sheet-title" class="display display-sm">{t(lang, 'nav.choose_language')}</h2>
+    <button type="button" class="btn btn-quiet px-3" data-close aria-label={t(lang, 'common.close')}><Icon name="close" /></button>
+  </div>
+  <ul class="rows">
+    {LANGS.map((l) => (
+      <li>
+        <a
+          href={langPath(l, localized ? path : '/')}
+          hreflang={LANG_META[l].hreflang}
+          lang={l}
+          data-set-lang={l}
+          data-offer={localized ? t(l, 'lang.offer') : undefined}
+          data-offer-go={localized ? t(l, 'lang.offer_go') : undefined}
+          aria-current={l === lang ? 'page' : undefined}
+          class="row-link flex items-center gap-3 px-5 min-h-13"
+        >
+          <span class="bubble" aria-hidden="true"></span>
+          <span class="font-semibold">{LANG_META[l].native}</span>
+          {l !== 'en' && <span lang="en" class="ml-auto text-ink-2">{LANG_META[l].english}</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+</dialog>

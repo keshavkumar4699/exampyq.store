@@ -1,0 +1,8 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle cbse-12/physics ...
+exam: cbse-12
+stage: physics
+name: { en: "Physics", hi: "भौतिकी", bn: "পদার্থবিদ্যা", mr: "भौतिकशास्त्र", te: "భౌతిక శాస్త్రం", ta: "இயற்பியல்", gu: "ભૌતિકશાસ્ત્ર", kn: "ಭೌತಶಾಸ್ತ್ರ", ml: "ഭൗതികശാസ്ത്രം" }
+art: physics
+price_paise: 10000
+sittings: []

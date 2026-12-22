@@ -1,0 +1,9 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle cbse-12/mathematics ...
+exam: cbse-12
+stage: mathematics
+name: { en: "Mathematics", hi: "गणित", bn: "গণিত", mr: "गणित", te: "గణితం", ta: "கணிதம்", gu: "ગણિત", kn: "ಗಣಿತ", ml: "ഗണിതം" }
+aliases: [maths, math]
+art: mathematics
+price_paise: 10000
+sittings: []

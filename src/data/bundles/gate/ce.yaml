@@ -1,0 +1,9 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle gate/ce ...
+exam: gate
+stage: ce
+name: { en: "Civil Engineering (CE)", hi: "सिविल इंजीनियरिंग (CE)" }
+aliases: [civil, ce]
+art: ce
+price_paise: 10000
+sittings: []

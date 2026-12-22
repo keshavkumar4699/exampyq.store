@@ -1,0 +1,9 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle cbse-10/hindi ...
+exam: cbse-10
+stage: hindi
+name: { en: "Hindi", hi: "हिंदी", bn: "হিন্দি", mr: "हिंदी", te: "హిందీ", ta: "இந்தி", gu: "હિન્દી", kn: "ಹಿಂದಿ", ml: "ഹിന്ദി" }
+aliases: [हिन्दी]
+art: hindi
+price_paise: 10000
+sittings: []

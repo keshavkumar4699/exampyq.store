@@ -1,0 +1,25 @@
+---
+import Policy from '../layouts/Policy.astro';
+import Email from '../components/Email.astro';
+import { SITE } from '../site.config.ts';
+const price = SITE.pricePaise / 100;
+---
+<Policy title="Terms of use" path="/terms/" description="The terms for using ExamPYQ and buying bundles of previous year papers.">
+  <p>By using exampyq.store you agree to these terms{SITE.legalName ? `, offered by ${SITE.legalName}` : ''}.</p>
+  <h2>Accounts</h2>
+  <p>You sign in with Google. Keep your Google account secure; purchases are tied to it. One account is for one person.</p>
+  <h2>Bundles</h2>
+  <ul>
+    <li>A bundle costs ₹{price} unless a different price is shown on its page, and is paid once. There is no subscription.</li>
+    <li>A bundle gives you access to every paper in it, including papers we add later, for as long as the site runs.</li>
+    <li>Bundles are for your own study. Do not share your account, resell papers or publish them elsewhere.</li>
+  </ul>
+  <h2>Accuracy</h2>
+  <p>We take care to match papers, answer keys and solutions to the right exam and year. If you find a mistake, tell us and we will fix it. Official answer keys are as published by the exam body; worked solutions are our own and may contain errors.</p>
+  <h2>Free content</h2>
+  <p>Syllabus pages and paper previews are free to read.</p>
+  <h2>Refunds and delivery</h2>
+  <p>See the <a href="/refund-policy/">refund policy</a> and the <a href="/delivery-policy/">delivery policy</a>.</p>
+  <h2>Contact</h2>
+  <p><Email /></p>
+</Policy>

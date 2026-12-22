@@ -1,0 +1,10 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle rrb-ntpc/cbt-2 ...
+exam: rrb-ntpc
+stage: cbt-2
+name: { en: "CBT 2", hi: "सीबीटी 2" }
+aliases: [সিবিটি 2, సీబీటీ 2, சிபிடி 2, સીબીટી 2, ಸಿಬಿಟಿ 2, സിബിടി 2]
+covers: [maths, reasoning, gk, general awareness]
+art: signal
+price_paise: 10000
+sittings: []

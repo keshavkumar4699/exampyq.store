@@ -1,0 +1,9 @@
+# One bundle: every year of this stage for one price.
+# Add papers with: npm run upload -- --bundle cbse-12/accountancy ...
+exam: cbse-12
+stage: accountancy
+name: { en: "Accountancy", hi: "लेखाशास्त्र", bn: "হিসাবশাস্ত্র", mr: "लेखाशास्त्र", te: "అకౌంటెన్సీ", ta: "கணக்குப்பதிவியல்", gu: "એકાઉન્ટન્સી", kn: "ಲೆಕ್ಕಶಾಸ್ತ್ರ", ml: "അക്കൗണ്ടൻസി" }
+aliases: [accounts, accounting]
+art: accountancy
+price_paise: 10000
+sittings: []

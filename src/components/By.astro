@@ -1,0 +1,14 @@
+---
+// "Who runs this exam": small logo and name, linking to the body's page.
+import { langPath, t, type Lang } from '../i18n/index.ts';
+import type { Body } from '../lib/catalogue.ts';
+import { SITE } from '../site.config.ts';
+import { bodyPath } from '../lib/paths.ts';
+interface Props { lang: Lang; body: Body; class?: string }
+const { lang, body, class: cls = '' } = Astro.props;
+const logo = SITE.showLogos && body.logo;
+---
+<a class:list={['above inline-flex items-center gap-2 w-fit', cls]} href={langPath(lang, bodyPath(body.id))} aria-label={t(lang, 'exam.conducted_by', { body: body.short })}>
+  {logo && <span class="tile size-6 rounded-full border-line shrink-0"><img src={`/logos/${logo}`} alt="" width="20" height="20" loading="lazy" decoding="async" /></span>}
+  <span class="link">{body.short}</span>
+</a>

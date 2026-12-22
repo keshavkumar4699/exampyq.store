@@ -1,0 +1,19 @@
+---
+// One paper in a bundle's list: year, date and shift, and what is in it.
+import { formatDate, langPath, t, type Lang } from '../i18n/index.ts';
+import type { Sitting } from '../lib/catalogue.ts';
+import { sittingPath } from '../lib/paths.ts';
+import Icon from './Icon.astro';
+interface Props { lang: Lang; sitting: Sitting }
+const { lang, sitting: s } = Astro.props;
+---
+<li>
+  <a class="row-link flex items-center gap-4 px-5 sm:px-7 py-3.5" href={langPath(lang, sittingPath(s.bundleId, s.slug))}>
+    <span class="display text-[22px] w-16 shrink-0">{s.year}</span>
+    <span class="flex-1 min-w-0">
+      <span class="block font-semibold">{[s.held_on && formatDate(lang, s.held_on), s.label].filter(Boolean).join(' · ')}</span>
+      <span class="block text-[15px] text-ink-2">{[...new Set(s.files.map((f) => t(lang, `type.${f.type}`)))].join(', ')}</span>
+    </span>
+    <Icon name="arrow" class="shrink-0" />
+  </a>
+</li>
