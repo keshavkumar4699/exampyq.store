@@ -8,6 +8,7 @@ import ta from './strings/ta.json';
 import gu from './strings/gu.json';
 import kn from './strings/kn.json';
 import ml from './strings/ml.json';
+import terms from './terms.json';
 
 import { DEFAULT_LANG, isLang, type Lang } from './langs.ts';
 
@@ -49,9 +50,14 @@ export function clientStrings(lang: Lang, prefixes: string[]): Record<string, st
 
 export type Localized = { en: string } & Partial<Record<Lang, string>>;
 
-/** A catalogue string in `lang`, falling back to English. */
+const TERMS: Record<string, Partial<Record<Lang, string>>> = terms;
+
+/**
+ * A catalogue string in `lang`. Common words such as "Physics" come from
+ * terms.json when the YAML does not translate them; the rest stays in English.
+ */
 export function pick(value: Localized, lang: Lang): string {
-  return value[lang] ?? value.en;
+  return value[lang] ?? TERMS[value.en]?.[lang] ?? value.en;
 }
 
 /** `/ssc-cgl/` in Hindi is `/hi/ssc-cgl/`. Paths start and end with a slash. */

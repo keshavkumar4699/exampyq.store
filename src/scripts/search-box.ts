@@ -4,7 +4,7 @@ import { thumb } from '../lib/cover.ts';
 import { displayName, search, skinOf, type Hit, type Results, type SearchIndex } from '../lib/search.ts';
 import { cfg, escapeHtml, lp, s, setStatus, span, type StatusState } from './config.ts';
 import { go } from './nav.ts';
-import { loadIndex } from './search-index.ts';
+import { freeNote, loadIndex } from './search-index.ts';
 
 const SHOWN = 7;
 
@@ -12,7 +12,7 @@ function meta(hit: Hit, syllabus: boolean): string {
   const e = hit.entry;
   if (e.k === 'exam') return [syllabus ? `${s('exam.syllabus')} · ${s('common.free')}` : s('search.exams'), syllabus ? '' : span(e.y)].filter(Boolean).join(' · ');
   if (e.k === 'bundle') return e.l ? [s('bundle.label'), span(e.y)].filter(Boolean).join(' · ') : s('bundle.coming_soon');
-  return e.f ? s('bundle.first_free') : s('type.question-paper');
+  return freeNote(e) || s('type.question-paper');
 }
 
 for (const form of document.querySelectorAll<HTMLFormElement>('[data-search-box]')) {

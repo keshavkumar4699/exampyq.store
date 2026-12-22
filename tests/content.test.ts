@@ -1,6 +1,9 @@
 // Translations, the catalogue YAML, URL helpers and the upload script's helpers.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { parse } from 'yaml';
@@ -8,11 +11,15 @@ import { buildCatalogueIndex } from '../integrations/catalogue-index.mjs';
 import { fill } from '../src/i18n/fill.ts';
 import { LANGS, isLang } from '../src/i18n/langs.ts';
 import { bundleOfFile, fileId, r2KeyForFile, readerPath } from '../src/lib/paths.ts';
-import { previewQuestions, slugify } from '../scripts/upload.mjs';
+import { fillPolicy, inlineScripts } from '../integrations/csp.mjs';
+import { countPages, dateProblem, previewImage, previewQuestions, readable, slugify } from '../scripts/upload.mjs';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = join(import.meta.dirname, '..');
 const strings = Object.fromEntries(LANGS.map((l) => [l, JSON.parse(readFileSync(new URL(`../src/i18n/strings/${l}.json`, import.meta.url), 'utf8'))]));
 const file = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const yamls = (dir: string) => readdirSync(join(root, dir), { recursive: true, encoding: 'utf8' })
+  .filter((f) => f.endsWith('.yaml'))
+  .map((f) => [f, parse(file(`${dir}${f}`))] as [string, Record<string, any>]);
 const holes = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
 
 describe('translations', () => {
@@ -39,6 +46,15 @@ describe('translations', () => {
     }
   });
 
+  it('the word list for exams is complete', () => {
+    // Used by pick() in src/i18n/index.ts. A gap would put one English word in the middle of a page.
+    const terms: Record<string, Record<string, string>> = JSON.parse(file('src/i18n/terms.json'));
+    for (const [en, words] of Object.entries(terms)) {
+      assert.deepEqual(Object.keys(words).sort(), LANGS.filter((l) => l !== 'en').sort(), en);
+      for (const [lang, word] of Object.entries(words)) assert.ok(word.trim() && word !== en, `${en}: ${lang}`);
+    }
+  });
+
   it('fill() replaces placeholders and leaves unknown ones', () => {
     assert.equal(fill('Buy all years · ₹{price}', { price: 100 }), 'Buy all years · ₹100');
     assert.equal(fill('{a} {b}', { a: 1 }), '1 {b}');
@@ -48,34 +64,63 @@ describe('translations', () => {
 });
 
 describe('catalogue', () => {
-  it('builds the Worker index from the YAML, without example rows by default', () => {
-    const real = buildCatalogueIndex(root);
-    const withExamples = buildCatalogueIndex(root, { showExamples: true });
-    assert.ok(Object.keys(real.bundles).length >= 25);
-    for (const b of Object.values<any>(real.bundles)) {
-      assert.equal(b.price_paise, 10000);
-      assert.equal(b.files.length, 0, 'example rows must not ship');
+  // Made-up data, so that this keeps working whatever is on sale.
+  it('gives the Worker every real paper, and example papers only when asked', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'exampyq-'));
+    try {
+      mkdirSync(join(dir, 'src/data/exams'), { recursive: true });
+      mkdirSync(join(dir, 'src/data/bundles/ssc-cgl'), { recursive: true });
+      writeFileSync(join(dir, 'src/data/exams/ssc-cgl.yaml'), 'name: { en: SSC CGL }\n');
+      writeFileSync(join(dir, 'src/data/bundles/ssc-cgl/tier-1.yaml'), `
+exam: ssc-cgl
+stage: tier-1
+name: { en: Tier 1 }
+sittings:
+  - { slug: "2024-09-09", year: 2024, files: [{ type: question-paper, lang: hi }, { type: answer-key }] }
+  - { slug: "2023", year: 2023, example: true, files: [{ type: question-paper }] }
+`);
+      const real = ['ssc-cgl/tier-1/2024-09-09/question-paper-hi', 'ssc-cgl/tier-1/2024-09-09/answer-key-en'];
+      const bundle = { title: 'SSC CGL Tier 1', price_paise: 10000 };
+      assert.deepEqual(buildCatalogueIndex(dir).bundles, { 'ssc-cgl/tier-1': { ...bundle, files: real } });
+      assert.deepEqual(buildCatalogueIndex(dir, { showExamples: true }).bundles, {
+        'ssc-cgl/tier-1': { ...bundle, files: [...real, 'ssc-cgl/tier-1/2023/question-paper-en'] },
+      });
+    } finally {
+      rmSync(dir, { recursive: true });
     }
-    const cgl = (withExamples.bundles as Record<string, { files: string[] }>)['ssc-cgl/tier-1'];
-    assert.ok(cgl.files.includes('ssc-cgl/tier-1/2024-09-09-shift-1/question-paper-en'));
-    for (const id of cgl.files) assert.equal(bundleOfFile(id), 'ssc-cgl/tier-1');
   });
 
-  it('every exam lists stages that have a bundle file, and related exams exist', () => {
-    const exams = readdirSync(new URL('../src/data/exams/', import.meta.url)).map((f) => f.replace(/\.yaml$/, ''));
-    for (const exam of exams) {
-      const bundles = readdirSync(new URL(`../src/data/bundles/${exam}/`, import.meta.url)).map((f) => f.replace(/\.yaml$/, ''));
-      assert.ok(bundles.length > 0, `${exam} has no bundles`);
+  it('every bundle has a price Razorpay takes, and files of its own', () => {
+    const all = Object.entries(buildCatalogueIndex(root, { showExamples: true }).bundles as Record<string, { price_paise: number; files: string[] }>);
+    assert.ok(all.length > 0);
+    for (const [id, { price_paise, files }] of all) {
+      assert.ok(Number.isInteger(price_paise) && price_paise >= 100, `${id}: price_paise ${price_paise} is under ₹1`);
+      assert.equal(new Set(files).size, files.length, `${id}: the same file is listed twice`);
+      for (const f of files) assert.equal(bundleOfFile(f), id, `${f}: not a file id the site can serve`);
+    }
+  });
+
+  it('every exam has a bundle', () => {
+    for (const exam of readdirSync(join(root, 'src/data/exams'))) {
+      const dir = join(root, 'src/data/bundles', exam.replace(/\.yaml$/, ''));
+      assert.ok(existsSync(dir) && readdirSync(dir).some((f) => f.endsWith('.yaml')), `${exam}: no file in ${dir}`);
+    }
+  });
+
+  it('every preview picture and syllabus PDF is in public/', () => {
+    const missing = (path: string) => !existsSync(join(root, 'public', path));
+    for (const [name, { sittings }] of yamls('src/data/bundles/')) {
+      for (const s of sittings ?? []) if (s.preview?.image) assert.ok(!missing(s.preview.image), `${name}, ${s.slug}: public/${s.preview.image} is missing`);
+    }
+    for (const [name, { syllabus }] of yamls('src/data/exams/')) {
+      for (const path of Object.values<string>(syllabus?.files ?? {})) assert.ok(!missing(path), `${name}: public/${path} is missing`);
     }
   });
 });
 
 describe('covers', () => {
-  const read = (dir: string) => readdirSync(new URL(`../${dir}`, import.meta.url), { recursive: true, encoding: 'utf8' })
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => [f, parse(file(`${dir}${f}`))] as [string, Record<string, any>]);
-  const exams = read('src/data/exams/');
-  const bundles = read('src/data/bundles/');
+  const exams = yamls('src/data/exams/');
+  const bundles = yamls('src/data/bundles/');
 
   it('every logo is a file in public/logos', () => {
     const bodies = Object.entries<Record<string, any>>(parse(file('src/data/bodies.yaml')));
@@ -137,5 +182,57 @@ describe('upload helpers', () => {
       'Which of these is the longest river that flows only within India?',
       'Find the next number in the series 2, 6, 12, 20, ?',
     ]);
+  });
+
+  it('refuses dates that do not exist or have not come yet', () => {
+    const today = '2024-06-15';
+    assert.equal(dateProblem('2024-02-29', today), null);
+    assert.equal(dateProblem(today, today), null);
+    for (const bad of ['2023-02-29', '2024-04-31', '2024-13-01', '2024-06-16', '15-06-2024', '2024-6-1', '']) assert.ok(dateProblem(bad, today), bad);
+  });
+
+  it('refuses files a buyer could not open', async () => {
+    const pdf = await PDFDocument.create();
+    pdf.addPage();
+    pdf.addPage();
+    assert.equal(await countPages(await pdf.save()), 2);
+    await assert.rejects(countPages(Buffer.from('<html>Not found</html>')), /not a PDF/);
+    await assert.rejects(countPages(Buffer.from('%PDF-1.7\ncut off')), /damaged/);
+  });
+
+  it('draws the first page as a picture', async () => {
+    const pdf = await PDFDocument.create();
+    pdf.addPage([595, 842]);
+    const jpg = await previewImage(await pdf.save());
+    assert.deepEqual([...jpg.subarray(0, 3)], [0xff, 0xd8, 0xff], 'a JPEG');
+  });
+
+  it('does not show questions typed in an old Hindi font as text', () => {
+    assert.equal(readable("fuEufyf[kr esa ls dkSu lh unh dsoy Hkkjr esa cgrh gS", 'hi'), false);
+    assert.equal(readable('निम्नलिखित में से कौन सी नदी केवल भारत में बहती है?', 'hi'), true);
+    assert.equal(readable('Which of these is the longest river in India?', 'en'), true);
+    assert.equal(readable('Which river\ue012\ue044 is the longest?', 'en'), false);
+    assert.equal(readable('कौन सी नदी केवल भारत में बहती है?', 'en'), false);
+  });
+});
+
+describe('content security policy', () => {
+  it('fingerprints the inline scripts of a page, and nothing else', () => {
+    const html = `<script src="/a.js"></script><script type="module" src="/b.js"></script>
+<script type="application/ld+json">{"@type":"Product"}</script><script type="application/json" id="i18n">{}</script>
+<script>alert(1)</script><script type="module">alert(2)</script><script>alert(1)</script>`;
+    assert.deepEqual([...inlineScripts(html)], [
+      "'sha256-bhHHL3z2vDgxUt0W3dWQOrprscmda2Y5pLsLg4GF+pI='",
+      `'sha256-${createHash('sha256').update('alert(2)').digest('base64')}'`,
+    ]);
+  });
+
+  it('puts them into the policy in public/_headers', () => {
+    const policy = (headers: string) => headers.split('\n').find((line) => line.startsWith('  Content-Security-Policy:')) ?? '';
+    const done = policy(fillPolicy(file('public/_headers'), ["'sha256-one='", "'sha256-two='"]));
+    assert.match(done, /; script-src 'self' [^;{]*'sha256-one=' 'sha256-two=' https:/);
+    assert.doesNotMatch(done, /\{|script-src [^;]*'unsafe-(inline|eval)'/);
+    assert.throws(() => fillPolicy("# {inline-scripts}\n/*\n  Content-Security-Policy: script-src 'self'", []), /has no \{inline-scripts\}/);
+    assert.throws(() => fillPolicy(file('public/_headers'), Array(40).fill(`'sha256-${'a'.repeat(44)}'`)), /longer than 2000/);
   });
 });

@@ -5,7 +5,7 @@ import Faq from '../components/Faq.astro';
 import Icon from '../components/Icon.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { tie } from '../i18n/fill.ts';
-import { langPath, listJoin, pick, t, type Lang } from '../i18n/index.ts';
+import { LANGS, LANG_META, langPath, listJoin, pick, t, type Lang } from '../i18n/index.ts';
 import { getCatalogue } from '../lib/catalogue.ts';
 import { logo } from '../lib/cover.ts';
 import { examPath, syllabusPath } from '../lib/paths.ts';
@@ -20,8 +20,9 @@ const s = exam.data.syllabus;
 const name = pick(exam.data.name, lang);
 const stages = listJoin(lang, s.sections.map((x) => pick(x.name, lang)));
 const path = syllabusPath(exam.id);
-// The PDF in this language, else English.
-const pdf = s.files[lang] ?? s.files.en;
+// The PDF in this language first, then the others.
+const pdfs = [lang, ...LANGS.filter((l) => l !== lang)].filter((l) => s.files[l]);
+const pdf = pdfs.length > 0;
 const crumbs = [
   { name: t(lang, 'nav.home'), path: '/' },
   { name, path: examPath(exam.id) },
@@ -42,7 +43,11 @@ const faq = [{ q: t(lang, 'faq.syllabus_q', { exam: name }), a: t(lang, pdf ? 'f
     <div class="mt-6 flex flex-wrap items-center gap-4">
       <span class="price price-lg">₹0</span>
       {pdf
-        ? <a class="btn btn-solid" href={`/${pdf}`} download data-astro-prefetch="false"><Icon name="download" />{t(lang, 'syllabus.download')}</a>
+        ? pdfs.map((l, i) => (
+          <a class:list={['btn', i ? 'btn-line' : 'btn-solid']} href={`/${s.files[l]}`} download={`${exam.id}-syllabus-${l}.pdf`} data-astro-prefetch="false" aria-label={`${t(lang, 'syllabus.download')} · ${LANG_META[l].native}`}>
+            <Icon name="download" />{i === 0 && t(lang, 'syllabus.download')}{i === 0 && l !== lang && ' · '}{(i > 0 || l !== lang) && LANG_META[l].native}
+          </a>
+        ))
         : <p class="max-w-[40ch]">{t(lang, 'syllabus.no_pdf')}</p>}
     </div>
   </div>

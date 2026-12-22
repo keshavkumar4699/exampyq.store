@@ -122,6 +122,7 @@ async function build(): Promise<Catalogue> {
     for (const s of sittings) {
       if (slugs.has(s.slug)) problems.push(`${id}: sitting "${s.slug}" appears twice`);
       slugs.add(s.slug);
+      if (new Set(s.files.map((f) => f.id)).size < s.files.length) problems.push(`${id}: "${s.slug}" lists the same type and language twice under files`);
     }
     const types = new Set<FileType>();
     const languages = new Set<string>();
@@ -207,6 +208,14 @@ export function yearSpan(years: { from: number; to: number } | null): string {
 /** "SSC CGL Tier 1", or "CBSE Class 12 Physics". */
 export function bundleTitle(exam: Exam, bundle: Bundle, lang: Lang): string {
   return `${pick(exam.data.name, lang)} ${pick(bundle.name, lang)}`;
+}
+
+/**
+ * The bundle's part in the name of a paper: "SSC CGL 2024 Tier 1 question paper".
+ * Empty for an exam's only bundle: "NEET UG 2024 question paper", not "All papers".
+ */
+export function paperStage(exam: Exam, bundle: Bundle, lang: Lang): string {
+  return exam.bundles.length > 1 ? pick(bundle.name, lang) : '';
 }
 
 export function formatPrice(paise: number): string {

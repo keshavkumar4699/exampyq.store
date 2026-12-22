@@ -27,8 +27,8 @@ export interface IndexEntry {
   c?: number;
   /** Bundle: buyable now. */
   l?: boolean;
-  /** Paper: some of its questions can be read without paying. */
-  f?: boolean;
+  /** Paper: what can be read without paying. 1: its first questions. 2: its first page. */
+  f?: 1 | 2;
   /** Parent exam id (bundles and papers). */
   e?: string;
   /** Cover (exams and bundles; a paper uses its bundle's). */

@@ -1,7 +1,7 @@
 // The static search index, fetched by the search box on first focus.
 import type { APIRoute } from 'astro';
 import { LANGS, pick } from '../i18n/index.ts';
-import { formatPrice, getCatalogue } from '../lib/catalogue.ts';
+import { formatPrice, getCatalogue, paperStage } from '../lib/catalogue.ts';
 import { bundlePath, examPath, sittingPath } from '../lib/paths.ts';
 import type { IndexEntry, SearchIndex } from '../lib/search.ts';
 
@@ -27,7 +27,7 @@ export const GET: APIRoute = async () => {
       k: 'exam',
       id: exam.id,
       n: names((l) => pick(d.name, l)),
-      a: [...d.aliases, ...Object.values(d.full_name)],
+      a: [...new Set([...d.aliases, ...LANGS.map((l) => pick(d.full_name, l))])],
       p: d.popularity,
       u: examPath(exam.id),
       ...(exam.years && { y: [exam.years.from, exam.years.to] as [number, number] }),
@@ -55,11 +55,11 @@ export const GET: APIRoute = async () => {
         entries.push({
           k: 'paper',
           id: `${bundle.id}/${s.slug}`,
-          n: names((l) => [pick(d.name, l), s.year, pick(bundle.name, l), s.label].filter(Boolean).join(' ')),
+          n: names((l) => [pick(d.name, l), s.year, paperStage(exam, bundle, l), s.label].filter(Boolean).join(' ')),
           p: d.popularity - 5,
           u: sittingPath(bundle.id, s.slug),
           y: [s.year, s.year],
-          ...((s.preview.questions.length > 0 || s.preview.image) && { f: true }),
+          ...(s.preview.questions.length > 0 ? { f: 1 as const } : s.preview.image && { f: 2 as const }),
           e: exam.id,
         });
       }

@@ -168,9 +168,9 @@
   *, ::before, ::after {
     border-color: var(--color-line);
   }
-  /* Room under the footer for the fixed Buy bar on phones. */
+  /* Room at the end of the footer for the fixed Buy bar on phones. */
   @media (max-width: 1023px) {
-    body:has([data-buy-bar]) { padding-bottom: calc(73px + env(safe-area-inset-bottom)); }
+    body:has([data-buy-bar]) footer { padding-bottom: calc(73px + env(safe-area-inset-bottom)); }
   }
   button, summary, label, select {
     cursor: pointer;

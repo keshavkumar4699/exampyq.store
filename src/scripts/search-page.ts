@@ -5,7 +5,7 @@ import { tie } from '../i18n/fill.ts';
 import { cfg, escapeHtml, lp, nameIn, s, setStatus, span } from './config.ts';
 import { offline } from './net.ts';
 import { ask, hasAsked } from './request.ts';
-import { loadIndex } from './search-index.ts';
+import { freeNote, loadIndex } from './search-index.ts';
 
 const input = document.getElementById('search-q') as HTMLInputElement;
 const status = document.getElementById('search-status');
@@ -42,7 +42,7 @@ function bundleCard(index: SearchIndex, e: IndexEntry): string {
 }
 
 function paperRow(index: SearchIndex, e: IndexEntry): string {
-  return `<li><a href="${hrefOf(e)}" class="row-link flex items-center gap-4 p-3 sm:px-4">${thumb(skinOf(index, e)!)}<span class="flex-1 min-w-0 font-semibold">${nameOf(e)}</span>${e.f ? `<span class="label hidden sm:inline-flex">${escapeHtml(s('bundle.first_free'))}</span>` : ''}</a></li>`;
+  return `<li><a href="${hrefOf(e)}" class="row-link flex items-center gap-4 p-3 sm:px-4">${thumb(skinOf(index, e)!)}<span class="flex-1 min-w-0 font-semibold">${nameOf(e)}</span>${e.f ? `<span class="label hidden sm:inline-flex">${escapeHtml(freeNote(e))}</span>` : ''}</a></li>`;
 }
 
 function section(k: Kind, index: SearchIndex, hits: Hit[], syllabus: boolean): string {

@@ -7,8 +7,8 @@ import Icon from '../components/Icon.astro';
 import NoScript from '../components/NoScript.astro';
 import Price from '../components/Price.astro';
 import { tie } from '../i18n/fill.ts';
-import { LANG_META, formatDate, formatDayMonth, langPath, pick, t, type Lang } from '../i18n/index.ts';
-import { bundleTitle, formatPrice, getCatalogue, yearSpan } from '../lib/catalogue.ts';
+import { LANG_META, formatDate, formatDayMonth, langPath, pick, t, type Key, type Lang } from '../i18n/index.ts';
+import { bundleTitle, formatPrice, getCatalogue, paperStage, yearSpan } from '../lib/catalogue.ts';
 import { logo, thumb } from '../lib/cover.ts';
 import { bundlePath, examPath, readerPath, sittingPath } from '../lib/paths.ts';
 import { breadcrumbLd, sharePicture } from '../lib/seo.ts';
@@ -21,7 +21,7 @@ const exam = c.examById.get(bundle.exam)!;
 const body = c.bodies.find((b) => b.id === exam.data.body)!;
 const s = bundle.sittings.find((x) => x.slug === slug)!;
 const examName = pick(exam.data.name, lang);
-const stage = pick(bundle.name, lang);
+const stage = paperStage(exam, bundle, lang);
 const price = formatPrice(bundle.pricePaise);
 const whenParts = [s.held_on && formatDayMonth(lang, s.held_on), s.label].filter(Boolean);
 const when = whenParts.length ? ` (${whenParts.join(', ')})` : '';
@@ -29,43 +29,44 @@ const path = sittingPath(bundle.id, s.slug);
 const crumbs = [
   { name: t(lang, 'nav.home'), path: '/' },
   { name: examName, path: examPath(exam.id) },
-  { name: stage, path: bundlePath(bundle.id) },
+  { name: pick(bundle.name, lang), path: bundlePath(bundle.id) },
   { name: String(s.year) + (s.label ? ` ${s.label}` : ''), path },
 ];
 const hasKey = s.files.some((f) => f.type === 'answer-key');
-const hasPreview = s.preview.questions.length > 0 || Boolean(s.preview.image);
+const hasQuestions = s.preview.questions.length > 0;
+const facts = [s.held_on && formatDate(lang, s.held_on), s.label, s.question_count && t(lang, 'paper.questions', { n: s.question_count })].filter(Boolean);
 const about = { exam: examName, year: s.year, stage, when, price };
+/** The same words without the gap an empty {stage} leaves. */
+const say = (key: Key, vars: Record<string, string | number>) => t(lang, key, vars).replace(/ {2,}/g, ' ');
 const hidden = (s.question_count ?? 0) - s.preview.questions.length;
 const others = bundle.sittings.filter((x) => x.slug !== s.slug).slice(0, 6);
 ---
 <Base lang={lang} path={path} ogType="article" withPay active={exam.data.category} share={sharePicture(exam.id)}
-  title={t(lang, hasKey ? 'paper.title' : 'paper.title_plain', about)}
-  description={s.question_count && hasPreview ? t(lang, 'paper.description', { ...about, n: s.question_count }) : t(lang, 'paper.description_plain', about)}
+  title={say(hasKey ? 'paper.title' : 'paper.title_plain', about)}
+  description={s.question_count && hasQuestions ? say('paper.description', { ...about, n: s.question_count }) : say('paper.description_plain', about)}
   jsonld={[breadcrumbLd(lang, crumbs)]}>
   <Breadcrumbs lang={lang} items={crumbs} class="mb-5" />
   <article class="card grid lg:grid-cols-[minmax(0,1fr)_380px]">
     <div class="min-w-0">
-      <h1 class="display display-lg p-5 sm:p-7">{tie(t(lang, 'paper.h1', { exam: examName, year: s.year, stage }))}</h1>
+      <h1 class="display display-lg p-5 sm:p-7">{tie(say('paper.h1', { exam: examName, year: s.year, stage }))}</h1>
       <div class="cells">
         <div><By lang={lang} body={body} /></div>
-        <div>
-          {[s.held_on && formatDate(lang, s.held_on), s.label, s.question_count && t(lang, 'paper.questions', { n: s.question_count })].filter(Boolean).join(' · ')}
-        </div>
+        {facts.length > 0 && <div>{facts.join(' · ')}</div>}
       </div>
 
-      {hasPreview && (
+      {(hasQuestions || s.preview.image) && (
         <section class="on-color p-4 sm:p-8 border-b" style={`background:${exam.skin.c}`} aria-labelledby="first-q">
           <div class="flex flex-wrap items-center gap-3 mb-5">
-            <h2 id="first-q" class="display display-md">{t(lang, 'paper.first_questions')}</h2>
+            <h2 id="first-q" class="display display-md">{t(lang, hasQuestions ? 'paper.first_questions' : 'paper.first_page')}</h2>
             {s.example && <span class="label label-dark">{t(lang, 'common.example')}</span>}
           </div>
           {/* The free preview looks like the paper it comes from. */}
           <div class="bg-white border shadow-hard">
             <div class="flex items-center gap-4 p-4 sm:p-6 border-b">
               <span class="w-14 h-14 shrink-0 grid place-items-center [&_img]:size-14 [&_img]:object-contain" set:html={logo(exam.skin, pick(body.name, lang), true)} />
-              <p class="leading-tight"><span class="block font-bold text-[19px]">{examName} {stage}</span><span class="block mt-1">{[s.held_on ? formatDate(lang, s.held_on) : s.year, s.label].filter(Boolean).join(' · ')}</span></p>
+              <p class="leading-tight"><span class="block font-bold text-[19px]">{[examName, stage].filter(Boolean).join(' ')}</span><span class="block mt-1">{[s.held_on ? formatDate(lang, s.held_on) : s.year, s.label].filter(Boolean).join(' · ')}</span></p>
             </div>
-            {s.preview.questions.length > 0
+            {hasQuestions
               ? (
                 <ol>
                   {s.preview.questions.map((q, i) => (
@@ -73,7 +74,7 @@ const others = bundle.sittings.filter((x) => x.slug !== s.slug).slice(0, 6);
                   ))}
                 </ol>
               )
-              : <img src={`/${s.preview.image}`} alt={`${examName} ${s.year} ${stage}`} width="340" height="440" class="w-full h-auto" />}
+              : <img src={`/${s.preview.image}`} alt={t(lang, 'paper.first_page')} width="680" height="962" class="w-full h-auto" />}
             {hidden > 0 && (
               <div class="relative border-t">
                 <div class="grid gap-3 p-4 sm:p-6 opacity-25" aria-hidden="true">
@@ -106,7 +107,7 @@ const others = bundle.sittings.filter((x) => x.slug !== s.slug).slice(0, 6);
       {s.sections.length > 0 && (
         <section class="border-t p-5 sm:p-7">
           <h2 class="display display-md mb-4">{t(lang, 'paper.sections')}</h2>
-          <ul class="flex flex-wrap gap-2">{s.sections.map((x) => <li class="label text-[16px] px-3 py-1.5 whitespace-normal">{x}</li>)}</ul>
+          <ul class="flex flex-wrap gap-2">{s.sections.map((x) => <li class="label text-[16px] px-3 py-1.5 whitespace-normal">{pick({ en: x }, lang)}</li>)}</ul>
         </section>
       )}
     </div>

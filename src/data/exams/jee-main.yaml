@@ -26,6 +26,13 @@ syllabus:
   summary:
     en: JEE Main Paper 1 is for B.E./B.Tech admissions. Paper 2 is for B.Arch (2A) and B.Planning (2B).
     hi: जेईई मेन पेपर 1 बी.ई./बी.टेक प्रवेश के लिए है। पेपर 2 बी.आर्क (2A) और बी.प्लानिंग (2B) के लिए है।
+    bn: JEE Main পেপার 1 B.E./B.Tech ভর্তির জন্য। পেপার 2 B.Arch (2A) ও B.Planning (2B)-এর জন্য।
+    mr: JEE Main पेपर 1 हा B.E./B.Tech प्रवेशासाठी आहे. पेपर 2 हा B.Arch (2A) आणि B.Planning (2B) साठी आहे.
+    te: JEE Main పేపర్ 1 B.E./B.Tech ప్రవేశాల కోసం. పేపర్ 2 B.Arch (2A), B.Planning (2B) కోసం.
+    ta: JEE Main தாள் 1, B.E./B.Tech சேர்க்கைக்கானது. தாள் 2, B.Arch (2A) மற்றும் B.Planning (2B) சேர்க்கைக்கானது.
+    gu: JEE Main પેપર 1 B.E./B.Tech પ્રવેશ માટે છે. પેપર 2 B.Arch (2A) અને B.Planning (2B) માટે છે.
+    kn: JEE Main ಪತ್ರಿಕೆ 1 B.E./B.Tech ಪ್ರವೇಶಕ್ಕಾಗಿ. ಪತ್ರಿಕೆ 2 B.Arch (2A) ಮತ್ತು B.Planning (2B) ಗಾಗಿ.
+    ml: JEE Main പേപ്പർ 1 B.E./B.Tech പ്രവേശനത്തിനുള്ളതാണ്. പേപ്പർ 2 B.Arch (2A), B.Planning (2B) എന്നിവയ്ക്കാണ്.
   sections:
     - name: { en: Paper 1 (B.E./B.Tech), hi: पेपर 1 (बी.ई./बी.टेक) }
       topics:
