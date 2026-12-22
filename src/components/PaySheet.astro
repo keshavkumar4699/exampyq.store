@@ -23,7 +23,7 @@ const steps = [
   </div>
 
   {/* Each finished step fills its bubble, like an answer sheet. */}
-  <ol class="grid grid-cols-4 border-b" aria-label="Progress" data-pay-steps>
+  <ol class="grid grid-cols-4 border-b" aria-label={t(lang, 'pay.progress')} data-pay-steps>
     {steps.map(([id, key], i) => (
       <li data-step={id} data-state="todo" class="grid justify-items-center gap-1.5 px-1 py-3 text-center text-[14px] leading-tight text-ink-2 data-[state=active]:text-ink data-[state=done]:text-ink">
         <span class="bubble" aria-hidden="true">{i + 1}</span>
@@ -41,8 +41,9 @@ const steps = [
 
       <div data-panel="pay" hidden>
         <div class="flex flex-col items-center gap-3">
-          <figure data-qr-wrap hidden class="border border-black bg-white p-2">
-            <img data-qr alt={t(lang, 'pay.qr_alt', { price: '100' })} width="232" height="232" class="size-[232px] object-contain" />
+          <figure data-qr-wrap hidden class="grid justify-items-center gap-2">
+            <img data-qr alt="" width="232" height="232" class="size-[250px] object-contain border border-black bg-white p-2" />
+            <figcaption class="text-[15px] text-ink-2 tabular-nums" data-qr-time></figcaption>
           </figure>
           <button type="button" class="btn btn-buy w-full" data-upi-app></button>
           <button type="button" class="btn btn-line w-full" data-show-qr hidden>{t(lang, 'pay.show_qr')}</button>
@@ -51,7 +52,7 @@ const steps = [
 
       <div data-panel="done" hidden class="enter">
         <div class="flex flex-col items-center gap-4 text-center">
-          <span class="grid place-items-center size-16 rounded-full border border-line bg-success-bg text-success"><Icon name="check" size={36} /></span>
+          <span class="burst grid place-items-center size-16 rounded-full border border-line bg-success-bg text-success"><Icon name="check" size={36} /></span>
           <a class="btn btn-solid w-full" data-open-bundle href="#">{t(lang, 'pay.open')}</a>
         </div>
       </div>

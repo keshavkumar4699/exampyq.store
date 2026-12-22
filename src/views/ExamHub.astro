@@ -7,10 +7,10 @@ import Icon from '../components/Icon.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { tie } from '../i18n/fill.ts';
 import { formatDate, langPath, pick, t, type Lang } from '../i18n/index.ts';
-import { bundleTitle, formatPrice, getCatalogue, yearSpan } from '../lib/catalogue.ts';
+import { bundleTitle, formatPrice, getCatalogue, sittingTime, yearSpan } from '../lib/catalogue.ts';
 import { bundleCover, logo, thumb } from '../lib/cover.ts';
 import { bundlePath, examPath, sittingPath, syllabusPath } from '../lib/paths.ts';
-import { breadcrumbLd, faqLd, itemListLd } from '../lib/seo.ts';
+import { breadcrumbLd, faqLd, itemListLd, sharePicture } from '../lib/seo.ts';
 import { SITE } from '../site.config.ts';
 
 interface Props { lang: Lang; id: string }
@@ -27,15 +27,21 @@ const crumbs = [
   { name: t(lang, 'nav.exams'), path: '/exams/' },
   { name, path },
 ];
+const live = exam.bundles.filter((b) => b.live);
+const hasKeys = live.some((b) => b.types.has('answer-key'));
+const hasSyllabusPdf = Object.keys(exam.data.syllabus.files).length > 0;
 const faq = [
-  { q: t(lang, 'faq.where_q', { exam: name }), a: t(lang, 'faq.where_a', { exam: name, price }) },
-  { q: t(lang, 'faq.syllabus_q', { exam: name }), a: t(lang, 'faq.syllabus_a') },
+  ...(live.length ? [{ q: t(lang, 'faq.where_q', { exam: name }), a: t(lang, hasKeys ? 'faq.where_a' : 'faq.where_a_plain', { exam: name, price }) }] : []),
+  { q: t(lang, 'faq.syllabus_q', { exam: name }), a: t(lang, hasSyllabusPdf ? 'faq.syllabus_a' : 'faq.syllabus_a_plain') },
   { q: t(lang, 'faq.pay_q'), a: t(lang, 'faq.pay_a', { price }) },
   { q: t(lang, 'faq.new_q'), a: t(lang, 'faq.new_a') },
 ];
-const papers = exam.bundles
+// The newest papers of the exam; each bundle's own page lists them all.
+const NEWEST = 12;
+const papers = live
   .flatMap((b) => b.sittings.map((s) => ({ bundle: b, s })))
-  .sort((a, b) => b.s.year - a.s.year);
+  .sort((a, b) => sittingTime(b.s) - sittingTime(a.s))
+  .slice(0, NEWEST);
 const related = exam.data.related.map((r) => c.examById.get(r)!).filter(Boolean);
 const hasExamples = papers.some((p) => p.s.example);
 const syllabusName = t(lang, 'syllabus.h1', { exam: name });
@@ -45,8 +51,9 @@ const syllabusName = t(lang, 'syllabus.h1', { exam: name });
   path={path}
   band={exam.skin.c}
   active={exam.data.category}
-  title={t(lang, 'hub.title', { exam: name })}
-  description={t(lang, 'hub.description', { exam: name, years, price })}
+  share={sharePicture(exam.id)}
+  title={t(lang, hasKeys ? 'hub.title' : 'hub.title_plain', { exam: name })}
+  description={t(lang, !live.length ? 'hub.description_soon' : hasKeys ? 'hub.description' : 'hub.description_plain', { exam: name, years, price })}
   withPay
   jsonld={[
     breadcrumbLd(lang, crumbs),
@@ -104,12 +111,17 @@ const syllabusName = t(lang, 'syllabus.h1', { exam: name });
                 <span class="block font-semibold">{pick(bundle.name, lang)}{s.label ? ` · ${s.label}` : ''}</span>
                 <span class="block text-[15px] text-ink-2">{s.held_on ? formatDate(lang, s.held_on) : s.year}</span>
               </span>
-              <span class="hidden sm:inline-flex label">{t(lang, 'bundle.first_free')}</span>
+              {(s.preview.questions.length > 0 || s.preview.image) && <span class="hidden sm:inline-flex label">{t(lang, 'bundle.first_free')}</span>}
               <Icon name="arrow" class="shrink-0" />
             </a>
           </li>
         ))}
       </ul>
+      {exam.paperCount > papers.length && (
+        <div class="mt-5 flex flex-wrap gap-3">
+          {live.map((b) => <a class="btn btn-line" href={langPath(lang, bundlePath(b.id))}>{pick(b.name, lang)} · {t(lang, 'bundle.papers', { n: b.paperCount })}</a>)}
+        </div>
+      )}
     </section>
   )}
 

@@ -16,6 +16,7 @@ const { lang, value = '', autofocus = false, id = 'hq' } = Astro.props;
     autocapitalize="off"
     spellcheck="false"
     enterkeyhint="search"
+    maxlength="100"
     placeholder={t(lang, 'nav.search_placeholder')}
     autofocus={autofocus}
     role="combobox"
@@ -25,4 +26,5 @@ const { lang, value = '', autofocus = false, id = 'hq' } = Astro.props;
     class="field pl-12"
   />
   <ul id={`${id}-list`} role="listbox" hidden class="card rows absolute z-40 left-0 right-0 mt-2 max-h-[60vh] overflow-auto shadow-hard"></ul>
+  <p class="sr-only" role="status" data-search-live></p>
 </form>

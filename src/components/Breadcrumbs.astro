@@ -1,9 +1,9 @@
 ---
-import { langPath, type Lang } from '../i18n/index.ts';
+import { langPath, t, type Lang } from '../i18n/index.ts';
 interface Props { lang: Lang; items: Array<{ name: string; path?: string }>; class?: string }
 const { lang, items, class: cls = '' } = Astro.props;
 ---
-<nav aria-label="Breadcrumb" class:list={['text-[15px] swipe whitespace-nowrap', cls]}>
+<nav aria-label={t(lang, 'common.breadcrumb')} class:list={['text-[15px] swipe whitespace-nowrap', cls]}>
   <ol class="flex items-center gap-1.5">
     {items.map((item, i) => (
       <li class="flex items-center gap-1.5">

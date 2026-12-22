@@ -17,6 +17,8 @@ const { lang, path, localized } = Astro.props;
           hreflang={LANG_META[l].hreflang}
           lang={l}
           data-set-lang={l}
+          data-offer={localized ? t(l, 'lang.offer') : undefined}
+          data-offer-go={localized ? t(l, 'lang.offer_go') : undefined}
           aria-current={l === lang ? 'page' : undefined}
           class="row-link flex items-center gap-3 px-5 min-h-13"
         >

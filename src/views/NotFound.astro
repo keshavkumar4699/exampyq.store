@@ -1,0 +1,27 @@
+---
+// Any address that does not exist. src/scripts/not-found.ts guesses the exam
+// from the words in the address.
+import Base from '../layouts/Base.astro';
+import ExamCard from '../components/ExamCard.astro';
+import { t, type Lang } from '../i18n/index.ts';
+import { getCatalogue } from '../lib/catalogue.ts';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { exams } = await getCatalogue();
+---
+<Base lang={lang} path="/404/" localized={false} noindex title={t(lang, 'notfound.title')} description={t(lang, 'notfound.body')}>
+  <div slot="head" class="pt-4 pb-10 sm:pb-14">
+    <h1 class="display display-lg">{t(lang, 'notfound.h1')}</h1>
+    <p class="mt-4 text-[19px]">{t(lang, 'notfound.body')}</p>
+  </div>
+  <section data-not-found hidden class="mb-14 enter" aria-labelledby="maybe-title">
+    <h2 id="maybe-title" class="display display-md mb-5">{t(lang, 'notfound.maybe')}</h2>
+    <ul class="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-4"></ul>
+  </section>
+  <section aria-labelledby="exams-title">
+    <h2 id="exams-title" class="display display-md mb-5">{t(lang, 'home.launch_exams')}</h2>
+    <div class="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+      {exams.map((exam) => <ExamCard lang={lang} exam={exam} />)}
+    </div>
+  </section>
+</Base>

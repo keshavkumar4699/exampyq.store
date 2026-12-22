@@ -17,9 +17,7 @@ const holes = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort
 
 describe('translations', () => {
   it('every language has every English string', () => {
-    // Brand name and number formats read the same in every language.
-    const neutral = new Set(['site.name', 'bundle.years']);
-    const keys = Object.keys(strings.en).filter((k) => !k.endsWith('_one') && !neutral.has(k));
+    const keys = Object.keys(strings.en).filter((k) => !k.endsWith('_one'));
     for (const lang of LANGS) {
       const missing = keys.filter((k) => !(k in strings[lang]));
       assert.deepEqual(missing, [], `${lang} is missing ${missing.join(', ')}`);

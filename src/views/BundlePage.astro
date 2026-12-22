@@ -5,6 +5,7 @@ import BuyButton from '../components/BuyButton.astro';
 import By from '../components/By.astro';
 import Faq from '../components/Faq.astro';
 import Icon from '../components/Icon.astro';
+import NoScript from '../components/NoScript.astro';
 import Price from '../components/Price.astro';
 import ProductCard from '../components/ProductCard.astro';
 import SittingRow from '../components/SittingRow.astro';
@@ -13,7 +14,7 @@ import { LANG_META, langPath, pick, t, type Lang } from '../i18n/index.ts';
 import { bundleTitle, bundleYears, formatPrice, getCatalogue, yearSpan } from '../lib/catalogue.ts';
 import { yearsCover } from '../lib/cover.ts';
 import { bundlePath, examPath, syllabusPath } from '../lib/paths.ts';
-import { breadcrumbLd, faqLd, productLd } from '../lib/seo.ts';
+import { breadcrumbLd, faqLd, productLd, sharePicture } from '../lib/seo.ts';
 
 interface Props { lang: Lang; id: string }
 const { lang, id } = Astro.props;
@@ -31,15 +32,19 @@ const crumbs = [
   { name: examName, path: examPath(exam.id) },
   { name: pick(bundle.name, lang), path },
 ];
-const description = t(lang, 'bundle.description', { bundle: title, years, n: bundle.paperCount, price });
+const hasKeys = bundle.types.has('answer-key');
+const share = sharePicture(exam.id);
+const description = bundle.live
+  ? t(lang, 'bundle.description', { bundle: title, years, n: bundle.paperCount, price })
+  : t(lang, 'bundle.description_soon', { bundle: title });
 const faq = [
-  { q: t(lang, 'faq.where_q', { exam: title }), a: t(lang, 'faq.where_a', { exam: title, price }) },
+  ...(bundle.live ? [{ q: t(lang, 'faq.where_q', { exam: title }), a: t(lang, hasKeys ? 'faq.where_a' : 'faq.where_a_plain', { exam: title, price }) }] : []),
   { q: t(lang, 'faq.pay_q'), a: t(lang, 'faq.pay_a', { price }) },
   { q: t(lang, 'faq.new_q'), a: t(lang, 'faq.new_a') },
 ];
 const includes = ([
   ['bundle.inc_papers', true],
-  ['bundle.inc_keys', bundle.types.has('answer-key')],
+  ['bundle.inc_keys', hasKeys],
   ['bundle.inc_solutions', bundle.types.has('solutions')],
   ['bundle.inc_future', true],
 ] as const).filter(([, on]) => on).map(([key]) => key);
@@ -49,7 +54,7 @@ const rest = bundle.sittings.slice(VISIBLE);
 const preview = bundle.sittings.find((s) => s.preview.image);
 const more = exam.bundles.filter((b) => b.id !== bundle.id).slice(0, 4);
 const jsonld: object[] = [breadcrumbLd(lang, crumbs), faqLd(faq)];
-if (bundle.live) jsonld.push(productLd(lang, { name: title, description, path, sku: bundle.id, pricePaise: bundle.pricePaise }));
+if (bundle.live) jsonld.push(productLd(lang, { name: title, description, path, sku: bundle.id, image: share, pricePaise: bundle.pricePaise }));
 const specs = bundle.live
   ? [
       [t(lang, 'spec.years'), yearSpan(bundle.years)],
@@ -59,7 +64,8 @@ const specs = bundle.live
     ]
   : [];
 ---
-<Base lang={lang} path={path} title={t(lang, 'bundle.title', { bundle: title, years })} description={description}
+<Base lang={lang} path={path}  share={share} description={description}
+  title={t(lang, hasKeys ? 'bundle.title' : 'bundle.title_plain', { bundle: title, years })}
   ogType="product" noindex={!bundle.live} withPay jsonld={jsonld} active={exam.data.category}>
   <Breadcrumbs lang={lang} items={crumbs} class="mb-5" />
   <article class="card">
@@ -76,13 +82,15 @@ const specs = bundle.live
 
       <aside class="border-b lg:border-b-0 lg:border-l lg:row-span-2">
         <div class="p-5 sm:p-7 lg:sticky lg:top-24">
-          <div class="flex items-center gap-4">
+          <p class="label text-[16px] px-3 py-1.5 gap-2" data-if-owned={bundle.id} hidden><span class="bubble bubble-on size-3.5!"></span>{t(lang, 'bundle.owned_note')}</p>
+          <div class="flex items-center gap-4" data-unless-owned={bundle.id}>
             <Price paise={bundle.pricePaise} large />
             <span class="leading-snug">{bundle.live ? t(lang, 'bundle.one_payment') : t(lang, 'bundle.coming_soon')}</span>
           </div>
           {bundle.live ? (
             <Fragment>
               <BuyButton lang={lang} exam={exam} bundle={bundle} class="hidden lg:flex w-full mt-5 min-h-14 text-[19px]" />
+              <NoScript lang={lang} />
               <dl class="card rows mt-5">
                 {specs.map(([label, value]) => <div class="flex justify-between gap-4 px-4 py-2.5"><dt class="text-ink-2">{label}</dt><dd class="font-semibold text-right">{value}</dd></div>)}
               </dl>
@@ -145,7 +153,7 @@ const specs = bundle.live
   )}
 
   {bundle.live && (
-    <div class="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-surface border-t px-4 py-3" data-buy-bar>
+    <div class="buy-bar" data-buy-bar>
       <BuyButton lang={lang} exam={exam} bundle={bundle} class="w-full" />
     </div>
   )}

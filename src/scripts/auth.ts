@@ -2,7 +2,9 @@
 // /api/auth/google, which sets a signed 30-day cookie.
 import { api } from './api.ts';
 import { cfg, s } from './config.ts';
-import { setMe, type Me } from './me.ts';
+import { setMe, signedOut, type Me } from './me.ts';
+import { offline } from './net.ts';
+import { forgetPlaces } from './reading.ts';
 
 declare global {
   interface Window {
@@ -48,11 +50,14 @@ async function onCredential(response: { credential: string }) {
  * Resolves once the server has set the session cookie.
  */
 export async function signIn(container?: Element | null): Promise<Me> {
-  if (!cfg.googleClientId) throw new Error(s('auth.failed'));
+  if (!cfg.googleClientId) throw new Error(s('auth.not_ready'));
+  // Google's button takes a moment to arrive: say so where it will appear.
+  if (container && !container.childElementCount) container.textContent = s('auth.opening');
   try {
     await loadGis();
   } catch {
-    throw new Error(s('auth.blocked'));
+    container?.replaceChildren();
+    throw new Error(s(offline() ? 'net.offline' : 'auth.blocked'));
   }
   const id = window.google.accounts.id;
   if (!initialized) {
@@ -83,10 +88,14 @@ export async function signIn(container?: Element | null): Promise<Me> {
   return done;
 }
 
-export async function signOut() {
-  await api('/api/auth/logout', { method: 'POST', body: {} });
+/** False when the server could not be reached: the cookie is still there, so say so. */
+export async function signOut(): Promise<boolean> {
+  const res = await api('/api/auth/logout', { method: 'POST', body: {} });
+  if (!res.ok) return false;
   try {
     window.google?.accounts?.id?.disableAutoSelect();
   } catch {}
-  setMe({ user: null, owned: [] });
+  forgetPlaces();
+  signedOut();
+  return true;
 }

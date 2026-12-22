@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import NoScript from '../components/NoScript.astro';
 import StatusLine from '../components/StatusLine.astro';
 import { LANGS, LANG_META, langPath, t, type Lang } from '../i18n/index.ts';
 
@@ -12,11 +13,13 @@ const row = 'grid gap-3 md:grid-cols-[1fr_2fr] md:gap-10 p-5 sm:p-7';
     <div>
       <h1 class="display display-lg">{t(lang, 'account.h1')}</h1>
       <StatusLine id="account-status" class="mt-4" text={t(lang, 'common.loading')} />
+      <button type="button" class="btn btn-line mt-4" data-account-again hidden>{t(lang, 'common.retry')}</button>
+      <NoScript lang={lang} />
     </div>
     <a href={langPath(lang, '/library/')} class="btn btn-line">{t(lang, 'nav.library')}</a>
   </div>
   <div data-account-signin hidden class="card shadow-hard p-6 sm:p-8 max-w-md">
-    <p class="mb-5 text-[19px]">{t(lang, 'library.sign_in')}</p>
+    <p class="mb-5 text-[19px]">{t(lang, 'account.sign_in')}</p>
     <div data-gsi-button class="min-h-11"></div>
   </div>
   <div data-account-body hidden class="card rows">

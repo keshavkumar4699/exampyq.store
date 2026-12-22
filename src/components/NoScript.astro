@@ -1,0 +1,7 @@
+---
+// Pages that cannot work without JavaScript say so.
+import { t, type Lang } from '../i18n/index.ts';
+interface Props { lang: Lang; class?: string }
+const { lang, class: cls = 'mt-4' } = Astro.props;
+---
+<noscript><p class:list={['card p-4', cls]}>{t(lang, 'common.noscript')}</p></noscript>

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ExamCard from '../components/ExamCard.astro';
+import NoScript from '../components/NoScript.astro';
 import StatusLine from '../components/StatusLine.astro';
 import art from '../assets/art.svg?url';
 import { t, type Lang } from '../i18n/index.ts';
@@ -16,10 +17,13 @@ const { exams } = await getCatalogue();
     <StatusLine id="search-status" class="text-[19px]" state="waiting" text={t(lang, 'search.prompt')} />
     <div class="swipe gap-1 max-sm:-mx-4 max-sm:px-4 max-sm:w-screen" role="group" aria-label={t(lang, 'filter.title')} data-search-kinds hidden></div>
   </div>
+  <button type="button" class="btn btn-line mt-4" data-search-again hidden>{t(lang, 'common.retry')}</button>
+  <NoScript lang={lang} />
   <div data-search-results class="mt-5"></div>
   <div data-search-request hidden class="mt-6 card p-6 sm:p-10 text-center grid justify-items-center gap-5">
     <svg width="150" height="150" aria-hidden="true" style="--a:var(--color-price)" viewBox="0 0 200 200"><use href={`${art}#stopwatch`}></use></svg>
     <button type="button" class="btn btn-solid" data-request-paper>{t(lang, 'search.request')}</button>
+    <p class="status" data-request-status role="status" aria-live="polite"></p>
   </div>
   {/* Somewhere to go when nothing is typed or nothing matches. */}
   <section data-search-browse hidden class="mt-10 sm:mt-14">
@@ -28,5 +32,4 @@ const { exams } = await getCatalogue();
       {exams.map((exam) => <ExamCard lang={lang} exam={exam} />)}
     </div>
   </section>
-  <noscript><p class="mt-4">{t(lang, 'search.prompt')}</p></noscript>
 </Base>

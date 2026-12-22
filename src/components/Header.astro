@@ -14,7 +14,7 @@ const { lang, onColor = false, searchId = 'hq' } = Astro.props;
 {/* On phones the first row scrolls away and the search row stays. */}
 <header class:list={['site-header band sticky z-30 -top-[68px] sm:top-0', onColor && 'on-color']} data-header>
   <div class="wrap grid grid-cols-[auto_minmax(0,1fr)] sm:flex items-center gap-x-3 lg:gap-x-4 gap-y-3 py-3 sm:pt-6 sm:pb-4">
-    <a href={langPath(lang, '/')} class="wordmark shrink-0 max-[400px]:text-[26px] max-[340px]:text-[21px]" lang="en" aria-label="ExamPYQ home">ExamPYQ</a>
+    <a href={langPath(lang, '/')} class="wordmark shrink-0 max-[400px]:text-[26px] max-[340px]:text-[21px]" aria-label={`ExamPYQ, ${t(lang, 'nav.home')}`}>ExamPYQ</a>
     <div class="order-last col-span-2 sm:order-none sm:flex-1"><SearchBox lang={lang} id={searchId} autofocus={searchId === 'search-q'} /></div>
     <div class="ml-auto max-w-full flex items-center gap-2 lg:gap-3">
       <button type="button" class="btn btn-line max-sm:px-3 max-[21rem]:px-2" data-open-lang aria-haspopup="dialog" aria-label={`${t(lang, 'nav.language')}: ${LANG_META[lang].native}`}>

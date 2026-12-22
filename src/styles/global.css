@@ -170,7 +170,7 @@
   }
   /* Room under the footer for the fixed Buy bar on phones. */
   @media (max-width: 1023px) {
-    body:has([data-buy-bar]) { padding-bottom: 73px; }
+    body:has([data-buy-bar]) { padding-bottom: calc(73px + env(safe-area-inset-bottom)); }
   }
   button, summary, label, select {
     cursor: pointer;
@@ -191,16 +191,18 @@
 @layer components {
   /* Page frame */
   .wrap {
+    --side: 16px;
     width: 100%;
     max-width: 1312px;
     margin-inline: auto;
-    padding-inline: 16px;
+    /* A phone held sideways keeps clear of the camera notch. */
+    padding-inline: max(var(--side), env(safe-area-inset-left)) max(var(--side), env(safe-area-inset-right));
   }
   @media (min-width: 640px) {
-    .wrap { padding-inline: 24px; }
+    .wrap { --side: 24px; }
   }
   @media (min-width: 1024px) {
-    .wrap { padding-inline: 48px; }
+    .wrap { --side: 48px; }
   }
   /* The header, category strip and page title share one colour per category. */
   .band {
@@ -299,6 +301,37 @@
   .btn[aria-disabled="true"] {
     opacity: 0.45;
     pointer-events: none;
+  }
+  /* Pressed and working on it. */
+  .btn[aria-busy="true"] {
+    pointer-events: none;
+  }
+  .btn[aria-busy="true"]::before {
+    content: "";
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, currentColor 90%, transparent) center / 66% 66% no-repeat;
+    animation: pulse 700ms var(--ease-store) infinite alternate;
+  }
+  .with-initial {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  /* The Buy bar on phones: clear of the home indicator. */
+  .buy-bar {
+    position: fixed;
+    z-index: 20;
+    inset: auto 0 0;
+    padding: 12px max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-line);
+  }
+  @media (min-width: 1024px) {
+    .buy-bar { display: none; }
   }
 
   /* Pills: categories and filters. The chosen one gets the outline. */
@@ -532,6 +565,52 @@
   }
   .swipe::-webkit-scrollbar {
     display: none;
+  }
+
+  /* A row of ten answer-sheet bubbles, --n of them filled. */
+  .omr {
+    --d: 18px;
+    display: block;
+    flex: none;
+    position: relative;
+    width: calc(var(--d) * 10);
+    height: 14px;
+    background: radial-gradient(circle at 7px 7px, transparent 5px, currentColor 5.6px 6.6px, transparent 7.2px) 0 0 / var(--d) 14px;
+  }
+  .omr::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--d) * var(--n, 0));
+    background: radial-gradient(circle at 7px 7px, currentColor 6.4px, transparent 7px) 0 0 / var(--d) 14px;
+    transition: width 260ms var(--ease-store);
+  }
+
+  /* A card that is still on its way. */
+  .ghost {
+    background: var(--color-wash);
+    border-radius: var(--radius-box);
+    animation: pulse 900ms var(--ease-store) infinite alternate;
+  }
+
+  /* Page and zoom, over the paper that is being read. */
+  .reader-bar {
+    position: fixed;
+    z-index: 25;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    translate: -50%;
+    display: flex;
+    align-items: center;
+    padding: 3px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    box-shadow: var(--shadow-hard);
+    animation: rise 260ms var(--ease-store) both;
+  }
+  .reader-bar .btn {
+    border-radius: 999px;
   }
 
   .prose-epq h2 {
@@ -828,7 +907,120 @@ html:not([lang="en"]) .paper b {
 .status[data-state="waiting"] .dot {
   background: radial-gradient(closest-side, currentColor 90%, transparent) center / 58% 58% no-repeat;
 }
-.status:empty { display: none; }
+/* Kept in the page when empty, or screen readers miss the first message. */
+.status:empty { min-height: 0; margin: 0; }
+
+/* Corner messages (src/scripts/toast.ts): slips of paper, newest at the bottom. */
+.toasts {
+  position: fixed;
+  z-index: 45;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 12px;
+  width: min(384px, calc(100vw - 32px));
+  pointer-events: none;
+}
+@media (max-width: 1023px) {
+  body:has([data-buy-bar], .reader-bar:not([hidden])) .toasts { bottom: calc(86px + env(safe-area-inset-bottom)); }
+}
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 13px 5px 13px 16px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-box);
+  box-shadow: var(--shadow-hard);
+  pointer-events: auto;
+  animation: rise 300ms var(--ease-out-back) both;
+}
+.toast[data-same] {
+  animation: none;
+}
+.toast[data-out] {
+  opacity: 0;
+  translate: 0 10px;
+  transition: opacity 150ms var(--ease-store), translate 150ms var(--ease-store);
+}
+.toast .status {
+  align-items: flex-start;
+  min-height: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.toast .status .dot {
+  margin-top: 4px;
+}
+.toast-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 2px 0 -6px 24px;
+  font-weight: 600;
+}
+.toast-close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-block: -7px;
+  font-size: 22px;
+  line-height: 1;
+  border-radius: var(--radius-box);
+}
+.toast-close:hover {
+  background: var(--color-wash);
+}
+
+/* The next page is on its way. */
+.loading-bar {
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--color-ink);
+  transform-origin: 0 50%;
+  animation: load 12s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+  pointer-events: none;
+}
+@keyframes load {
+  from { transform: scaleX(0.04); }
+  to { transform: scaleX(0.94); }
+}
+
+/* Paid: the tick lands and eight bubbles pop out around it. */
+.burst {
+  position: relative;
+}
+[data-new] .burst {
+  animation: land 460ms var(--ease-out-back) both;
+}
+[data-new] .burst::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 6px);
+  top: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  animation: burst 900ms cubic-bezier(0.1, 0.8, 0.3, 1) 160ms both;
+}
+@keyframes land {
+  from { opacity: 0; transform: scale(0.4); }
+}
+@keyframes burst {
+  from {
+    opacity: 1;
+    box-shadow: 0 0 #ff90e8, 0 0 #f1f333, 0 0 #8bd0ff, 0 0 #6fd6c0, 0 0 #ff90e8, 0 0 #f1f333, 0 0 #8bd0ff, 0 0 #6fd6c0;
+  }
+  60% { opacity: 1; }
+  to {
+    opacity: 0;
+    box-shadow: 0 -78px #ff90e8, 58px -54px #f1f333, 80px 0 #8bd0ff, 56px 56px #6fd6c0, 0 78px #ff90e8, -58px 54px #f1f333, -80px 0 #8bd0ff, -56px -56px #6fd6c0;
+  }
+}
 
 @keyframes pulse {
   from { opacity: 0.35; }

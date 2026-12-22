@@ -8,6 +8,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import LanguageSheet from '../components/LanguageSheet.astro';
 import PaySheet from '../components/PaySheet.astro';
+import { SHARE_DEFAULT } from '../lib/seo.ts';
 
 interface Props {
   lang: Lang;
@@ -20,6 +21,8 @@ interface Props {
   noindex?: boolean;
   jsonld?: object[];
   ogType?: 'website' | 'product' | 'article';
+  /** Picture shown when the page is shared, 1200×630 in public/share/. */
+  share?: string;
   /** Colour of the header and page title: a category's colour. */
   band?: string;
   /** The pill to outline in the category strip: a category id, or "all". */
@@ -39,6 +42,7 @@ const {
   noindex = false,
   jsonld = [],
   ogType = 'website',
+  share = SHARE_DEFAULT,
   band,
   active,
   searchId,
@@ -54,11 +58,12 @@ const config = {
   lang,
   googleClientId: import.meta.env.PUBLIC_GOOGLE_CLIENT_ID ?? '',
   razorpayKeyId: import.meta.env.PUBLIC_RAZORPAY_KEY_ID ?? '',
+  supportEmail: SITE.supportEmail,
   home: langPath(lang, '/'),
   library: langPath(lang, '/library/'),
   strings: clientStrings(lang, [
-    'pay.', 'auth.', 'search.', 'library.', 'reader.', 'status.', 'bundle.', 'nav.', 'common.',
-    'type.', 'account.', 'exam.bundle_count', 'paper.questions',
+    'pay.', 'auth.', 'search.', 'library.', 'reader.', 'bundle.owned', 'bundle.label', 'bundle.papers', 'bundle.coming_soon',
+    'bundle.first_free', 'nav.', 'net.', 'common.', 'type.', 'account.', 'lang.changed', 'exam.bundle_count', 'exam.syllabus', 'spec.papers',
   ]),
 };
 ---
@@ -81,13 +86,20 @@ const config = {
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content={ogType} />
     <meta property="og:locale" content={LANG_META[lang].hreflang.replace('-', '_')} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={site + share} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content={band ?? '#f4f4f0'} />
     <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script is:inline>
       // Theme before first paint: saved choice, else the system setting.
+      // public/_headers allows this script by its hash (npm test checks it).
       try {
         var saved = localStorage.getItem('epq.theme');
         var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
@@ -97,6 +109,7 @@ const config = {
     {jsonld.map((item) => <script type="application/ld+json" set:html={ld(item)} />)}
   </head>
   <body class="font-sans antialiased bg-canvas text-ink" style={band && `--band:${band}`}>
+    <div id="loading-bar" class="loading-bar" aria-hidden="true" hidden></div>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn btn-solid">{config.strings['nav.skip']}</a>
     <Header lang={lang} onColor={Boolean(band)} searchId={searchId} />
     <CategoryStrip lang={lang} active={active} onColor={Boolean(band)} rule={!hasHead} />
@@ -107,6 +120,7 @@ const config = {
     <Footer lang={lang} />
     <LanguageSheet lang={lang} path={path} localized={localized} />
     {withPay && <PaySheet lang={lang} />}
+    <div id="toasts" class="toasts" role="status" aria-live="polite" aria-relevant="additions"></div>
     <script type="application/json" id="epq-config" set:html={ld(config)} />
     <script>
       import '../scripts/app.ts';

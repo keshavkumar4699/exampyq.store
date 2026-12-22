@@ -3,14 +3,15 @@
 // → confirmed (webhook, Checkout signature or the reconciliation job) → unlocked.
 import { api } from './api.ts';
 import { signIn } from './auth.ts';
-import { cfg, isPhone, s, setStatus } from './config.ts';
-import { cachedMe, refreshMe, setMe } from './me.ts';
+import { busy, cfg, isPhone, s, setStatus } from './config.ts';
+import { cachedMe, refreshMe, setMe, signedOut } from './me.ts';
+import { offline, onceOnline } from './net.ts';
+import { toast } from './toast.ts';
 
 interface BundleRef {
   id: string;
   title: string;
   price: string;
-  href: string;
 }
 
 interface OrderView {
@@ -19,7 +20,7 @@ interface OrderView {
   bundle_id: string;
   amount_paise: number;
   razorpay_order_id: string;
-  qr: { image_url: string; expires_at: number } | null;
+  qr: { image_url: string; expires_in: number } | null;
   prefill?: { name?: string; email?: string };
 }
 
@@ -33,6 +34,7 @@ const panels = {
 };
 const qrWrap = $('[data-qr-wrap]');
 const qrImg = $<HTMLImageElement>('[data-qr]');
+const qrTime = $('[data-qr-time]');
 const upiBtn = $<HTMLButtonElement>('[data-upi-app]');
 const showQrBtn = $<HTMLButtonElement>('[data-show-qr]');
 const actions = $('[data-pay-actions]');
@@ -44,6 +46,10 @@ let order: OrderView | null = null;
 let run = 0; // increments on every open/close so stale async work stops
 let pollTimer = 0;
 let tickTimer = 0;
+let pollFrom = 0;
+/** A QR was shown or a UPI app opened, so money may be on its way. */
+let couldHavePaid = false;
+let cancelRetry: (() => void) | null = null;
 
 type Step = 'order' | 'payment' | 'confirmed' | 'unlocked';
 const STEPS: Step[] = ['order', 'payment', 'confirmed', 'unlocked'];
@@ -52,6 +58,8 @@ function step(current: Step | null, doneUpTo: number) {
   STEPS.forEach((id, i) => {
     const li = sheet.querySelector(`[data-step=${id}]`)!;
     li.setAttribute('data-state', i < doneUpTo ? 'done' : id === current ? 'active' : 'todo');
+    if (id === current) li.setAttribute('aria-current', 'step');
+    else li.removeAttribute('aria-current');
   });
 }
 
@@ -67,6 +75,20 @@ function retry(label: string | null, fn?: () => void) {
   }
 }
 
+/** Says what went wrong. Offline, it carries on by itself once the connection is back. */
+function problem(text: string, again: () => void, label = s('common.retry')) {
+  cancelRetry?.();
+  cancelRetry = null;
+  if (offline()) {
+    const myRun = run;
+    setStatus(status, 'waiting', s('net.offline'));
+    cancelRetry = onceOnline(() => myRun === run && again());
+    return retry(null);
+  }
+  setStatus(status, 'problem', text);
+  retry(label, again);
+}
+
 function stopTimers() {
   clearTimeout(pollTimer);
   clearInterval(tickTimer);
@@ -80,12 +102,14 @@ const mmss = (ms: number) => {
 export function openPay(ref: BundleRef) {
   bundle = ref;
   order = null;
+  couldHavePaid = false;
   run++;
   stopTimers();
   $('[data-pay-title]').textContent = s('pay.title', { bundle: ref.title });
   $('[data-pay-price]').textContent = `₹${ref.price}`;
   upiBtn.textContent = s('pay.upi_app', { price: ref.price });
-  openLink.href = cfg.library;
+  qrImg.alt = s('pay.qr_alt', { price: ref.price });
+  openLink.href = `${cfg.library}#${ref.id}`;
   step('order', 0);
   show(null);
   retry(null);
@@ -96,9 +120,12 @@ export function openPay(ref: BundleRef) {
 sheet.addEventListener('close', () => {
   run++;
   stopTimers();
+  if (order && couldHavePaid && (order.status === 'created' || order.status === 'awaiting_payment')) follow(order.id, bundle);
 });
 
 async function start(myRun: number) {
+  // The shop can be open before Razorpay is switched on.
+  if (!cfg.razorpayKeyId) return setStatus(status, 'waiting', s('pay.not_ready'));
   let me = cachedMe();
   if (!me.user) {
     show('signin');
@@ -107,12 +134,10 @@ async function start(myRun: number) {
       me = await signIn($('[data-gsi-button]'));
     } catch (e) {
       if (myRun !== run) return;
-      setStatus(status, 'problem', (e as Error).message || s('auth.failed'));
-      retry(s('pay.retry'), () => openPay(bundle));
-      return;
+      return problem((e as Error).message || s('auth.failed'), () => openPay(bundle));
     }
     if (myRun !== run) return;
-    setStatus(status, 'done', s('auth.signed_in', { name: me.user?.name ?? '' }));
+    setStatus(status, 'done', s('auth.signed_in', { name: me.user?.name || me.user?.email || '' }));
   }
   if (me.owned.includes(bundle.id)) return finished(true);
   await createOrder(myRun);
@@ -131,13 +156,10 @@ async function createOrder(myRun: number) {
     return finished(true);
   }
   if (res.status === 401) {
-    setMe({ user: null, owned: [] });
+    signedOut();
     return start(myRun);
   }
-  if (!res.ok) {
-    setStatus(status, 'problem', s('pay.error'));
-    return retry(s('pay.retry'), () => createOrder(run));
-  }
+  if (!res.ok) return problem(s('common.error'), () => createOrder(run));
   order = res.data;
   step('payment', 1);
   show('pay');
@@ -145,51 +167,80 @@ async function createOrder(myRun: number) {
   if (order.qr) showQr(order.qr);
   else {
     qrWrap.hidden = true;
-    setStatus(status, 'waiting', s('pay.waiting', { time: '' }).replace(/ · $/, ''));
+    setStatus(status, 'waiting', s('pay.waiting'));
   }
+  pollFrom = Date.now();
   poll(myRun);
 }
 
-function showQr(qr: { image_url: string; expires_at: number }) {
+function showQr(qr: { image_url: string; expires_in: number }) {
+  // Counted from now, so that a wrong clock on this device does not matter.
+  const end = Date.now() + qr.expires_in;
   qrImg.src = qr.image_url;
   qrWrap.hidden = false;
   showQrBtn.hidden = true;
+  couldHavePaid = true;
   clearInterval(tickTimer);
+  setStatus(status, 'waiting', s('pay.scan'));
   const tick = () => {
-    const left = qr.expires_at * 1000 - Date.now();
-    if (left <= 0) {
-      clearInterval(tickTimer);
-      qrWrap.hidden = true;
-      setStatus(status, 'problem', s('pay.expired'));
-      retry(s('pay.new_qr'), () => createOrder(run));
+    const left = end - Date.now();
+    if (left > 0) {
+      qrTime.textContent = s('pay.time_left', { time: mmss(left) });
       return;
     }
-    setStatus(status, 'waiting', s('pay.scan', { time: mmss(left) }));
+    clearInterval(tickTimer);
+    qrWrap.hidden = true;
+    problem(s('pay.expired'), () => createOrder(run), s('pay.new_qr'));
   };
   tick();
   tickTimer = window.setInterval(tick, 1000);
 }
 
-// Phones: ask for a QR anyway (to scan from another phone) by creating a fresh order with one.
-showQrBtn.addEventListener('click', async () => {
+qrImg.addEventListener('error', () => {
+  if (!sheet.open || qrWrap.hidden) return;
+  const src = qrImg.src;
+  clearInterval(tickTimer);
+  qrWrap.hidden = true;
+  problem(s('pay.qr_failed'), () => {
+    retry(null);
+    if (!order?.qr) return createOrder(run);
+    qrImg.removeAttribute('src');
+    showQr({ ...order.qr, image_url: src });
+  });
+});
+
+// Phones: ask for a QR anyway (to scan from another phone).
+showQrBtn.addEventListener('click', makeQr);
+
+async function makeQr() {
   const myRun = run;
+  busy(showQrBtn, true);
+  retry(null);
   setStatus(status, 'working', s('pay.creating'));
   const res = await api<OrderView>('/api/orders', { method: 'POST', body: { bundle_id: bundle.id, qr: true } });
-  if (myRun !== run || !res.ok) return;
+  busy(showQrBtn, false);
+  if (myRun !== run) return;
+  if (!res.ok || !res.data.qr) return problem(s('common.error'), makeQr);
   order = res.data;
-  if (order.qr) showQr(order.qr);
-});
+  showQr(res.data.qr);
+}
 
 upiBtn.addEventListener('click', () => openCheckout(run));
 
 async function openCheckout(myRun: number) {
   if (!order) return;
+  busy(upiBtn, true);
+  retry(null);
   try {
     await loadCheckout();
   } catch {
-    setStatus(status, 'problem', s('pay.error'));
+    if (myRun === run) problem(s('pay.app_failed'), () => openCheckout(run));
     return;
+  } finally {
+    busy(upiBtn, false);
   }
+  if (myRun !== run) return;
+  couldHavePaid = true;
   const me = cachedMe();
   const rzp = new (window as any).Razorpay({
     key: cfg.razorpayKeyId,
@@ -218,7 +269,7 @@ async function openCheckout(myRun: number) {
     },
     modal: {
       ondismiss: () => {
-        if (myRun === run && order?.status !== 'paid' && !order?.qr) setStatus(status, 'waiting', s('pay.waiting', { time: '' }).replace(/ · $/, ''));
+        if (myRun === run && order?.status !== 'paid' && qrWrap.hidden) setStatus(status, 'waiting', s('pay.waiting'));
       },
     },
   });
@@ -236,6 +287,7 @@ function loadCheckout(): Promise<void> {
     script.onload = () => resolve();
     script.onerror = () => {
       checkoutLoading = null;
+      script.remove();
       reject(new Error('checkout'));
     };
     document.head.append(script);
@@ -243,35 +295,66 @@ function loadCheckout(): Promise<void> {
   return checkoutLoading;
 }
 
-function poll(myRun: number) {
+/** Every 2 seconds at first, then every 5, and not for ever: a sheet left open costs requests. */
+const FAST = 3 * 60_000;
+const LONGEST = 20 * 60_000;
+
+function poll(myRun: number, wait = Date.now() - pollFrom < FAST ? 2_000 : 5_000) {
   clearTimeout(pollTimer);
-  pollTimer = window.setTimeout(async () => {
-    if (myRun !== run || !order) return;
-    if (document.hidden) return poll(myRun);
-    const res = await api<OrderView>(`/api/orders/${order.id}`);
-    if (myRun !== run) return;
-    if (res.ok) {
-      order = { ...order, status: res.data.status };
-      if (res.data.status === 'paid') return paid(myRun);
-      if (res.data.status === 'failed') setStatus(status, 'problem', s('pay.failed'));
-    }
-    poll(myRun);
-  }, 2000);
+  pollTimer = window.setTimeout(() => check(myRun), wait);
+}
+
+async function check(myRun: number) {
+  if (myRun !== run || !order) return;
+  if (document.hidden) return poll(myRun);
+  if (Date.now() - pollFrom > LONGEST) return gaveUp();
+  const res = await api<OrderView>(`/api/orders/${order.id}`);
+  if (myRun !== run) return;
+  if (res.status === 401) {
+    // Signed out in another tab.
+    signedOut();
+    return openPay(bundle);
+  }
+  if (res.ok) {
+    const now = res.data.status;
+    if (now === 'paid') return paid(myRun);
+    if (now === 'expired' || now === 'refunded') return gaveUp();
+    if (now === 'failed' && order.status !== 'failed') setStatus(status, 'problem', s('pay.failed'));
+    order = { ...order, status: now };
+  }
+  poll(myRun);
+}
+
+function gaveUp() {
+  stopTimers();
+  show(null);
+  problem(s('pay.timed_out'), () => createOrder(run));
+}
+
+// Back from the UPI app: look at once instead of at the next turn.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && sheet.open && order && !panels.pay.hidden) poll(run, 0);
+});
+
+/** Shows the bundle as owned at once; the server has the last word. */
+async function own(id: string) {
+  const me = cachedMe();
+  if (!me.owned.includes(id)) setMe({ ...me, owned: [id, ...me.owned] });
+  await refreshMe();
 }
 
 async function paid(myRun: number) {
   stopTimers();
+  if (order) order = { ...order, status: 'paid' };
   show(null);
-  qrWrap.hidden = true;
+  retry(null);
   step('confirmed', 2);
   setStatus(status, 'working', s('pay.received', { price: bundle.price }));
   await new Promise((r) => setTimeout(r, 500));
   if (myRun !== run) return;
   step('unlocked', 3);
   setStatus(status, 'working', s('pay.unlocking'));
-  const me = cachedMe();
-  if (!me.owned.includes(bundle.id)) setMe({ ...me, owned: [...me.owned, bundle.id] });
-  await refreshMe();
+  await own(bundle.id);
   if (myRun !== run) return;
   finished(false);
 }
@@ -281,5 +364,24 @@ function finished(already: boolean) {
   step(null, 4);
   show('done');
   retry(null);
+  panels.done.toggleAttribute('data-new', !already);
   setStatus(status, 'done', already ? s('pay.already') : s('pay.done', { bundle: bundle.title }));
+}
+
+/** The sheet was closed while a payment may be on its way: keep looking for a while and tell them here. */
+async function follow(orderId: string, b: BundleRef) {
+  toast({ id: 'pay', state: 'waiting', text: s('pay.closed') });
+  for (const until = Date.now() + 3 * 60_000; Date.now() < until; ) {
+    await new Promise((r) => setTimeout(r, 5_000));
+    // The sheet is open for the same bundle again: it does the talking.
+    if (sheet.open && bundle.id === b.id) return;
+    if (document.hidden) continue;
+    const res = await api<OrderView>(`/api/orders/${orderId}`);
+    if (res.status === 401 || res.status === 404) return;
+    if (res.data?.status === 'paid') {
+      await own(b.id);
+      toast({ id: 'pay', state: 'done', text: s('pay.done', { bundle: b.title }), action: { label: s('pay.open'), href: `${cfg.library}#${b.id}` }, stay: true });
+      return;
+    }
+  }
 }

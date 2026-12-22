@@ -4,13 +4,14 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import BuyButton from '../components/BuyButton.astro';
 import By from '../components/By.astro';
 import Icon from '../components/Icon.astro';
+import NoScript from '../components/NoScript.astro';
 import Price from '../components/Price.astro';
 import { tie } from '../i18n/fill.ts';
 import { LANG_META, formatDate, formatDayMonth, langPath, pick, t, type Lang } from '../i18n/index.ts';
 import { bundleTitle, formatPrice, getCatalogue, yearSpan } from '../lib/catalogue.ts';
 import { logo, thumb } from '../lib/cover.ts';
 import { bundlePath, examPath, readerPath, sittingPath } from '../lib/paths.ts';
-import { breadcrumbLd } from '../lib/seo.ts';
+import { breadcrumbLd, sharePicture } from '../lib/seo.ts';
 
 interface Props { lang: Lang; bundleId: string; slug: string }
 const { lang, bundleId, slug } = Astro.props;
@@ -31,13 +32,15 @@ const crumbs = [
   { name: stage, path: bundlePath(bundle.id) },
   { name: String(s.year) + (s.label ? ` ${s.label}` : ''), path },
 ];
-const n = s.question_count ?? '';
+const hasKey = s.files.some((f) => f.type === 'answer-key');
+const hasPreview = s.preview.questions.length > 0 || Boolean(s.preview.image);
+const about = { exam: examName, year: s.year, stage, when, price };
 const hidden = (s.question_count ?? 0) - s.preview.questions.length;
 const others = bundle.sittings.filter((x) => x.slug !== s.slug).slice(0, 6);
 ---
-<Base lang={lang} path={path} ogType="article" withPay active={exam.data.category}
-  title={t(lang, 'paper.title', { exam: examName, year: s.year, stage, when })}
-  description={t(lang, 'paper.description', { exam: examName, year: s.year, stage, when, n, price })}
+<Base lang={lang} path={path} ogType="article" withPay active={exam.data.category} share={sharePicture(exam.id)}
+  title={t(lang, hasKey ? 'paper.title' : 'paper.title_plain', about)}
+  description={s.question_count && hasPreview ? t(lang, 'paper.description', { ...about, n: s.question_count }) : t(lang, 'paper.description_plain', about)}
   jsonld={[breadcrumbLd(lang, crumbs)]}>
   <Breadcrumbs lang={lang} items={crumbs} class="mb-5" />
   <article class="card grid lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -50,7 +53,7 @@ const others = bundle.sittings.filter((x) => x.slug !== s.slug).slice(0, 6);
         </div>
       </div>
 
-      {(s.preview.questions.length > 0 || s.preview.image) && (
+      {hasPreview && (
         <section class="on-color p-4 sm:p-8 border-b" style={`background:${exam.skin.c}`} aria-labelledby="first-q">
           <div class="flex flex-wrap items-center gap-3 mb-5">
             <h2 id="first-q" class="display display-md">{t(lang, 'paper.first_questions')}</h2>
@@ -93,7 +96,7 @@ const others = bundle.sittings.filter((x) => x.slug !== s.slug).slice(0, 6);
                 <span class="block font-semibold">{t(lang, `type.${f.type}`)}</span>
                 <span class="block text-[15px] text-ink-2">PDF · {LANG_META[f.lang].native}{f.pages ? ` · ${t(lang, 'paper.pages', { n: f.pages })}` : ''}</span>
               </span>
-              <span data-locked><Icon name="lock" label="Locked" /></span>
+              <span data-locked><Icon name="lock" label={t(lang, 'common.locked')} /></span>
               <a data-unlocked hidden class="btn btn-line" href={langPath(lang, readerPath(f.id))}>{t(lang, 'library.read')}</a>
             </li>
           ))}
@@ -109,14 +112,18 @@ const others = bundle.sittings.filter((x) => x.slug !== s.slug).slice(0, 6);
     </div>
 
     <aside class="border-t lg:border-t-0 lg:border-l">
-      <div class="p-5 sm:p-7 lg:sticky lg:top-24" data-unlock-card data-bundle={bundle.id}>
+      <div class="p-5 sm:p-7 lg:sticky lg:top-24">
         <a class="flex items-center gap-4" href={langPath(lang, bundlePath(bundle.id))}>
           <Fragment set:html={thumb(bundle.skin)} />
           <span class="leading-snug"><span class="block font-semibold link">{bundleTitle(exam, bundle, lang)}</span><span class="block text-[15px] text-ink-2">{yearSpan(bundle.years)} · {t(lang, 'bundle.papers', { n: bundle.paperCount })}</span></span>
         </a>
-        <div class="mt-5 flex items-center gap-4"><Price paise={bundle.pricePaise} large /><span class="leading-snug">{t(lang, 'bundle.one_payment')}</span></div>
-        <p class="mt-5">{t(lang, 'paper.unlock', { price })}</p>
+        <p class="label text-[16px] px-3 py-1.5 gap-2 mt-5" data-if-owned={bundle.id} hidden><span class="bubble bubble-on size-3.5!"></span>{t(lang, 'bundle.owned_note')}</p>
+        <div data-unless-owned={bundle.id}>
+          <div class="mt-5 flex items-center gap-4"><Price paise={bundle.pricePaise} large /><span class="leading-snug">{t(lang, 'bundle.one_payment')}</span></div>
+          <p class="mt-5">{t(lang, 'paper.unlock', { price })}</p>
+        </div>
         <BuyButton lang={lang} exam={exam} bundle={bundle} class="hidden lg:flex w-full mt-4 min-h-14 text-[19px]" />
+        <NoScript lang={lang} />
       </div>
     </aside>
   </article>
@@ -132,7 +139,7 @@ const others = bundle.sittings.filter((x) => x.slug !== s.slug).slice(0, 6);
     </section>
   )}
 
-  <div class="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-surface border-t px-4 py-3" data-buy-bar>
+  <div class="buy-bar" data-buy-bar>
     <BuyButton lang={lang} exam={exam} bundle={bundle} class="w-full" />
   </div>
 </Base>

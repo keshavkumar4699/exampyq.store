@@ -1,119 +1,289 @@
-// /library/read/?f=<file id>: renders a paid PDF page by page with pdf.js,
-// with the reader's email shown faintly over every page.
-import * as pdfjs from 'pdfjs-dist';
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { cfg, lp, s, setStatus } from './config.ts';
-import { loadLibraryIndex } from './library-index.ts';
-import { cachedMe } from './me.ts';
+// /library/read/?f=<file id>: a paid paper, page by page, with the reader's
+// email shown faintly over every page.
+import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
+import { signIn } from './auth.ts';
+import { calm, cfg, escapeHtml, lp, nameIn, s, setStatus } from './config.ts';
+import { Refused, download } from './download.ts';
+import { fileTitle, findFile, loadLibraryIndex, readerUrl, sittingTitle } from './library-index.ts';
+import { cachedMe, refreshMe, signedOut } from './me.ts';
+import { offline, onceOnline } from './net.ts';
+import { RenderingCancelledException, openPdf } from './pdf.ts';
+import { placeOf, savePlace } from './reading.ts';
+import { toast } from './toast.ts';
 
-pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-
+const $ = <T extends HTMLElement = HTMLElement>(name: string) => document.querySelector(`[data-reader-${name}]`) as T;
 const status = document.getElementById('reader-status');
-const pages = document.querySelector('[data-reader-pages]') as HTMLElement;
-const title = document.querySelector('[data-reader-title]') as HTMLElement;
-const openPdf = document.querySelector('[data-open-pdf]') as HTMLAnchorElement;
+const pages = $('pages');
+const title = $('title');
+const progress = $('progress');
+const size = $('size');
+const signinBox = $('signin');
+const again = $<HTMLButtonElement>('again');
+const seeBundle = $<HTMLAnchorElement>('bundle');
+const next = $('next');
+const bar = $('bar');
+const at = $('at');
+const zoomIn = $<HTMLButtonElement>('zoom-in');
+const zoomOut = $<HTMLButtonElement>('zoom-out');
+const openLink = document.querySelector('[data-open-pdf]') as HTMLAnchorElement;
 
 const fileId = new URLSearchParams(location.search).get('f') ?? '';
+const [exam, stage] = fileId.split('/');
 const fileUrl = `/api/files/${fileId.split('/').map(encodeURIComponent).join('/')}`;
 
 async function showTitle() {
-  const [exam, stage, slug, typeLang] = fileId.split('/');
   const index = await loadLibraryIndex().catch(() => null);
-  const b = index?.[`${exam}/${stage}`];
-  const sitting = b?.s.find((x) => x.slug === slug);
-  const file = sitting?.files.find((f) => f.id === fileId);
-  if (b && sitting && file) {
-    title.textContent = `${b.n[cfg.lang] ?? b.n.en} · ${sitting.year}${sitting.label ? ` · ${sitting.label}` : ''} · ${s(`type.${file.type}`)}`;
-    document.title = `${title.textContent} | ExamPYQ`;
-  } else if (typeLang) {
-    title.textContent = fileId;
-  }
+  const found = index && findFile(index, fileId);
+  if (!found) return;
+  const { bundle, sitting, file, older } = found;
+  title.textContent = `${sittingTitle(bundle, sitting)} · ${fileTitle(sitting, file)}`;
+  document.title = `${title.textContent} | ExamPYQ`;
+  // After the last page: the answer key and solutions, then the year before.
+  const before = older.flatMap((sit) => sit.files.filter((f) => f.type === file.type && f.lang === file.lang).map((f) => ({ sit, f })))[0];
+  const links = [
+    ...sitting.files.filter((f) => f.id !== fileId && (f.lang === file.lang || f.type === file.type)).map((f) => ({ sit: sitting, f })),
+    ...(before ? [before] : []),
+  ].slice(0, 4);
+  next.querySelector('ul')!.innerHTML = links
+    .map(({ sit, f }) => `<li><a class="row-link flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 sm:px-6 py-3.5" href="${escapeHtml(readerUrl(f.id))}"><span class="font-semibold">${escapeHtml(fileTitle(sit, f))}</span><span class="text-ink-2">${escapeHtml(sit === sitting ? nameIn(bundle.n) : sittingTitle(bundle, sit))}</span></a></li>`)
+    .join('');
+  next.dataset.ready = links.length ? '1' : '';
 }
 
-function watermark(text: string): HTMLElement {
-  const el = document.createElement('div');
-  el.className = 'pointer-events-none absolute inset-0 overflow-hidden';
-  el.setAttribute('aria-hidden', 'true');
-  const rows = Array.from({ length: 6 }, () => `<p style="white-space:nowrap;transform:rotate(-24deg);opacity:.08;font-size:18px;margin:72px -40px;color:#000">${(text + '   ').repeat(6)}</p>`);
-  el.innerHTML = rows.join('');
-  return el;
+function showProgress(have: number, total: number) {
+  const mb = (bytes: number) => (bytes / 1_048_576).toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const share = total ? have / total : 0;
+  progress.hidden = false;
+  progress.style.setProperty('--n', String(Math.floor(share * 10)));
+  if (total) progress.setAttribute('aria-valuenow', String(Math.round(share * 100)));
+  size.textContent = total ? s('reader.size', { done: mb(have), total: mb(total) }) : `${mb(have)} MB`;
 }
 
-async function main() {
-  if (!/^[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9-]+$/.test(fileId)) {
-    return setStatus(status, 'problem', s('reader.not_found'));
-  }
-  showTitle();
-  setStatus(status, 'working', s('reader.fetching'));
-  const res = await fetch(fileUrl, { credentials: 'same-origin' }).catch(() => null);
-  if (!res) return setStatus(status, 'problem', s('pay.error'));
-  if (res.status === 401) {
-    setStatus(status, 'waiting', s('library.sign_in'));
-    location.href = cfg.library;
-    return;
-  }
-  if (res.status === 403) {
-    const [exam, stage] = fileId.split('/');
-    setStatus(status, 'problem', s('reader.no_access'));
-    const a = document.createElement('a');
-    a.className = 'btn btn-solid';
-    a.href = lp(`/${exam}/${stage}/`);
-    a.textContent = s('bundle.label');
-    pages.append(a);
-    return;
-  }
-  if (!res.ok) return setStatus(status, 'problem', s('reader.not_found'));
+/** The email as a faint slanted pattern over a page. */
+function watermark(text: string): string {
+  const width = text.length * 10 + 60;
+  const height = Math.round(width * 0.42) + 60;
+  const safe = text.replace(/[&<>]/g, '');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><text x="10" y="${height - 20}" transform="rotate(-22 10 ${height - 20})" font-family="sans-serif" font-size="18" fill="#000" fill-opacity=".08">${safe}</text></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
 
-  openPdf.href = fileUrl;
-  openPdf.hidden = false;
-  const data = new Uint8Array(await res.arrayBuffer());
-  const doc = await pdfjs.getDocument({ data }).promise;
-  setStatus(status, 'done', s('reader.ready', { n: doc.numPages }));
+// Phones run out of memory on huge pictures, so pages are drawn only near the
+// screen, are thrown away when they are far from it, and never exceed this many dots.
+const MAX_DOTS = 16_000_000;
+const WIDEST = 900;
+const ZOOMS = [1, 1.5, 2, 3];
 
-  const email = cachedMe().user?.email ?? 'exampyq.store';
-  const width = Math.min(900, pages.clientWidth || 900);
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+interface View {
+  n: number;
+  el: HTMLElement;
+  near: boolean;
+  /** The width it was last drawn at, 0 when it is empty. */
+  drawn: number;
+  task?: RenderTask;
+}
 
-  const observer = new IntersectionObserver(
+function showPages(doc: PDFDocumentProxy, aspect: number, mark: string) {
+  const views: View[] = [];
+  let zoom = 0;
+  const pageWidth = () => Math.floor(Math.min(WIDEST, pages.clientWidth) * ZOOMS[zoom]);
+  let width = pageWidth();
+
+  async function draw(view: View) {
+    const want = width;
+    if (view.drawn === want) return;
+    view.task?.cancel();
+    view.drawn = want;
+    try {
+      const page = await doc.getPage(view.n);
+      if (!view.near || width !== want) return;
+      const base = page.getViewport({ scale: 1 });
+      view.el.style.aspectRatio = `${base.width} / ${base.height}`;
+      const sharp = (want / base.width) * Math.min(devicePixelRatio || 1, 2);
+      const viewport = page.getViewport({ scale: Math.min(sharp, Math.sqrt(MAX_DOTS / (base.width * base.height))) });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      canvas.className = 'block w-full h-full';
+      const task = page.render({ canvas, viewport });
+      view.task = task;
+      await task.promise;
+      const over = document.createElement('div');
+      over.className = 'absolute inset-0 pointer-events-none';
+      over.style.backgroundImage = mark;
+      view.el.replaceChildren(canvas, over);
+    } catch (e) {
+      if (e instanceof RenderingCancelledException) return;
+      view.drawn = 0;
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'btn btn-line absolute top-6 left-1/2 -translate-x-1/2';
+      retry.textContent = s('common.retry');
+      retry.addEventListener('click', () => (retry.remove(), draw(view)));
+      view.el.replaceChildren(retry);
+    }
+  }
+
+  function forget(view: View) {
+    view.task?.cancel();
+    view.drawn = 0;
+    const canvas = view.el.querySelector('canvas');
+    // Safari keeps the memory until the size is zero.
+    if (canvas) canvas.width = canvas.height = 0;
+    view.el.replaceChildren();
+  }
+
+  const nearby = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const holder = entry.target as HTMLElement;
-        observer.unobserve(holder);
-        renderPage(Number(holder.dataset.page), holder);
+        const view = views[Number((entry.target as HTMLElement).dataset.page) - 1];
+        view.near = entry.isIntersecting;
+        if (view.near) draw(view);
+        else if (view.drawn) forget(view);
       }
     },
-    { rootMargin: '800px 0px' },
+    { rootMargin: '120% 0px' },
   );
 
-  async function renderPage(n: number, holder: HTMLElement) {
-    const page = await doc.getPage(n);
-    const base = page.getViewport({ scale: 1 });
-    const viewport = page.getViewport({ scale: (width / base.width) * ratio });
-    const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    canvas.style.width = '100%';
-    canvas.style.height = 'auto';
-    canvas.className = 'block bg-white';
-    holder.replaceChildren(canvas, watermark(email));
-    await page.render({ canvas, viewport }).promise;
+  // The page that crosses the middle of the screen is the one being read.
+  let current = 1;
+  const middle = new IntersectionObserver(
+    (entries) => {
+      const entry = entries.findLast((x) => x.isIntersecting);
+      if (!entry) return;
+      current = Number((entry.target as HTMLElement).dataset.page);
+      at.textContent = s('reader.page', { n: current, total: doc.numPages });
+      savePlace(fileId, current, doc.numPages);
+    },
+    { rootMargin: '-45% 0px -54% 0px' },
+  );
+
+  function layout() {
+    width = pageWidth();
+    for (const v of views) v.el.style.width = `${width}px`;
+    for (const v of views) if (v.near) draw(v);
   }
 
-  const first = await doc.getPage(1);
-  const v = first.getViewport({ scale: 1 });
-  const aspect = v.height / v.width;
-  for (let n = 1; n <= doc.numPages; n++) {
-    const holder = document.createElement('div');
-    holder.className = 'relative w-full card overflow-hidden bg-white';
-    holder.style.maxWidth = `${width}px`;
-    holder.style.aspectRatio = `1 / ${aspect}`;
-    holder.dataset.page = String(n);
-    holder.setAttribute('aria-label', s('reader.page', { n, total: doc.numPages }));
-    pages.append(holder);
-    observer.observe(holder);
+  /** Changes the size and stays on the same spot of the same page. */
+  function setZoom(to: number) {
+    const el = views[current - 1].el;
+    const spot = (innerHeight / 2 - el.getBoundingClientRect().top) / el.offsetHeight;
+    zoom = Math.max(0, Math.min(ZOOMS.length - 1, to));
+    layout();
+    scrollBy({ top: el.getBoundingClientRect().top + spot * el.offsetHeight - innerHeight / 2, behavior: 'instant' });
+    pages.scrollLeft = (pages.scrollWidth - pages.clientWidth) / 2;
+    zoomOut.disabled = zoom === 0;
+    zoomIn.disabled = zoom === ZOOMS.length - 1;
   }
+
+  for (let n = 1; n <= doc.numPages; n++) {
+    const el = document.createElement('div');
+    el.className = 'relative shrink-0 card bg-white!';
+    el.style.width = `${width}px`;
+    el.style.aspectRatio = `1 / ${aspect}`;
+    el.dataset.page = String(n);
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', s('reader.page', { n, total: doc.numPages }));
+    views.push({ n, el, near: false, drawn: 0 });
+    pages.append(el);
+  }
+  const saved = placeOf(fileId);
+  const goTo = (n: number, smooth = false) => views[n - 1].el.scrollIntoView({ block: 'start', behavior: smooth && !calm() ? 'smooth' : 'instant' });
+  if (saved && saved.page > 1 && saved.page <= doc.numPages) {
+    goTo(saved.page);
+    toast({ state: 'done', text: s('reader.resumed', { n: saved.page }), action: { label: s('reader.start_over'), run: () => scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' }) } });
+  }
+  for (const v of views) {
+    nearby.observe(v.el);
+    middle.observe(v.el);
+  }
+
+  bar.hidden = false;
+  at.textContent = s('reader.page', { n: 1, total: doc.numPages });
+  zoomOut.disabled = true;
+  zoomIn.addEventListener('click', () => setZoom(zoom + 1));
+  zoomOut.addEventListener('click', () => setZoom(zoom - 1));
+  if (next.dataset.ready) next.hidden = false;
   pages.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // Turning the phone changes the width: draw the pages again at the new size.
+  let timer = 0;
+  new ResizeObserver(() => {
+    clearTimeout(timer);
+    timer = window.setTimeout(() => pageWidth() !== width && layout(), 150);
+  }).observe(pages);
 }
 
-main().catch(() => setStatus(status, 'problem', s('pay.error')));
+function problem(text: string, retry = true) {
+  progress.hidden = true;
+  setStatus(status, 'problem', text);
+  again.hidden = !retry;
+}
+
+async function askToSignIn() {
+  signedOut();
+  progress.hidden = true;
+  setStatus(status, 'waiting', s('reader.sign_in'));
+  signinBox.hidden = false;
+  try {
+    await signIn(signinBox.querySelector('[data-gsi-button]'));
+    signinBox.hidden = true;
+    open();
+  } catch (e) {
+    problem((e as Error).message);
+  }
+}
+
+async function open() {
+  again.hidden = true;
+  signinBox.hidden = true;
+  if (!/^[a-z0-9-]+(\/[a-z0-9-]+){3}$/.test(fileId)) return problem(s('reader.not_found'), false);
+  setStatus(status, 'working', s('reader.fetching'));
+  const titled = showTitle();
+  let data: Uint8Array;
+  try {
+    data = await download(fileUrl, {
+      started: () => {
+        openLink.href = fileUrl;
+        openLink.hidden = false;
+        setStatus(status, 'working', s('reader.fetching'));
+      },
+      progress: ({ have, total }) => showProgress(have, total),
+      waiting: () => setStatus(status, 'waiting', s('net.offline')),
+    });
+  } catch (e) {
+    const code = e instanceof Refused ? e.status : 0;
+    if (code === 401) return askToSignIn();
+    if (code === 403) {
+      seeBundle.href = lp(`/${exam}/${stage}/`);
+      seeBundle.hidden = false;
+      return problem(s('reader.no_access'), false);
+    }
+    if (code === 404) return problem(s('reader.missing', { email: cfg.supportEmail }), false);
+    if (offline()) {
+      onceOnline(open);
+      return setStatus(status, 'waiting', s('net.offline'));
+    }
+    return problem(s('common.error'));
+  }
+
+  setStatus(status, 'working', s('reader.opening'));
+  try {
+    const doc = await openPdf(data);
+    const first = (await doc.getPage(1)).getViewport({ scale: 1 });
+    // The address of the account that opened it, also when this browser forgot it.
+    const email = cachedMe().user?.email ?? (await refreshMe()).me.user?.email ?? 'exampyq.store';
+    await titled;
+    showPages(doc, first.height / first.width, watermark(email));
+    progress.hidden = true;
+    setStatus(status, 'done', s('reader.ready', { n: doc.numPages }));
+  } catch (e) {
+    console.error(e);
+    // A damaged file is ours to fix; anything else is a browser that is too old.
+    const damaged = ['InvalidPDFException', 'PasswordException', 'FormatError'].includes((e as Error).name);
+    problem(damaged ? s('reader.missing', { email: cfg.supportEmail }) : s('reader.cannot_show'), false);
+  }
+}
+
+again.addEventListener('click', open);
+open();

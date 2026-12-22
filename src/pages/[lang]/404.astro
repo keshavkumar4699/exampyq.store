@@ -1,0 +1,10 @@
+---
+// /hi/404/ and so on. integrations/language-404.mjs turns each into hi/404.html,
+// which Cloudflare then shows for every missing address under /hi/.
+import type { GetStaticPaths } from 'astro';
+import { DEFAULT_LANG, LANGS, type Lang } from '../../i18n/index.ts';
+import NotFound from '../../views/NotFound.astro';
+
+export const getStaticPaths = (() => LANGS.filter((l) => l !== DEFAULT_LANG).map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
+---
+<NotFound lang={Astro.params.lang as Lang} />

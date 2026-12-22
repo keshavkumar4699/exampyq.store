@@ -2,7 +2,9 @@
 import Base from '../layouts/Base.astro';
 import StatusLine from '../components/StatusLine.astro';
 import Icon from '../components/Icon.astro';
+import NoScript from '../components/NoScript.astro';
 import { langPath, t, type Lang } from '../i18n/index.ts';
+import { SITE } from '../site.config.ts';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -12,6 +14,8 @@ const { lang } = Astro.props;
     <div>
       <h1 class="display display-lg">{t(lang, 'library.h1')}</h1>
       <StatusLine id="library-status" class="mt-4" text={t(lang, 'library.loading')} />
+      <button type="button" class="btn btn-line mt-4" data-library-again hidden>{t(lang, 'common.retry')}</button>
+      <NoScript lang={lang} />
     </div>
     <a href={langPath(lang, '/account/')} class="btn btn-line" data-account-link hidden><Icon name="user" />{t(lang, 'nav.account')}</a>
   </div>
@@ -23,5 +27,7 @@ const { lang } = Astro.props;
     <p class="text-[19px]">{t(lang, 'library.empty')}</p>
     <a class="btn btn-solid mt-5" href={langPath(lang, '/exams/')}>{t(lang, 'nav.exams')}</a>
   </div>
+  <p data-library-missing hidden class="card p-4 mb-5">{t(lang, 'library.missing', { email: SITE.supportEmail })}</p>
   <ul data-library-list class="grid gap-5 lg:gap-6"></ul>
+  <div data-library-waiting hidden aria-hidden="true" class="grid gap-5 lg:gap-6"><div class="ghost h-64"></div><div class="ghost h-64"></div></div>
 </Base>

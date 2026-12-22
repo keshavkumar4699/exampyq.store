@@ -1,8 +1,16 @@
 // schema.org structured data, as planned in the design doc's SEO section.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { langPath, LANG_META, type Lang } from '../i18n/index.ts';
 import { SITE } from '../site.config.ts';
 
 const abs = (lang: Lang, path: string) => SITE.url + langPath(lang, path);
+
+export const SHARE_DEFAULT = '/share/exampyq.png';
+
+/** The exam's own share picture, or the general one for exams that have none yet. */
+export const sharePicture = (exam: string) =>
+  existsSync(join(process.cwd(), 'public', 'share', `${exam}.png`)) ? `/share/${exam}.png` : SHARE_DEFAULT;
 
 export function organizationLd() {
   return {
@@ -10,7 +18,7 @@ export function organizationLd() {
     '@type': 'Organization',
     name: SITE.name,
     url: SITE.url,
-    logo: `${SITE.url}/favicon.svg`,
+    logo: `${SITE.url}/icons/icon-512.png`,
     ...(SITE.supportEmail && {
       contactPoint: { '@type': 'ContactPoint', email: SITE.supportEmail, contactType: 'customer support' },
     }),
@@ -70,13 +78,14 @@ export function itemListLd(lang: Lang, items: Array<{ name: string; path: string
   };
 }
 
-export function productLd(lang: Lang, p: { name: string; description: string; path: string; sku: string; pricePaise: number }) {
+export function productLd(lang: Lang, p: { name: string; description: string; path: string; sku: string; image: string; pricePaise: number }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: p.name,
     description: p.description,
     sku: p.sku,
+    image: SITE.url + p.image,
     brand: { '@type': 'Brand', name: SITE.name },
     offers: {
       '@type': 'Offer',

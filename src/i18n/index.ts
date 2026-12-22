@@ -38,7 +38,11 @@ function pluralKey(lang: Lang, key: Key, vars?: Record<string, string | number>)
 export function clientStrings(lang: Lang, prefixes: string[]): Record<string, string> {
   const out: Record<string, string> = {};
   for (const key of Object.keys(en) as Key[]) {
-    if (prefixes.some((p) => key.startsWith(p))) out[key] = STRINGS[lang][key] ?? en[key];
+    if (!prefixes.some((p) => key.startsWith(p))) continue;
+    // Several languages use one form for 1 and for many. Do not hand out the
+    // English "1 bundle" there.
+    if (key.endsWith('_one') && STRINGS[lang][key] === undefined && STRINGS[lang][key.slice(0, -4) as Key] !== undefined) continue;
+    out[key] = STRINGS[lang][key] ?? en[key];
   }
   return out;
 }

@@ -9,7 +9,7 @@ import { langPath, listJoin, pick, t, type Lang } from '../i18n/index.ts';
 import { getCatalogue } from '../lib/catalogue.ts';
 import { logo } from '../lib/cover.ts';
 import { examPath, syllabusPath } from '../lib/paths.ts';
-import { breadcrumbLd, faqLd } from '../lib/seo.ts';
+import { breadcrumbLd, faqLd, sharePicture } from '../lib/seo.ts';
 
 interface Props { lang: Lang; id: string }
 const { lang, id } = Astro.props;
@@ -27,11 +27,11 @@ const crumbs = [
   { name, path: examPath(exam.id) },
   { name: t(lang, 'exam.syllabus'), path },
 ];
-const faq = [{ q: t(lang, 'faq.syllabus_q', { exam: name }), a: t(lang, 'faq.syllabus_a') }];
+const faq = [{ q: t(lang, 'faq.syllabus_q', { exam: name }), a: t(lang, pdf ? 'faq.syllabus_a' : 'faq.syllabus_a_plain') }];
 ---
-<Base lang={lang} path={path} ogType="article" band={exam.skin.c} active={exam.data.category}
-  title={t(lang, 'syllabus.title', { exam: name, stages })}
-  description={t(lang, 'syllabus.description', { exam: name, stages })}
+<Base lang={lang} path={path} ogType="article" band={exam.skin.c} active={exam.data.category} share={sharePicture(exam.id)}
+  title={t(lang, pdf ? 'syllabus.title' : 'syllabus.title_plain', { exam: name, stages })}
+  description={t(lang, pdf ? 'syllabus.description' : 'syllabus.description_plain', { exam: name, stages })}
   jsonld={[breadcrumbLd(lang, crumbs), faqLd(faq)]}>
   <div slot="head" class="pt-2 pb-8 sm:pb-10">
     <Breadcrumbs lang={lang} items={crumbs} class="mb-5" />
@@ -42,7 +42,7 @@ const faq = [{ q: t(lang, 'faq.syllabus_q', { exam: name }), a: t(lang, 'faq.syl
     <div class="mt-6 flex flex-wrap items-center gap-4">
       <span class="price price-lg">₹0</span>
       {pdf
-        ? <a class="btn btn-solid" href={`/${pdf}`} download><Icon name="download" />{t(lang, 'syllabus.download')}</a>
+        ? <a class="btn btn-solid" href={`/${pdf}`} download data-astro-prefetch="false"><Icon name="download" />{t(lang, 'syllabus.download')}</a>
         : <p class="max-w-[40ch]">{t(lang, 'syllabus.no_pdf')}</p>}
     </div>
   </div>
