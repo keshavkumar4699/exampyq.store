@@ -106,7 +106,7 @@ async function paper(ctx, exam, x, y, w, degrees) {
   ctx.restore();
 }
 
-const RING = read('src/assets/pen/ring-lg.svg').toString('utf8').match(/ d="([^"]+)"/)[1];
+const RING = read('src/assets/pen/ring.svg').toString('utf8').match(/ d="([^"]+)"/)[1];
 
 /** The price as the examiner writes it: by hand, in red pen, and ringed. Returns the width. */
 function mark(ctx, text, x, y, h) {

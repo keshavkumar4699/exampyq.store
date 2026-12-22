@@ -373,7 +373,7 @@
   .with-initial {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: clamp(5px, 1.5vw, 8px);
   }
   /* The Buy bar on phones: clear of the home indicator. */
   .buy-bar {
@@ -446,18 +446,15 @@
     position: absolute;
     inset: 0;
     background: conic-gradient(from 32deg, transparent calc(100% - var(--inked)), currentColor 0);
-    mask: url("../assets/pen/ring-1.svg") center / 100% 100% no-repeat;
+    mask: url("../assets/pen/ring.svg") center / 100% 100% no-repeat;
   }
   /* No two marks next to each other are quite the same. */
   :is(article, li):nth-child(3n + 2) .price { rotate: 2deg; }
   :is(article, li):nth-child(3n) .price { rotate: -6deg; }
-  :is(article, li):nth-child(3n + 2) .price::before { mask-image: url("../assets/pen/ring-2.svg"); }
-  :is(article, li):nth-child(3n) .price::before { mask-image: url("../assets/pen/ring-3.svg"); }
+  :is(article, li):nth-child(3n + 2) .price::before { scale: -1 1; }
+  :is(article, li):nth-child(3n) .price::before { scale: -1; }
   .price-lg {
     font-size: clamp(28px, 8.7vw, 34px);
-  }
-  .price-lg::before {
-    mask-image: url("../assets/pen/ring-lg.svg") !important;
   }
   /* Ringed inside a sentence: the lines stay where they are. */
   .price-in {
