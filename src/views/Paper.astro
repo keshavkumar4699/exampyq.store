@@ -118,7 +118,7 @@ const others = bundle.sittings.filter((x) => x.slug !== s.slug).slice(0, 6);
           <Fragment set:html={thumb(bundle.skin)} />
           <span class="leading-snug"><span class="block font-semibold link">{bundleTitle(exam, bundle, lang)}</span><span class="block text-[15px] text-ink-2">{yearSpan(bundle.years)} · {t(lang, 'bundle.papers', { n: bundle.paperCount })}</span></span>
         </a>
-        <p class="label text-[16px] px-3 py-1.5 gap-2 mt-5" data-if-owned={bundle.id} hidden><span class="bubble bubble-on size-3.5!"></span>{t(lang, 'bundle.owned_note')}</p>
+        <p class="stamp mt-6" data-if-owned={bundle.id} hidden><Icon name="check" />{t(lang, 'bundle.owned_note')}</p>
         <div data-unless-owned={bundle.id}>
           <div class="mt-5 flex items-center gap-4"><Price paise={bundle.pricePaise} large /><span class="leading-snug">{t(lang, 'bundle.one_payment')}</span></div>
           <p class="mt-5">{t(lang, 'paper.unlock', { price })}</p>

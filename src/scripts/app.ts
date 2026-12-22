@@ -106,7 +106,7 @@ function renderAccount(me: Me) {
     return;
   }
   const dot = document.createElement('span');
-  dot.className = 'grid place-items-center size-6 shrink-0 rounded-full bg-on-solid text-solid text-[13px] font-bold';
+  dot.className = 'grid max-[350px]:hidden place-items-center size-6 shrink-0 rounded-full bg-on-solid text-solid text-[13px] font-bold';
   dot.setAttribute('aria-hidden', 'true');
   dot.textContent = ([...(me.user.name || me.user.email).trim()][0] ?? '?').toUpperCase();
   const text = document.createElement('span');

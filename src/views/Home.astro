@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import ExamCard from '../components/ExamCard.astro';
 import Faq from '../components/Faq.astro';
 import FeaturedCard from '../components/FeaturedCard.astro';
+import Free from '../components/Free.astro';
 import Icon from '../components/Icon.astro';
 import { langPath, pick, t, type Lang } from '../i18n/index.ts';
 import { formatPrice, getCatalogue, type Exam } from '../lib/catalogue.ts';
@@ -31,20 +32,23 @@ const dealt = [...new Map<string, Exam>(c.exams.map((e): [string, Exam] => [e.sk
   .slice(0, 5)
   .sort((a, b) => a.data.name.en.length - b.data.name.en.length);
 const year = new Date().getFullYear();
+// The headline is two sentences in every language; the second one is underlined.
+const [, first, second] = t(lang, 'home.h1').match(/^(.+?[.।])\s+(.+)$/)!;
+const [ledeStart, ledeEnd] = t(lang, 'home.lede', { price }).split(`₹${price}`);
 ---
 <Base
   lang={lang}
   path="/"
   active="all"
-  band="#f1f333"
+  band="#ffe933"
   title={t(lang, 'home.title')}
   description={t(lang, 'home.description', { price })}
   jsonld={[organizationLd(), websiteLd(lang), faqLd(faq)]}
 >
   <div slot="head" class="grid gap-x-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-end">
     <div class="pt-3 pb-8 sm:pt-6 lg:pb-14 self-center">
-      <h1 class="display display-xl">{t(lang, 'home.h1')}</h1>
-      <p class="mt-5 text-[19px] sm:text-[21px] leading-snug max-w-[36ch]">{t(lang, 'home.lede', { price })}</p>
+      <h1 class="display display-xl"><span class="block">{first}</span> <span class="underlined">{second}</span></h1>
+      <p class="mt-6 text-[19px] sm:text-[21px] leading-[1.7] max-w-[36ch]">{ledeStart}<span class="price price-in">₹{price}</span>{ledeEnd}</p>
       <div class="mt-7 flex flex-wrap gap-3">
         <a class="btn btn-solid" href={langPath(lang, '/exams/')}>{t(lang, 'nav.exams')}</a>
         <a class="btn btn-line" href="#syllabus">{t(lang, 'home.free_syllabus')}</a>
@@ -54,7 +58,6 @@ const year = new Date().getFullYear();
       {dealt.map((exam, i) => (
         <a href={langPath(lang, examPath(exam.id))} style={`--n:${i}`}>
           <Fragment set:html={paper(exam.skin, pick(exam.data.name, lang), pick(exam.bundles[0].name, lang), { eager: true })} />
-          {i === 4 && <span class="price" aria-hidden="true">₹{price}</span>}
         </a>
       ))}
     </div>
@@ -96,22 +99,22 @@ const year = new Date().getFullYear();
             <p class="card flex items-center justify-between gap-3 px-4 h-12 mt-3 shadow-hard"><span class="font-semibold">SSC CGL</span><span class="price">₹{price}</span></p>
           </div>
         </div>
-        <div class="p-5 sm:p-6"><h3 class="display display-sm">{t(lang, 'home.how_1')}</h3><p class="mt-2">{t(lang, 'home.how_1_body')}</p></div>
+        <div class="p-5 sm:p-6"><h3 class="display display-sm"><span class="bubble bubble-on mr-2.5 align-[0.08em]" aria-hidden="true">1</span>{t(lang, 'home.how_1')}</h3><p class="mt-2">{t(lang, 'home.how_1_body')}</p></div>
       </li>
       <li class="flex flex-col">
-        <div class="on-color grid place-items-center h-44 sm:h-52 border-b" style="background:#f1f333" aria-hidden="true">
-          <div class="relative">
+        <div class="on-color grid place-items-center h-44 sm:h-52 border-b" style="background:#ffe933" aria-hidden="true">
+          <div class="flex items-end">
             {/* A drawing of a QR code. It does not scan. */}
-            <svg viewBox="0 0 25 25" width="136" height="136" class="bg-white border p-2 shadow-hard block" shape-rendering="crispEdges">
+            <svg viewBox="0 0 25 25" class="size-34 md:max-lg:size-28 shrink-0 bg-white border p-2 shadow-hard" shape-rendering="crispEdges">
               {[[0, 0], [18, 0], [0, 18]].map(([x, y]) => <g><rect x={x} y={y} width="7" height="7" /><rect x={x + 1} y={y + 1} width="5" height="5" fill="#fff" /><rect x={x + 2} y={y + 2} width="3" height="3" /></g>)}
               {[9, 10, 12, 15, 16].map((x, i) => <rect x={x} y={[1, 4, 2, 0, 5][i]} width="1" height="2" />)}
               {[0, 2, 5, 8, 9, 11, 13, 14, 17, 19, 21, 23].map((x, i) => <rect x={x} y={[9, 11, 8, 10, 14, 9, 12, 15, 9, 13, 10, 12][i]} width={i % 3 ? 1 : 2} height={i % 2 ? 2 : 1} />)}
               {[9, 11, 13, 16, 18, 20, 22, 10, 15, 21].map((x, i) => <rect x={x} y={[18, 21, 19, 17, 22, 18, 21, 23, 23, 16][i]} width={i % 2 ? 2 : 1} height="1" />)}
             </svg>
-            <span class="price price-lg absolute -right-16 -bottom-3">₹{price}</span>
+            <span class="price price-lg -ml-5 -mb-4">₹{price}</span>
           </div>
         </div>
-        <div class="p-5 sm:p-6"><h3 class="display display-sm">{t(lang, 'home.how_2', { price })}</h3><p class="mt-2">{t(lang, 'home.how_2_body')}</p></div>
+        <div class="p-5 sm:p-6"><h3 class="display display-sm"><span class="bubble bubble-on mr-2.5 align-[0.08em]" aria-hidden="true">2</span>{t(lang, 'home.how_2', { price })}</h3><p class="mt-2">{t(lang, 'home.how_2_body')}</p></div>
       </li>
       <li class="flex flex-col">
         <div class="on-color grid place-items-center h-44 sm:h-52 border-b" style="background:#6fd6c0" aria-hidden="true">
@@ -119,7 +122,7 @@ const year = new Date().getFullYear();
             {[1, 2, 3].map((n) => <li class="flex items-center gap-3 px-4 h-11"><Icon name="file" /><span class="font-semibold">{year - n}</span><span class="bubble bubble-on ml-auto"></span></li>)}
           </ul>
         </div>
-        <div class="p-5 sm:p-6"><h3 class="display display-sm">{t(lang, 'home.how_3')}</h3><p class="mt-2">{t(lang, 'home.how_3_body')}</p></div>
+        <div class="p-5 sm:p-6"><h3 class="display display-sm"><span class="bubble bubble-on mr-2.5 align-[0.08em]" aria-hidden="true">3</span>{t(lang, 'home.how_3')}</h3><p class="mt-2">{t(lang, 'home.how_3_body')}</p></div>
       </li>
     </ol>
   </section>
@@ -132,7 +135,7 @@ const year = new Date().getFullYear();
           <a class="row-link flex items-center gap-4 p-3 sm:px-4" href={langPath(lang, syllabusPath(exam.id))}>
             <Fragment set:html={thumb(exam.skin)} />
             <span class="flex-1 min-w-0 font-semibold">{t(lang, 'syllabus.h1', { exam: pick(exam.data.name, lang) })}</span>
-            <span class="price">₹0</span>
+            <Free lang={lang} />
           </a>
         </li>
       ))}

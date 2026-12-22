@@ -32,14 +32,14 @@ function examRow(index: SearchIndex, e: IndexEntry, syllabus: boolean): string {
   const n = index.entries.filter((x) => x.k === 'bundle' && x.e === e.id).length;
   const sub = syllabus ? s('exam.syllabus') : [s('exam.bundle_count', { n }), span(e.y)].filter(Boolean).join(' · ');
   const href = syllabus ? escapeHtml(lp(`${e.u}syllabus/`)) : hrefOf(e);
-  return `<li><a href="${href}" class="card card-link flex items-center gap-4 p-3 h-full">${thumb(e.s!)}<span class="flex-1 min-w-0 leading-snug"><span class="display display-sm block">${nameOf(e)}</span><span class="block mt-1 text-[15px] text-ink-2">${escapeHtml(sub)}</span></span>${syllabus ? '<span class="price">₹0</span>' : ''}</a></li>`;
+  return `<li><a href="${href}" class="card card-link flex items-center gap-4 p-3 h-full">${thumb(e.s!)}<span class="flex-1 min-w-0 leading-snug"><span class="display display-sm block">${nameOf(e)}</span><span class="block mt-1 text-[15px] text-ink-2">${escapeHtml(sub)}</span></span>${syllabus ? `<span class="free">${escapeHtml(s('common.free'))}</span>` : ''}</a></li>`;
 }
 
 /** Same markup as src/components/ProductCard.astro. */
 function bundleCard(index: SearchIndex, e: IndexEntry): string {
   const exam = index.entries.find((x) => x.k === 'exam' && x.id === e.e)!;
   const sub = e.l ? `${escapeHtml(span(e.y))}<span class="hidden sm:inline"> · ${escapeHtml(s('bundle.papers', { n: e.c ?? 0 }))}</span>` : escapeHtml(s('bundle.coming_soon'));
-  return `<li><article class="card card-link flex flex-col h-full"><div class="border-b" data-cover-for="${hrefOf(e)}">${bundleCover(e.s!, displayName(exam, cfg.lang), nameIn(e.t!))}</div><div class="p-3 sm:p-4 flex-1"><h3 class="display display-sm"><a class="stretch" href="${hrefOf(e)}">${tie(nameOf(e))}</a></h3></div><div class="px-3 sm:px-4 py-3 border-t flex max-sm:flex-col sm:items-center justify-between gap-x-3 gap-y-1"><span class="price w-fit">₹${escapeHtml(e.r!)}</span><span class="text-[15px] text-ink-2">${sub}</span></div></article></li>`;
+  return `<li><article class="card card-link pile flex flex-col h-full"><div class="border-b" data-cover-for="${hrefOf(e)}">${bundleCover(e.s!, displayName(exam, cfg.lang), nameIn(e.t!))}</div><div class="p-3 sm:p-4 flex-1"><h3 class="display display-sm"><a class="stretch" href="${hrefOf(e)}">${tie(nameOf(e))}</a></h3></div><div class="px-3 sm:px-4 py-3 border-t flex max-sm:flex-col sm:flex-wrap sm:items-center justify-between gap-x-3 gap-y-1"><span class="price w-fit">₹${escapeHtml(e.r!)}</span><span class="text-[15px] text-ink-2">${sub}</span></div></article></li>`;
 }
 
 function paperRow(index: SearchIndex, e: IndexEntry): string {
@@ -62,9 +62,9 @@ function filters(groups: Array<[Kind, Hit[]]>) {
   const found = groups.filter(([, hits]) => hits.length);
   if (!found.some(([k]) => k === kind)) kind = null;
   kinds.hidden = found.length < 2;
-  const pill = (k: Kind | null, label: string, n = 0) =>
-    `<button type="button" class="pill" data-kind="${k ?? ''}" aria-pressed="${k === kind}">${escapeHtml(label)}${n ? `<span class="tabular-nums">${n}</span>` : ''}</button>`;
-  kinds.innerHTML = pill(null, s('common.all')) + found.map(([k, hits]) => pill(k, s(LABEL[k]), hits.length)).join('');
+  const option = (k: Kind | null, label: string, n = 0) =>
+    `<button type="button" class="option" data-kind="${k ?? ''}" aria-pressed="${k === kind}"><span class="bubble" aria-hidden="true"></span>${escapeHtml(label)}${n ? `<span class="tabular-nums">${n}</span>` : ''}</button>`;
+  kinds.innerHTML = option(null, s('common.all')) + found.map(([k, hits]) => option(k, s(LABEL[k]), hits.length)).join('');
 }
 
 /** Keeps the address in step, so that sharing it or coming back shows the same results. */

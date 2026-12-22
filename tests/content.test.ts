@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { parse } from 'yaml';
 import { buildCatalogueIndex } from '../integrations/catalogue-index.mjs';
-import { fill } from '../src/i18n/fill.ts';
+import { fill, tie } from '../src/i18n/fill.ts';
 import { LANGS, isLang } from '../src/i18n/langs.ts';
 import { bundleOfFile, fileId, r2KeyForFile, readerPath } from '../src/lib/paths.ts';
 import { secret } from '../src/server/env.ts';
@@ -48,6 +48,14 @@ describe('translations', () => {
     }
   });
 
+  it('the home page can underline its headline and ring its price in every language', () => {
+    // src/views/Home.astro splits these two texts.
+    for (const lang of LANGS) {
+      assert.match(strings[lang]['home.h1'], /^(.+?[.।])\s+(.+)$/, `${lang}: home.h1 needs two sentences`);
+      assert.equal(strings[lang]['home.lede'].split('₹{price}').length, 2, `${lang}: home.lede needs ₹{price} once`);
+    }
+  });
+
   it('the word list for exams is complete', () => {
     // Used by pick() in src/i18n/index.ts. A gap would put one English word in the middle of a page.
     const terms: Record<string, Record<string, string>> = JSON.parse(file('src/i18n/terms.json'));
@@ -55,6 +63,16 @@ describe('translations', () => {
       assert.deepEqual(Object.keys(words).sort(), LANGS.filter((l) => l !== 'en').sort(), en);
       for (const [lang, word] of Object.entries(words)) assert.ok(word.trim() && word !== en, `${en}: ${lang}`);
     }
+  });
+
+  it('tie() keeps a number with its word', () => {
+    const nb = '\u00a0';
+    assert.equal(tie('SSC CGL Tier 1'), `SSC CGL Tier${nb}1`);
+    assert.equal(tie('Paper 1 and Paper 2'), `Paper${nb}1 and Paper${nb}2`);
+    assert.equal(tie('सीबीएसई इयत्ता 10वी'), `सीबीएसई इयत्ता${nb}10वी`);
+    // "10th class": the number belongs to the word after it.
+    assert.equal(tie('சிபிஎஸ்இ 10ஆம் வகுப்பு'), 'சிபிஎஸ்இ 10ஆம் வகுப்பு');
+    assert.equal(tie('సీబీఎస్ఈ 10వ తరగతి'), 'సీబీఎస్ఈ 10వ తరగతి');
   });
 
   it('fill() replaces placeholders and leaves unknown ones', () => {
@@ -134,6 +152,11 @@ describe('covers', () => {
   it('every drawing exists in art.svg', () => {
     const ids = new Set([...file('src/assets/art.svg').matchAll(/<symbol id="([\w-]+)"/g)].map((m) => m[1]));
     for (const [name, { art }] of [...exams, ...bundles]) if (art) assert.ok(ids.has(art), `${name}: no drawing called "${art}"`);
+  });
+
+  it('browsers can read art.svg', () => {
+    // Two dashes inside a comment break the whole file, and every drawing with it.
+    for (const [, comment] of file('src/assets/art.svg').matchAll(/<!--([\s\S]*?)-->/g)) assert.ok(!comment.includes('--'), comment.trim());
   });
 
   it('black text is readable on every category colour', () => {

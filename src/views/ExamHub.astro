@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import By from '../components/By.astro';
 import Faq from '../components/Faq.astro';
+import Free from '../components/Free.astro';
 import Icon from '../components/Icon.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { tie } from '../i18n/fill.ts';
@@ -72,10 +73,10 @@ const syllabusName = t(lang, 'syllabus.h1', { exam: name });
     </div>
     <p class="mt-4 sm:hidden">{pick(exam.data.full_name, lang)}</p>
     <div class="mt-6 flex flex-wrap items-center gap-2">
-      <a class="pill pill-solid" href="#bundles">{t(lang, 'exam.bundles')}</a>
-      {papers.length > 0 && <a class="pill pill-solid" href="#papers">{t(lang, 'exam.papers')}</a>}
-      <a class="pill pill-solid" href={langPath(lang, syllabusPath(exam.id))}>{t(lang, 'exam.syllabus')}</a>
-      <a class="pill pill-solid" href="#faq">{t(lang, 'exam.faq')}</a>
+      <a class="btn btn-line min-h-10 px-3.5" href="#bundles">{t(lang, 'exam.bundles')}</a>
+      {papers.length > 0 && <a class="btn btn-line min-h-10 px-3.5" href="#papers">{t(lang, 'exam.papers')}</a>}
+      <a class="btn btn-line min-h-10 px-3.5" href={langPath(lang, syllabusPath(exam.id))}>{t(lang, 'exam.syllabus')}</a>
+      <a class="btn btn-line min-h-10 px-3.5" href="#faq">{t(lang, 'exam.faq')}</a>
       {hasExamples && <span class="label label-dark">{t(lang, 'common.example')}</span>}
     </div>
   </div>
@@ -90,9 +91,8 @@ const syllabusName = t(lang, 'syllabus.h1', { exam: name });
           <h3 class="display display-sm"><a class="stretch" href={langPath(lang, syllabusPath(exam.id))}>{tie(syllabusName)}</a></h3>
           <By lang={lang} body={body} />
         </div>
-        <div class="px-3 sm:px-4 py-3 border-t flex max-sm:flex-col sm:items-center justify-between gap-x-3 gap-y-1">
-          <span class="price w-fit">₹0</span>
-          <span class="text-[15px] text-ink-2">{t(lang, 'exam.syllabus_free')}</span>
+        <div class="px-3 sm:px-4 py-3 border-t flex max-sm:flex-col sm:flex-wrap sm:items-center justify-between gap-x-3 gap-y-1">
+          <Free lang={lang} class="w-fit my-1.5" />
         </div>
         <div class="px-3 sm:px-4 pb-3 sm:pb-4"><span class="btn btn-line w-full" aria-hidden="true">{t(lang, 'library.read')}</span></div>
       </article>

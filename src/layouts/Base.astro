@@ -25,7 +25,7 @@ interface Props {
   share?: string;
   /** Colour of the header and page title: a category's colour. */
   band?: string;
-  /** The pill to outline in the category strip: a category id, or "all". */
+  /** The option to fill in in the category strip: a category id, or "all". */
   active?: string;
   /** The header search box's id ("search-q" on the search page). */
   searchId?: string;
@@ -94,7 +94,7 @@ const config = {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={title} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content={band ?? '#f4f4f0'} />
+    <meta name="theme-color" content={band ?? '#f5f3ed'} />
     <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
