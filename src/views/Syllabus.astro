@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Faq from '../components/Faq.astro';
+import Free from '../components/Free.astro';
 import Icon from '../components/Icon.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { tie } from '../i18n/fill.ts';
@@ -41,7 +42,7 @@ const faq = [{ q: t(lang, 'faq.syllabus_q', { exam: name }), a: t(lang, pdf ? 'f
       <h1 class="display display-lg min-w-0">{tie(t(lang, 'syllabus.h1', { exam: name }))}</h1>
     </div>
     <div class="mt-6 flex flex-wrap items-center gap-4">
-      <span class="price price-lg">₹0</span>
+      <Free lang={lang} class="text-[22px]" />
       {pdf
         ? pdfs.map((l, i) => (
           <a class:list={['btn', i ? 'btn-line' : 'btn-solid']} href={`/${s.files[l]}`} download={`${exam.id}-syllabus-${l}.pdf`} data-astro-prefetch="false" aria-label={`${t(lang, 'syllabus.download')} · ${LANG_META[l].native}`}>

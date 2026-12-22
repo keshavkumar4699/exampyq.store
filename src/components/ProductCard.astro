@@ -15,13 +15,13 @@ const { bodies } = await getCatalogue();
 const body = bodies.find((b) => b.id === exam.data.body)!;
 const href = langPath(lang, bundlePath(bundle.id));
 ---
-<article class="card card-link flex flex-col">
+<article class="card card-link pile flex flex-col">
   <div class="border-b" data-cover-for={href} set:html={bundleCover(bundle.skin, pick(exam.data.name, lang), pick(bundle.name, lang))} />
   <div class="p-3 sm:p-4 flex-1 flex flex-col gap-2">
     <H class="display display-sm"><a class="stretch" href={href}>{tie(bundleTitle(exam, bundle, lang))}</a></H>
     <By lang={lang} body={body} />
   </div>
-  <div class="px-3 sm:px-4 py-3 border-t flex max-sm:flex-col sm:items-center justify-between gap-x-3 gap-y-1">
+  <div class="px-3 sm:px-4 py-3 border-t flex max-sm:flex-col sm:flex-wrap sm:items-center justify-between gap-x-3 gap-y-1">
     <Price paise={bundle.pricePaise} class="w-fit" />
     <span class="text-[15px] text-ink-2">{bundle.live ? <>{yearSpan(bundle.years)}<span class="hidden sm:inline"> · {t(lang, 'bundle.papers', { n: bundle.paperCount })}</span></> : t(lang, 'bundle.coming_soon')}</span>
   </div>
@@ -29,7 +29,7 @@ const href = langPath(lang, bundlePath(bundle.id));
     <div class="above px-3 sm:px-4 pb-3 sm:pb-4">
       {bundle.live
         ? <BuyButton lang={lang} exam={exam} bundle={bundle} class="w-full max-sm:px-1 max-sm:text-[15px]" />
-        : <><button type="button" class="btn btn-line w-full max-sm:px-1 max-sm:text-[15px]" data-request-paper data-query={bundleTitle(exam, bundle, lang)}>{t(lang, 'search.request')}</button><p class="status mt-2 text-[15px]" data-request-status role="status" aria-live="polite"></p></>}
+        : <><button type="button" class="btn btn-line w-full max-sm:px-1 max-sm:text-[15px] wrap-anywhere" data-request-paper data-query={bundleTitle(exam, bundle, lang)}>{t(lang, 'search.request')}</button><p class="status mt-2 text-[15px]" data-request-status role="status" aria-live="polite"></p></>}
     </div>
   )}
 </article>

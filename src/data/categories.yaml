@@ -13,7 +13,7 @@ engineering-entrance:
 medical-entrance:
   order: 3
   color: '#6fd6c0'
-  accent: '#ff90e8'
+  accent: '#ff6a55'
   name: { en: Medical entrance, hi: मेडिकल प्रवेश, bn: মেডিক্যাল প্রবেশিকা, mr: वैद्यकीय प्रवेश, te: మెడికల్ ప్రవేశ పరీక్షలు, ta: மருத்துவ நுழைவுத் தேர்வுகள், gu: મેડિકલ પ્રવેશ, kn: ವೈದ್ಯಕೀಯ ಪ್ರವೇಶ, ml: മെഡിക്കൽ പ്രവേശനം }
 civil-services:
   order: 4
@@ -23,7 +23,7 @@ civil-services:
 government-jobs:
   order: 5
   color: '#b5e25a'
-  accent: '#ff90e8'
+  accent: '#ff6a55'
   name: { en: Government jobs, hi: सरकारी नौकरी, bn: সরকারি চাকরি, mr: सरकारी नोकरी, te: ప్రభుత్వ ఉద్యోగాలు, ta: அரசு வேலைகள், gu: સરકારી નોકરી, kn: ಸರ್ಕಾರಿ ಉದ್ಯೋಗಗಳು, ml: സർക്കാർ ജോലികൾ }
 railways:
   order: 6
@@ -37,8 +37,8 @@ postgraduate:
   name: { en: Postgraduate entrance, hi: स्नातकोत्तर प्रवेश, bn: স্নাতকোত্তর প্রবেশিকা, mr: पदव्युत्तर प्रवेश, te: పీజీ ప్రవేశ పరీక్షలు, ta: முதுநிலை நுழைவுத் தேர்வுகள், gu: અનુસ્નાતક પ્રવેશ, kn: ಸ್ನಾತಕೋತ್ತರ ಪ್ರವೇಶ, ml: ബിരുദാനന്തര പ്രവേശനം }
 banking:
   order: 8
-  color: '#f1f333'
-  accent: '#ff90e8'
+  color: '#ffe933'
+  accent: '#ff6a55'
   name: { en: Banking, hi: बैंकिंग, bn: ব্যাংকিং, mr: बँकिंग, te: బ్యాంకింగ్, ta: வங்கித் தேர்வுகள், gu: બેંકિંગ, kn: ಬ್ಯಾಂಕಿಂಗ್, ml: ബാങ്കിംഗ് }
 defence:
   order: 9
@@ -58,5 +58,5 @@ teaching:
 law-management:
   order: 12
   color: '#d3d3c8'
-  accent: '#ff90e8'
+  accent: '#ff6a55'
   name: { en: Law and management, hi: विधि और प्रबंधन, bn: আইন ও ম্যানেজমেন্ট, mr: विधी व व्यवस्थापन, te: లా మరియు మేనేజ్‌మెంట్, ta: சட்டம் மற்றும் மேலாண்மை, gu: કાયદો અને મેનેજમેન્ટ, kn: ಕಾನೂನು ಮತ್ತು ನಿರ್ವಹಣೆ, ml: നിയമവും മാനേജ്മെന്റും }

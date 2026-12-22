@@ -34,9 +34,9 @@ const row = 'grid gap-3 md:grid-cols-[1fr_2fr] md:gap-10 p-5 sm:p-7';
     </section>
     <section class={row}>
       <h2 class="display display-sm" id="theme-title">{t(lang, 'account.theme')}</h2>
-      <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="theme-title">
+      <div class="flex flex-wrap gap-x-6 gap-y-1" role="radiogroup" aria-labelledby="theme-title">
         {(['system', 'light', 'dark'] as const).map((v) => (
-          <label class="pill">
+          <label class="option">
             <input type="radio" name="theme" value={v} class="sr-only" data-theme-choice /><span class="bubble" aria-hidden="true"></span>{t(lang, `account.theme_${v}`)}
           </label>
         ))}

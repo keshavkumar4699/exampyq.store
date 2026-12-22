@@ -1,0 +1,7 @@
+---
+// "Free", under the highlighter.
+import { t, type Lang } from '../i18n/index.ts';
+interface Props { lang: Lang; class?: string }
+const { lang, class: cls = '' } = Astro.props;
+---
+<span class:list={['free', cls]}>{t(lang, 'common.free')}</span>

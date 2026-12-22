@@ -72,7 +72,8 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-search-box]
       const e = h.entry;
       const skin = skinOf(index, e);
       const href = lp(e.k === 'exam' && syllabus ? `${e.u}syllabus/` : e.u);
-      const price = e.r && !syllabus ? `<span class="price">₹${escapeHtml(e.r)}</span>` : '';
+      const free = e.k === 'exam' && syllabus ? `<span class="free">${escapeHtml(s('common.free'))}</span>` : '';
+      const price = e.r && !syllabus ? `<span class="price">₹${escapeHtml(e.r)}</span>` : free;
       return row(i, href, `${skin ? thumb(skin) : ''}<span class="flex-1 min-w-0 leading-snug"><span class="block font-semibold">${escapeHtml(displayName(e, cfg.lang))}</span><span class="block text-[15px] text-ink-2">${escapeHtml(meta(h, syllabus))}</span></span>${price}`);
     });
     open(note + rows.join('') + row(rows.length, all, `<span class="link">${escapeHtml(s('search.all', { q }))}</span>`));

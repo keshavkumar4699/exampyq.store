@@ -10,9 +10,13 @@ const { lang } = Astro.props;
 const { exams } = await getCatalogue();
 ---
 <Base lang={lang} path="/404/" localized={false} noindex title={t(lang, 'notfound.title')} description={t(lang, 'notfound.body')}>
-  <div slot="head" class="pt-4 pb-10 sm:pb-14">
-    <h1 class="display display-lg">{t(lang, 'notfound.h1')}</h1>
-    <p class="mt-4 text-[19px]">{t(lang, 'notfound.body')}</p>
+  <div slot="head" class="pt-4 pb-10 sm:pb-14 flex items-center justify-between gap-6">
+    <div>
+      <h1 class="display display-lg">{t(lang, 'notfound.h1')}</h1>
+      <p class="mt-4 text-[19px]">{t(lang, 'notfound.body')}</p>
+    </div>
+    {/* No marks for this address. */}
+    <span class="price price-lg max-sm:hidden scale-[1.75] mr-14 lg:mr-24" aria-hidden="true">0</span>
   </div>
   <section data-not-found hidden class="mb-14 enter" aria-labelledby="maybe-title">
     <h2 id="maybe-title" class="display display-md mb-5">{t(lang, 'notfound.maybe')}</h2>

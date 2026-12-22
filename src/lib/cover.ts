@@ -63,3 +63,6 @@ export function yearsCover(s: Skin, name: string, stage: string, years: number[]
     .join('');
   return `<div class="cv cv-years" style="${colours(s)}" aria-hidden="true">${drawing(s.m, 'cv-art')}${drawing(s.m, 'cv-art cv-art-2')}${papers}</div>`;
 }
+
+/** A, B, C … for the bubble of the category at `index`. An empty bubble after Z. */
+export const letter = (index: number) => (index < 26 ? String.fromCharCode(65 + index) : '');

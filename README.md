@@ -180,12 +180,31 @@ The logos belong to the exam bodies. If one asks you to stop using its logo,
 delete its `logo:` line and the covers show its initials instead. To turn every
 logo off, set `showLogos: false` in `src/site.config.ts`.
 
+The site is an online store that looks like an exam. Each mark has one meaning,
+so keep it for that:
+
+| Mark | Means | Class in `src/styles/global.css` |
+| --- | --- | --- |
+| Written and ringed in red pen | A price, and nothing else | `.price` |
+| Red tick, red double underline | What you get; the headline's key words | `.tick`, `.underlined` |
+| Yellow highlighter | "Free", and the Buy button | `.free`, `.btn-buy` |
+| Filled bubble | The option you chose, or a finished step | `.option`, `.bubble` |
+| Green rubber stamp | Paid for | `.stamp` |
+| Two sheets under a card | A bundle | `.pile` |
+| Row of black marks | The edge of a page header, and "loading" | `.rule`, `.loading-bar` |
+
+The pen strokes are small SVG files in `src/assets/pen/`. The colours are at the
+top of the stylesheet. `scripts/pictures.mjs` draws the same marks on the share
+pictures, and `public/favicon.svg` is the drawing all icons are made from.
+
 The typeface is [Anek](https://github.com/EkType/Anek), under the SIL Open Font
 License (`src/assets/fonts/OFL.txt`). The files are cut down from the
 `@fontsource-variable/anek-*` packages with `pyftsubset` and
 `fonttools varLib.instancer`: the Latin one keeps weights 400 to 800 and widths
 100 to 125, and each Indian script keeps one weight for headings only. The body
-text in those scripts uses the font already on the phone or computer.
+text in those scripts uses the font already on the phone or computer. Prices use
+Kalam Bold by the Indian Type Foundry, under the same license, cut down from
+`@fontsource/kalam` to the digits, ₹ and `, . / +`.
 
 ## Go live
 

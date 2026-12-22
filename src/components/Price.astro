@@ -1,5 +1,5 @@
 ---
-// The pink price tag. Only prices use this colour and shape.
+// The price, marked in red pen. Nothing else is ringed.
 interface Props { paise: number; large?: boolean; class?: string }
 import { formatPrice } from '../lib/catalogue.ts';
 const { paise, large = false, class: cls = '' } = Astro.props;

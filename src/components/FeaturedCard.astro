@@ -13,7 +13,7 @@ const { bodies } = await getCatalogue();
 const body = bodies.find((b) => b.id === exam.data.body)!;
 const href = langPath(lang, bundlePath(bundle.id));
 ---
-<article class="card card-link snap-start shrink-0 w-[236px] sm:w-[280px] lg:w-[calc(50%-12px)] lg:min-w-[560px] flex flex-col lg:flex-row">
+<article class="card card-link pile snap-start shrink-0 w-[236px] sm:w-[280px] lg:w-[calc(50%-12px)] lg:min-w-[560px] flex flex-col lg:flex-row">
   <div class="border-b lg:border-b-0 lg:border-r lg:w-[54%] shrink-0" data-cover-for={href} set:html={bundleCover(bundle.skin, pick(exam.data.name, lang), pick(bundle.name, lang))} />
   <div class="flex-1 min-w-0 flex flex-col">
     <div class="p-4 lg:p-6 flex-1 flex flex-col gap-2 lg:gap-3">

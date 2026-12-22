@@ -1,0 +1,6 @@
+---
+// The name of the site. P, Y and Q are three answer-sheet bubbles, filled in.
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+---
+<span class:list={['wordmark', cls]} role="img" aria-label="ExamPYQ" lang="en">Exam<i>P</i><i>Y</i><i>Q</i></span>

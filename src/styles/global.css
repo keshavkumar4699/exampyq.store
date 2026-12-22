@@ -22,6 +22,14 @@
   font-display: swap;
   unicode-range: U+20B9;
 }
+/* Kalam (Indian Type Foundry; same license): prices, written by hand. Digits,
+   the rupee sign and , . / + only, so small that it travels inside this file. */
+@font-face {
+  font-family: "Kalam";
+  src: url("../assets/fonts/kalam-marks.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0020, U+002B-002C, U+002E-0039, U+20B9;
+}
 /* Same width as Anek, so nothing jumps when the font arrives. */
 @font-face {
   font-family: "Anek Fallback";
@@ -73,20 +81,23 @@
     "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Telugu", "Noto Sans Tamil",
     "Noto Sans Gujarati", "Noto Sans Kannada", "Noto Sans Malayalam", "Nirmala UI", sans-serif;
   --font-display: var(--font-sans);
+  --font-hand: "Kalam", var(--font-sans);
 
-  --color-canvas: #f4f4f0;
+  --color-canvas: #f5f3ed;
   --color-surface: #ffffff;
-  --color-wash: #e9e9e2;
+  --color-wash: #ebe8df;
   --color-line: #000000;
-  --color-soft: #d6d6cc;
+  --color-soft: #d8d5ca;
   --color-ink: #000000;
   --color-ink-2: #55554f;
 
   /* Solid buttons: Sign in, Download. */
   --color-solid: #000000;
   --color-on-solid: #ffffff;
-  /* Pink means money: price tags and Buy buttons, nothing else. */
-  --color-price: #ff90e8;
+  /* The highlighter: Buy buttons, "Free" and the home page. */
+  --color-marker: #ffe933;
+  /* The examiner's red pen: prices, ticks and the underlined words. */
+  --color-pen: #cf1717;
 
   --color-success: #0b6b46;
   --color-success-bg: #c9f2dd;
@@ -110,6 +121,7 @@
   --color-ink-2: #b3b3a9;
   --color-solid: #f4f4f0;
   --color-on-solid: #000000;
+  --color-pen: #ff7a6e;
   --color-success: #6fe0ac;
   --color-success-bg: #123526;
   --color-warning: #ffc46b;
@@ -118,15 +130,16 @@
 
 /* Coloured page headers and covers keep black-on-colour in both themes. */
 .on-color {
-  --color-canvas: #f4f4f0;
+  --color-canvas: #f5f3ed;
   --color-surface: #ffffff;
-  --color-wash: #e9e9e2;
+  --color-wash: #ebe8df;
   --color-line: #000000;
   --color-soft: #000000;
   --color-ink: #000000;
   --color-ink-2: rgb(0 0 0 / 0.78);
   --color-solid: #000000;
   --color-on-solid: #ffffff;
+  --color-pen: #cf1717;
   color: #000;
   color-scheme: light;
 }
@@ -183,8 +196,12 @@
     background: rgb(0 0 0 / 0.55);
   }
   ::selection {
-    background: var(--color-price);
+    background: var(--color-marker);
     color: #000;
+  }
+  .on-color ::selection {
+    background: #000;
+    color: #fff;
   }
 }
 
@@ -215,17 +232,54 @@
   .rule {
     border-bottom: 1px solid var(--color-line);
   }
+  /* The row of black marks along the edge of an answer sheet. */
+  .rule::after,
+  .marks::before {
+    content: "";
+    display: block;
+    position: relative;
+    height: 8px;
+    background: repeating-linear-gradient(90deg, var(--marks, var(--color-line)) 0 5px, transparent 5px 18px);
+    background-color: inherit;
+  }
 
   .site-header[data-stuck] {
     box-shadow: 0 1px 0 var(--color-line);
   }
+  /* The name as on an answer sheet: P, Y and Q are three bubbles, filled in. */
   .wordmark {
+    display: inline-flex;
+    align-items: center;
     font-size: 30px;
     line-height: 1;
     font-weight: 800;
     font-stretch: 125%;
     letter-spacing: -0.05em;
   }
+  .wordmark i {
+    display: grid;
+    place-items: center;
+    width: 1.5em;
+    height: 1.5em;
+    margin-left: 0.12em;
+    border: 0.13em solid var(--color-ink);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--color-ink) 96%, transparent) center / 112% 112% no-repeat;
+    color: var(--band, var(--color-canvas));
+    font-size: 0.56em;
+    font-style: normal;
+    font-stretch: 112%;
+    letter-spacing: 0;
+  }
+  .wordmark.on-black {
+    --color-ink: #fff;
+    --band: #000;
+  }
+  a:hover > .wordmark i {
+    animation: fill 380ms var(--ease-store) both;
+  }
+  a:hover > .wordmark i:nth-of-type(2) { animation-delay: 120ms; }
+  a:hover > .wordmark i:nth-of-type(3) { animation-delay: 240ms; }
 
   /* Type */
   .display {
@@ -237,7 +291,7 @@
     text-wrap: balance;
     overflow-wrap: break-word;
   }
-  .display-xl { font-size: clamp(38px, 5vw, 70px); line-height: 0.98; }
+  .display-xl { font-size: clamp(min(38px, 10.4vw), 4.8vw, 68px); line-height: 1; }
   .display-lg { font-size: clamp(32px, 4.6vw, 60px); }
   .display-md { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.1; letter-spacing: -0.015em; }
   .display-sm { font-size: 20px; line-height: 1.2; letter-spacing: -0.01em; font-stretch: 108%; }
@@ -277,10 +331,10 @@
     color: var(--color-on-solid);
   }
   .btn-solid:hover {
-    box-shadow: 4px 4px 0 var(--color-price);
+    box-shadow: 4px 4px 0 var(--color-pen);
   }
   .btn-buy {
-    background: var(--color-price);
+    background: var(--color-marker);
     border-color: #000;
     color: #000;
   }
@@ -334,34 +388,24 @@
     .buy-bar { display: none; }
   }
 
-  /* Pills: categories and filters. The chosen one gets the outline. */
-  .pill {
+  /* One of several choices, as in the paper: a bubble and its label. The bubble
+     of the chosen one is filled in. */
+  .option {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     min-height: 40px;
-    padding: 4px 14px;
-    border: 1px solid transparent;
-    border-radius: 999px;
+    padding-block: 4px;
     white-space: nowrap;
-    transition: background-color 150ms var(--ease-store), border-color 150ms var(--ease-store);
   }
-  .pill:hover {
-    border-color: var(--color-line);
+  .option[aria-current="page"],
+  .option[aria-pressed="true"],
+  .option:has(:checked) {
+    font-weight: 600;
   }
-  .pill[aria-current="page"],
-  .pill[aria-pressed="true"],
-  .pill:has(:checked) {
-    background: var(--color-surface);
-    border-color: var(--color-line);
-  }
-  .pill:has(:focus-visible) {
+  .option:has(:focus-visible) {
     outline: 3px solid var(--color-ink);
     outline-offset: 2px;
-  }
-  .pill-solid {
-    background: var(--color-surface);
-    border-color: var(--color-line);
   }
 
   .label {
@@ -381,35 +425,115 @@
     color: #fff;
   }
 
-  /* The price tag: a ribbon with a notch cut out of the end. */
+  /* The price is the examiner's mark: written by hand in red pen, and ringed.
+     100 is full marks. The pen goes round again when the card is touched. */
   .price {
-    --cut: 11px;
     position: relative;
-    isolation: isolate;
-    display: inline-flex;
-    align-items: center;
-    height: 32px;
-    padding: 1px calc(var(--cut) + 9px) 0 9px;
-    background: #000;
-    color: #000;
-    font-weight: 600;
-    font-stretch: 104%;
+    display: inline-block;
+    padding: 0.62em 0.78em 0.36em 0.7em;
+    margin-block: -2px;
+    color: var(--color-pen);
+    font-family: var(--font-hand);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1;
     white-space: nowrap;
-    clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 50%, 100% 100%, 0 100%);
+    rotate: -3deg;
   }
   .price::before {
+    --inked: 100%;
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(from 32deg, transparent calc(100% - var(--inked)), currentColor 0);
+    mask: url("../assets/pen/ring-1.svg") center / 100% 100% no-repeat;
+  }
+  /* No two marks next to each other are quite the same. */
+  :is(article, li):nth-child(3n + 2) .price { rotate: 2deg; }
+  :is(article, li):nth-child(3n) .price { rotate: -6deg; }
+  :is(article, li):nth-child(3n + 2) .price::before { mask-image: url("../assets/pen/ring-2.svg"); }
+  :is(article, li):nth-child(3n) .price::before { mask-image: url("../assets/pen/ring-3.svg"); }
+  .price-lg {
+    font-size: clamp(28px, 8.7vw, 34px);
+  }
+  .price-lg::before {
+    mask-image: url("../assets/pen/ring-lg.svg") !important;
+  }
+  /* Ringed inside a sentence: the lines stay where they are. */
+  .price-in {
+    padding-block: 0.52em 0.26em;
+    margin: -0.6em -0.1em -0.4em;
+    font-size: 1.12em;
+  }
+  .card-link:hover .price::before,
+  .row-link:hover .price::before {
+    animation: ink 460ms var(--ease-store) both;
+  }
+
+  /* "Free" gets the highlighter. */
+  .free {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    padding: 2px 10px 1px;
+    color: #000;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .free::before {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: 1px;
-    background: var(--color-price);
-    clip-path: polygon(0 0, calc(100% - 1.6px) 0, calc(100% - var(--cut) - 0.4px) 50%, calc(100% - 1.6px) 100%, 0 100%);
+    inset: 0;
+    background: var(--color-marker);
+    mask: url("../assets/pen/swipe.svg") center / 100% 100% no-repeat;
   }
-  .price-lg {
-    --cut: 16px;
-    height: 48px;
-    padding-left: 14px;
-    font-size: 26px;
+
+  /* A rubber stamp: paid for. */
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 4px 11px;
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    outline: 1px solid currentColor;
+    outline-offset: 2px;
+    margin: 4px;
+    color: var(--color-success);
+    font-weight: 700;
+    font-stretch: 108%;
+    line-height: 1.3;
+    rotate: -3deg;
+  }
+  .stamp-lg {
+    padding: 8px 20px;
+    border-width: 3px;
+    border-radius: 9px;
+    outline-width: 1.5px;
+    outline-offset: 3px;
+    font-size: 28px;
+    font-weight: 800;
+    rotate: -6deg;
+  }
+
+  /* A tick in red pen. */
+  .tick {
+    flex: none;
+    width: 22px;
+    height: 20px;
+    background: var(--color-pen);
+    mask: url("../assets/pen/tick.svg") center / 100% 100% no-repeat;
+  }
+
+  /* The words that matter, underlined twice. */
+  .underlined {
+    padding-bottom: 0.14em;
+    background: url("../assets/pen/underline.svg") 0 100% / 100% 0.21em no-repeat;
+    box-decoration-break: clone;
+    animation: underline 620ms var(--ease-store) 420ms both;
   }
 
   /* Boxes */
@@ -417,7 +541,8 @@
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-box);
-    overflow: hidden;
+    /* Not "hidden": the price column could not follow the page any more. */
+    overflow: clip;
   }
   .card-link {
     position: relative;
@@ -433,6 +558,20 @@
     transform: none;
     box-shadow: none;
   }
+  /* A bundle is a pile of papers: two more sheets lie under the card. */
+  .pile,
+  .card-link.pile:hover {
+    --sheet: 3px;
+    box-shadow:
+      var(--sheet) var(--sheet) 0 -1px var(--color-surface),
+      var(--sheet) var(--sheet) 0 0 var(--color-line),
+      calc(2 * var(--sheet)) calc(2 * var(--sheet)) 0 -1px var(--color-surface),
+      calc(2 * var(--sheet)) calc(2 * var(--sheet)) 0 0 var(--color-line);
+  }
+  @media (hover: hover) {
+    .card-link.pile:hover { --sheet: 5px; }
+  }
+  .card-link.pile:active { --sheet: 0px; }
   /* Makes the whole card clickable through its title link. */
   .stretch::after {
     content: "";
@@ -496,7 +635,7 @@
     opacity: 1;
   }
   .field:focus {
-    outline: 2px solid var(--color-price);
+    outline: 2px solid var(--color-ink);
     outline-offset: 0;
   }
   .field::-webkit-search-cancel-button {
@@ -546,6 +685,7 @@
   .bubble-on,
   [data-state="done"] > .bubble,
   [aria-current="page"] > .bubble,
+  [aria-pressed="true"] > .bubble,
   :checked + .bubble {
     background-size: 112% 112%;
     color: var(--color-canvas);
@@ -829,7 +969,7 @@ html:not([lang="en"]) .paper b {
 .deal {
   position: relative;
   width: 42em;
-  height: 24.4em;
+  height: 25.6em;
   margin-inline: auto;
   font-size: clamp(6.6px, 2.15vw, 13.6px);
 }
@@ -859,18 +999,6 @@ html:not([lang="en"]) .paper b {
 .deal .paper {
   inset: 0;
 }
-.deal .price {
-  position: absolute;
-  z-index: 1;
-  left: -21%;
-  top: -6%;
-  --cut: 0.6em;
-  height: 1.85em;
-  font-size: 1.8em;
-  padding: 0.04em 1.1em 0 0.5em;
-  rotate: -7deg;
-}
-
 @keyframes deal {
   from {
     opacity: 0;
@@ -978,28 +1106,28 @@ html:not([lang="en"]) .paper b {
   background: var(--color-wash);
 }
 
-/* The next page is on its way. */
+/* The next page is on its way: the marks of the answer sheet's edge appear one
+   after the other. On yellow, so that it shows on every page. */
 .loading-bar {
   position: fixed;
   z-index: 50;
   inset: 0 0 auto;
-  height: 4px;
-  background: var(--color-ink);
-  transform-origin: 0 50%;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 18px), var(--color-marker);
   animation: load 12s cubic-bezier(0.1, 0.7, 0.2, 1) both;
   pointer-events: none;
 }
 @keyframes load {
-  from { transform: scaleX(0.04); }
-  to { transform: scaleX(0.94); }
+  from { clip-path: inset(0 96% 0 0); }
+  to { clip-path: inset(0 6% 0 0); }
 }
 
-/* Paid: the tick lands and eight bubbles pop out around it. */
+/* Paid: the stamp comes down and eight bubbles pop out around it. */
 .burst {
   position: relative;
 }
 [data-new] .burst {
-  animation: land 460ms var(--ease-out-back) both;
+  animation: land 380ms cubic-bezier(0.4, 0, 0.7, 1) both;
 }
 [data-new] .burst::after {
   content: "";
@@ -1009,21 +1137,38 @@ html:not([lang="en"]) .paper b {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  animation: burst 900ms cubic-bezier(0.1, 0.8, 0.3, 1) 160ms both;
+  animation: burst 900ms cubic-bezier(0.1, 0.8, 0.3, 1) 260ms both;
 }
 @keyframes land {
-  from { opacity: 0; transform: scale(0.4); }
+  from { opacity: 0; transform: scale(2.1) rotate(-9deg); }
+  70% { opacity: 1; transform: scale(0.94); }
 }
 @keyframes burst {
   from {
     opacity: 1;
-    box-shadow: 0 0 #ff90e8, 0 0 #f1f333, 0 0 #8bd0ff, 0 0 #6fd6c0, 0 0 #ff90e8, 0 0 #f1f333, 0 0 #8bd0ff, 0 0 #6fd6c0;
+    box-shadow: 0 0 #cf1717, 0 0 #ffe933, 0 0 #8bd0ff, 0 0 #6fd6c0, 0 0 #cf1717, 0 0 #ffe933, 0 0 #8bd0ff, 0 0 #6fd6c0;
   }
   60% { opacity: 1; }
   to {
     opacity: 0;
-    box-shadow: 0 -78px #ff90e8, 58px -54px #f1f333, 80px 0 #8bd0ff, 56px 56px #6fd6c0, 0 78px #ff90e8, -58px 54px #f1f333, -80px 0 #8bd0ff, -56px -56px #6fd6c0;
+    box-shadow: 0 -78px #cf1717, 58px -54px #ffe933, 80px 0 #8bd0ff, 56px 56px #6fd6c0, 0 78px #cf1717, -58px 54px #ffe933, -80px 0 #8bd0ff, -56px -56px #6fd6c0;
   }
+}
+
+/* The pen goes round, a bubble is filled in, a line is drawn. */
+@property --inked {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@keyframes ink {
+  from { --inked: 0%; }
+}
+@keyframes fill {
+  from { background-size: 0 0; color: var(--color-ink); }
+}
+@keyframes underline {
+  from { background-size: 0 0.21em; }
 }
 
 @keyframes pulse {

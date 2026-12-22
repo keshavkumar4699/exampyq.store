@@ -82,7 +82,7 @@ const specs = bundle.live
 
       <aside class="border-b lg:border-b-0 lg:border-l lg:row-span-2">
         <div class="p-5 sm:p-7 lg:sticky lg:top-24">
-          <p class="label text-[16px] px-3 py-1.5 gap-2" data-if-owned={bundle.id} hidden><span class="bubble bubble-on size-3.5!"></span>{t(lang, 'bundle.owned_note')}</p>
+          <p class="stamp" data-if-owned={bundle.id} hidden><Icon name="check" />{t(lang, 'bundle.owned_note')}</p>
           <div class="flex items-center gap-4" data-unless-owned={bundle.id}>
             <Price paise={bundle.pricePaise} large />
             <span class="leading-snug">{bundle.live ? t(lang, 'bundle.one_payment') : t(lang, 'bundle.coming_soon')}</span>
@@ -109,9 +109,9 @@ const specs = bundle.live
       <div class="min-w-0">
         <section class="p-5 sm:p-7" aria-labelledby="inc-title">
           <h2 id="inc-title" class="display display-md">{t(lang, 'bundle.includes', { price })}</h2>
-          <ul class="mt-4 grid gap-3">
-            {includes.map((key) => <li class="flex gap-3"><Icon name="check" size={22} class="shrink-0 mt-px" />{t(lang, key)}</li>)}
-            <li class="flex gap-3"><Icon name="check" size={22} class="shrink-0 mt-px" /><a class="link" href={langPath(lang, syllabusPath(exam.id))}>{t(lang, 'bundle.inc_syllabus')}</a></li>
+          <ul class="mt-4 grid gap-3 wrap-anywhere">
+            {includes.map((key) => <li class="flex gap-3"><span class="tick mt-0.5" aria-hidden="true"></span>{t(lang, key)}</li>)}
+            <li class="flex gap-3"><span class="tick mt-0.5" aria-hidden="true"></span><a class="link" href={langPath(lang, syllabusPath(exam.id))}>{t(lang, 'bundle.inc_syllabus')}</a></li>
           </ul>
         </section>
 
