@@ -6,7 +6,17 @@ body: ssc
 category: government-jobs
 art: bubbles
 popularity: 96
-aliases: [cgl, ssc cgl, combined graduate level, एसएससी सीजीएल, सीजीएल]
+aliases:
+  - cgl
+  - ssc cgl
+  - combined graduate level
+  - एसएससी सीजीएल
+  - এসএসসি সিজিএল
+  - ఎస్ఎస్సీ సీజీఎల్
+  - எஸ்எஸ்சி சிஜிஎல்
+  - એસએસસી સીજીએલ
+  - ಎಸ್ಎಸ್ಸಿ ಸಿಜಿಎಲ್
+  - എസ്എസ്സി സിജിഎൽ
 related: [ssc-chsl, rrb-ntpc, upsc-cse]
 stages: [tier-1, tier-2]
 syllabus:

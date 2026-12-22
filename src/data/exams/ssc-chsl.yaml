@@ -6,7 +6,18 @@ body: ssc
 category: government-jobs
 art: keyboard
 popularity: 88
-aliases: [chsl, ssc chsl, 10+2, ldc, deo, एसएससी सीएचएसएल, सीएचएसएल]
+aliases:
+  - chsl
+  - ssc chsl
+  - ldc
+  - deo
+  - एसएससी सीएचएसएल
+  - এসএসসি সিএইচএসএল
+  - ఎస్ఎస్సీ సీహెచ్ఎస్ఎల్
+  - எஸ்எஸ்சி சிஎச்எஸ்எல்
+  - એસએસસી સીએચએસએલ
+  - ಎಸ್ಎಸ್ಸಿ ಸಿಎಚ್ಎಸ್ಎಲ್
+  - എസ്എസ്സി സിഎച്ച്എസ്എൽ
 related: [ssc-cgl, rrb-ntpc]
 stages: [tier-1, tier-2]
 syllabus:

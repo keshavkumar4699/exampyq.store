@@ -3,6 +3,7 @@
 exam: gate
 stage: ce
 name: { en: "Civil Engineering (CE)", hi: "सिविल इंजीनियरिंग (CE)" }
+aliases: [civil, ce]
 art: ce
 price_paise: 10000
 sittings: []

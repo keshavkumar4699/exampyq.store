@@ -92,6 +92,10 @@ const bundles = defineCollection({
     exam: z.string(),
     stage: z.string(),
     name: localized,
+    /** Other names people type for this bundle, e.g. [maths, math]. */
+    aliases: z.array(z.string()).default([]),
+    /** Subjects inside it, so that "neet biology" finds NEET. */
+    covers: z.array(z.string()).default([]),
     /** Cover drawing. Without it, the exam's drawing is used. */
     art: z.string().optional(),
     price_paise: z.number().int().positive().default(10000),

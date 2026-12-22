@@ -3,6 +3,7 @@
 exam: neet-ug
 stage: question-papers
 name: { en: "All papers", hi: "सभी प्रश्नपत्र" }
+covers: [biology, physics, chemistry, botany, zoology, जीव विज्ञान, भौतिकी, रसायन विज्ञान]
 art: neet
 price_paise: 10000
 sittings:

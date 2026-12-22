@@ -2,7 +2,9 @@
 # Add papers with: npm run upload -- --bundle cbse-10/social-science ...
 exam: cbse-10
 stage: social-science
-name: { en: "Social Science", hi: "सामाजिक विज्ञान" }
+name: { en: "Social Science", hi: "सामाजिक विज्ञान", bn: "সমাজবিজ্ঞান", mr: "सामाजिक शास्त्र", te: "సాంఘిక శాస్త్రం", ta: "சமூக அறிவியல்", gu: "સામાજિક વિજ્ઞાન", kn: "ಸಮಾಜ ವಿಜ್ಞಾನ", ml: "സാമൂഹ്യശാസ്ത്രം" }
+aliases: [sst, social studies]
+covers: [history, geography, civics]
 art: social-science
 price_paise: 10000
 sittings: []

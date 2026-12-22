@@ -2,7 +2,7 @@
 # Add papers with: npm run upload -- --bundle cbse-12/english ...
 exam: cbse-12
 stage: english
-name: { en: "English Core", hi: "अंग्रेज़ी कोर" }
+name: { en: "English Core", hi: "अंग्रेज़ी कोर", bn: "ইংরেজি কোর", mr: "इंग्रजी कोअर", te: "ఇంగ్లీష్ కోర్", ta: "ஆங்கிலம் கோர்", gu: "અંગ્રેજી કોર", kn: "ಇಂಗ್ಲಿಷ್ ಕೋರ್", ml: "ഇംഗ്ലീഷ് കോർ" }
 art: english
 price_paise: 10000
 sittings: []

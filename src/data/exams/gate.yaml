@@ -9,7 +9,15 @@ logo: gate.webp
 logo_source: https://gate2027.iitm.ac.in/static/img/logos/GATE27_logo.svg
 popularity: 87
 bundle_kind: subject
-aliases: [gate, gate cse, gate cs, gate ece, gate me, gate ee, gate ce, गेट]
+aliases:
+  - gate
+  - गेट
+  - গেট
+  - గేట్
+  - கேட்
+  - ગેટ
+  - ಗೇಟ್
+  - ഗേറ്റ്
 related: [jee-main, jee-advanced]
 stages: [cs, ec, ee, me, ce]
 syllabus:

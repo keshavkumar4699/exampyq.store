@@ -3,6 +3,8 @@
 exam: upsc-cse
 stage: mains
 name: { en: "Mains", hi: "मुख्य परीक्षा" }
+aliases: [main exam, gs paper 1, gs paper 2, gs paper 3, gs paper 4, मेन्स, মেইনস, మెయిన్స్, மெயின்ஸ், મેઇન્સ, ಮೇನ್ಸ್, മെയിൻസ്]
+covers: [general studies, essay, ethics, optional]
 art: nib
 price_paise: 10000
 sittings: []

@@ -3,6 +3,8 @@
 exam: jee-main
 stage: paper-2
 name: { en: "Paper 2 (B.Arch/B.Planning)", hi: "पेपर 2 (बी.आर्क/बी.प्लानिंग)" }
+aliases: [architecture, barch, bplanning, পেপার 2, పేపర్ 2, பேப்பர் 2, પેપર 2, ಪೇಪರ್ 2, പേപ്പർ 2]
+covers: [drawing, aptitude, maths]
 art: building
 price_paise: 10000
 sittings: []

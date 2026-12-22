@@ -8,7 +8,19 @@ art: prism
 logo: jee-advanced.webp
 logo_source: https://jeeadv.ac.in/images/jee2027_logo.png
 popularity: 90
-aliases: [jee adv, jee advanced, iit jee advanced, iit, जेईई एडवांस्ड]
+aliases:
+  - jee adv
+  - iit jee advanced
+  - iit
+  - जेईई एडवांस्ड
+  - जेईई अॅडव्हान्स्ड
+  - জেইই অ্যাডভান্সড
+  - జేఈఈ అడ్వాన్స్డ్
+  - ஜேஇஇ அட்வான்ஸ்டு
+  - જેઈઈ એડવાન્સ્ડ
+  - જેઇઇ એડવાન્સ્ડ
+  - ಜೆಇಇ ಅಡ್ವಾನ್ಸ್ಡ್
+  - ജെഇഇ അഡ്വാൻസ്ഡ്
 related: [jee-main, gate]
 stages: [question-papers]
 syllabus:

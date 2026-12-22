@@ -3,6 +3,8 @@
 exam: jee-advanced
 stage: question-papers
 name: { en: "Paper 1 and Paper 2", hi: "पेपर 1 और पेपर 2" }
+aliases: [পেপার 1, పేపర్ 1, பேப்பர் 1, પેપર 1, ಪೇಪರ್ 1, പേപ്പർ 1, পেপার 2, పేపర్ 2, பேப்பர் 2, પેપર 2, ಪೇಪರ್ 2, പേപ്പർ 2]
+covers: [physics, chemistry, maths, mathematics, भौतिकी, रसायन विज्ञान, गणित]
 art: prism
 price_paise: 10000
 sittings: []

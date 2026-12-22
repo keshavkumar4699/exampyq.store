@@ -6,7 +6,18 @@ body: nta
 category: medical-entrance
 art: neet
 popularity: 99
-aliases: [neet, neet ug, mbbs entrance, aipmt, नीट, नीट यूजी]
+aliases:
+  - neet
+  - mbbs entrance
+  - medical entrance
+  - aipmt
+  - नीट यूजी
+  - নিট ইউজি
+  - నీట్ యూజీ
+  - நீட் யுஜி
+  - નીટ યુજી
+  - ನೀಟ್ ಯುಜಿ
+  - നീറ്റ് യുജി
 related: [jee-main, cbse-12]
 stages: [question-papers]
 syllabus:

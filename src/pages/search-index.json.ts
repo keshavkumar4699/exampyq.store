@@ -23,12 +23,11 @@ export const GET: APIRoute = async () => {
   const entries: IndexEntry[] = [];
   for (const exam of exams) {
     const d = exam.data;
-    const aliases = [...d.aliases, d.full_name.en, ...(d.full_name.hi ? [d.full_name.hi] : [])];
     entries.push({
       k: 'exam',
       id: exam.id,
       n: names((l) => pick(d.name, l)),
-      a: aliases,
+      a: [...d.aliases, ...Object.values(d.full_name)],
       p: d.popularity,
       u: examPath(exam.id),
       ...(exam.years && { y: [exam.years.from, exam.years.to] as [number, number] }),
@@ -40,7 +39,8 @@ export const GET: APIRoute = async () => {
         k: 'bundle',
         id: bundle.id,
         n: names((l) => `${pick(d.name, l)} ${pick(bundle.name, l)}`),
-        a: d.aliases,
+        ...(bundle.aliases.length && { a: bundle.aliases }),
+        ...(bundle.covers.length && { w: bundle.covers }),
         p: d.popularity - 1,
         u: bundlePath(bundle.id),
         ...(bundle.years && { y: [bundle.years.from, bundle.years.to] as [number, number] }),
@@ -56,17 +56,16 @@ export const GET: APIRoute = async () => {
           k: 'paper',
           id: `${bundle.id}/${s.slug}`,
           n: names((l) => [pick(d.name, l), s.year, pick(bundle.name, l), s.label].filter(Boolean).join(' ')),
-          a: d.aliases,
           p: d.popularity - 5,
           u: sittingPath(bundle.id, s.slug),
           y: [s.year, s.year],
-          l: true,
+          ...((s.preview.questions.length > 0 || s.preview.image) && { f: true }),
           e: exam.id,
         });
       }
     }
   }
-  const index: SearchIndex = { v: 1, entries };
+  const index: SearchIndex = { v: 2, entries };
   return new Response(JSON.stringify(index), {
     headers: { 'content-type': 'application/json; charset=utf-8' },
   });

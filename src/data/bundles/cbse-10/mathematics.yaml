@@ -2,7 +2,9 @@
 # Add papers with: npm run upload -- --bundle cbse-10/mathematics ...
 exam: cbse-10
 stage: mathematics
-name: { en: "Mathematics", hi: "गणित" }
+name: { en: "Mathematics", hi: "गणित", bn: "গণিত", mr: "गणित", te: "గణితం", ta: "கணிதம்", gu: "ગણિત", kn: "ಗಣಿತ", ml: "ഗണിതം" }
+aliases: [maths, math]
+covers: [standard, basic]
 art: mathematics
 price_paise: 10000
 sittings: []

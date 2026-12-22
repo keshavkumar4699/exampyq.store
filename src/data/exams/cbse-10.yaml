@@ -16,7 +16,20 @@ category: school-boards
 art: book
 popularity: 97
 bundle_kind: subject
-aliases: [cbse 10, cbse 10th, class 10, 10th board, secondary, सीबीएसई 10, कक्षा 10, दसवीं]
+aliases:
+  - cbse 10
+  - class 10
+  - class x
+  - 10th board
+  - secondary
+  - सीबीएसई 10
+  - दसवीं
+  - दहावी
+  - সিবিএসই ক্লাস 10
+  - పదో తరగతి
+  - பத்தாம் வகுப்பு
+  - ಹತ್ತನೇ ತರಗತಿ
+  - സിബിഎസ്ഇ ക്ലാസ് 10
 related: [cbse-12]
 stages: [science, mathematics, social-science, english, hindi]
 syllabus:

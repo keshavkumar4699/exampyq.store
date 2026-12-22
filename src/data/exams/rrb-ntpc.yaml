@@ -6,7 +6,26 @@ body: rrb
 category: railways
 art: train
 popularity: 89
-aliases: [ntpc, rrb ntpc, railway ntpc, railway exam, आरआरबी एनटीपीसी, एनटीपीसी, रेलवे]
+aliases:
+  - ntpc
+  - rrb ntpc
+  - railway
+  - railways
+  - आरआरबी एनटीपीसी
+  - रेलवे
+  - रेल्वे
+  - আরআরবি এনটিপিসি
+  - রেলওয়ে
+  - ఆర్ఆర్బీ ఎన్టీపీసీ
+  - రైల్వే
+  - ஆர்ஆர்பி என்டிபிசி
+  - ரயில்வே
+  - આરઆરબી એનટીપીસી
+  - રેલવે
+  - ಆರ್ಆರ್ಬಿ ಎನ್ಟಿಪಿಸಿ
+  - ರೈಲ್ವೆ
+  - ആർആർബി എൻടിപിസി
+  - റെയിൽവേ
 related: [ssc-cgl, ssc-chsl]
 stages: [cbt-1, cbt-2]
 syllabus:

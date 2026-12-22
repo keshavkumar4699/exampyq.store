@@ -6,7 +6,19 @@ body: upsc
 category: civil-services
 art: parliament
 popularity: 94
-aliases: [upsc, ias, civil services, cse, upsc prelims, upsc mains, यूपीएससी, आईएएस, सिविल सेवा]
+aliases:
+  - upsc
+  - ias
+  - ips
+  - civil services
+  - यूपीएससी सिविल सेवा
+  - आईएएस
+  - ইউপিএসসি সিভিল সার্ভিস
+  - యూపీఎస్సీ సివిల్ సర్వీసెస్
+  - யுபிஎஸ்சி சிவில் சர்வீஸ்
+  - યુપીએસસી સિવિલ સર્વિસ
+  - ಯುಪಿಎಸ್ಸಿ ನಾಗರಿಕ ಸೇವೆ
+  - യുപിഎസ്സി സിവിൽ സർവീസ്
 related: [ssc-cgl]
 stages: [prelims, mains]
 syllabus:

@@ -2,7 +2,8 @@
 # Add papers with: npm run upload -- --bundle cbse-12/business-studies ...
 exam: cbse-12
 stage: business-studies
-name: { en: "Business Studies", hi: "व्यवसाय अध्ययन" }
+name: { en: "Business Studies", hi: "व्यवसाय अध्ययन", bn: "বিজনেস স্টাডিজ", mr: "व्यवसाय अभ्यास", te: "బిజినెస్ స్టడీస్", ta: "பிசினஸ் ஸ்டடீஸ்", gu: "બિઝનેસ સ્ટડીઝ", kn: "ವ್ಯವಹಾರ ಅಧ್ಯಯನ", ml: "ബിസിനസ് സ്റ്റഡീസ്" }
+aliases: [bst]
 art: business-studies
 price_paise: 10000
 sittings: []

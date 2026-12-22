@@ -3,6 +3,7 @@
 exam: gate
 stage: ee
 name: { en: "Electrical Engineering (EE)", hi: "इलेक्ट्रिकल इंजीनियरिंग (EE)" }
+aliases: [eee, ee]
 art: ee
 price_paise: 10000
 sittings: []

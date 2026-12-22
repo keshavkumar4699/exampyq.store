@@ -6,7 +6,20 @@ body: nta
 category: engineering-entrance
 art: geometry
 popularity: 98
-aliases: [jee, jee mains, jee main, iit jee, nta jee, जेईई, जेईई मेन]
+aliases:
+  - jee
+  - jee mains
+  - iit jee
+  - nta jee
+  - जेईई मेन
+  - जेईई मेन्स
+  - জেইই মেইন
+  - జేఈఈ మెయిన్
+  - ஜேஇஇ மெயின்
+  - જેઈઈ મેઈન
+  - જેઇઇ મેઇન
+  - ಜೆಇಇ ಮೇನ್
+  - ജെഇഇ മെയിൻ
 related: [jee-advanced, neet-ug, gate]
 stages: [paper-1, paper-2]
 syllabus:

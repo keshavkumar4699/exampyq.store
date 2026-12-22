@@ -19,6 +19,8 @@ export interface Bundle {
   exam: string;
   stage: string;
   name: Localized;
+  aliases: string[];
+  covers: string[];
   pricePaise: number;
   /** Newest first. */
   sittings: Sitting[];
@@ -62,7 +64,8 @@ function yearRange(sittings: Sitting[]) {
   return { from: Math.min(...years), to: Math.max(...years) };
 }
 
-function sittingTime(s: Sitting): number {
+/** When it was held; papers without a date sort by year. */
+export function sittingTime(s: Sitting): number {
   return s.held_on ? s.held_on.getTime() : Date.UTC(s.year, 0, 1);
 }
 
@@ -128,6 +131,8 @@ async function build(): Promise<Catalogue> {
       exam: d.exam,
       stage: d.stage,
       name: d.name,
+      aliases: d.aliases,
+      covers: d.covers,
       pricePaise: d.price_paise,
       sittings,
       years: yearRange(sittings),

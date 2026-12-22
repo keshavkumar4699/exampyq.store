@@ -3,6 +3,8 @@
 exam: ssc-chsl
 stage: tier-2
 name: { en: "Tier 2", hi: "टियर 2" }
+aliases: [টিয়ার 2, టైర్ 2, டயர் 2, ટિયર 2, ಟೈರ್ 2, ടയർ 2]
+covers: [maths, reasoning, english, gk, general awareness, quant]
 art: keyboard
 price_paise: 10000
 sittings: []
