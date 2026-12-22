@@ -150,13 +150,21 @@ export async function openOrder(
   // A QR needs at least a minute left on it to be worth showing.
   if (o.qr && !(order.qr_expires_at && order.qr_expires_at > o.now + 60_000)) {
     const old = order.razorpay_qr_id;
-    const qr = await rzp.createQr(auth, {
-      amount: order.amount_paise,
-      closeBy: Math.floor((o.now + QR_TTL_MS) / 1000),
-      name: 'ExamPYQ',
-      description: o.title,
-      notes: { epq_order: order.id, bundle: order.bundle_id },
-    });
+    let qr: rzp.RzpQr;
+    try {
+      qr = await rzp.createQr(auth, {
+        amount: order.amount_paise,
+        closeBy: Math.floor((o.now + QR_TTL_MS) / 1000),
+        name: 'ExamPYQ',
+        description: o.title,
+        notes: { epq_order: order.id, bundle: order.bundle_id },
+      });
+    } catch (e) {
+      // Razorpay turns QR codes on per account, on request. Without one, the
+      // buyer can still pay this order in Razorpay's own window.
+      console.error(`order ${order.id}: no QR code: ${(e as Error).message}`);
+      return { ...order, qr_image_url: null, qr_expires_at: null };
+    }
     order = { ...order, razorpay_qr_id: qr.id, qr_image_url: qr.image_url, qr_expires_at: o.now + QR_TTL_MS };
     await db
       .prepare('UPDATE orders SET razorpay_qr_id = ?2, qr_image_url = ?3, qr_expires_at = ?4 WHERE id = ?1')

@@ -263,8 +263,9 @@ site runs, and tells visitors that sign-in or payments are not open yet.
      in `.secrets`.
    - Payments, Settings, Capture: set payments to be captured automatically.
      The site captures them itself if this is off, but automatic is simpler.
-   - Ask Razorpay to enable QR Codes on your account if the dashboard does not
-     show them.
+   - Ask Razorpay's support to turn on UPI QR codes; they are off for new
+     accounts. Until then, computers show Razorpay's own payment window instead
+     of our QR.
    - Webhooks: add `https://exampyq.store/api/webhooks/razorpay` with the events
      `payment.captured`, `order.paid` and `qr_code.credited`. Choose a secret
      for it, and put the same one in `.secrets`.

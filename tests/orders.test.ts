@@ -9,6 +9,7 @@ import {
   grant,
   handleWebhook,
   openOrder,
+  orderView,
   owns,
   reconcile,
   settlePayment,
@@ -88,6 +89,18 @@ describe('openOrder', () => {
     assert.equal(later.id, first.id);
     assert.notEqual(later.razorpay_qr_id, first.razorpay_qr_id);
     assert.ok(calls.some((c) => c.path === '/payments/qr_codes/qr_2/close'), 'old QR closed');
+  });
+
+  it('can still be paid when Razorpay makes no QR code', async () => {
+    const { auth } = rzpRoutes({
+      'POST /payments/qr_codes': () => {
+        throw new Error('UPI QR is not enabled for this account');
+      },
+    });
+    const order = await openOrder(db, auth, { user, bundleId: BUNDLE, title: 't', amount: 10000, qr: true, now: NOW });
+    assert.equal(order.razorpay_order_id, 'order_rzp1');
+    assert.equal(orderView(order, user).qr, null);
+    assert.equal((await getOrder(db, order.id))?.status, 'awaiting_payment');
   });
 
   it('starts a new order once the old one is near expiry', async () => {
