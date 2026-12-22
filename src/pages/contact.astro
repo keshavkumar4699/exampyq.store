@@ -1,11 +1,12 @@
 ---
 import Policy from '../layouts/Policy.astro';
+import Email from '../components/Email.astro';
 import { SITE } from '../site.config.ts';
 ---
 <Policy title="Contact us" path="/contact/" description="Contact ExamPYQ for help with payments, your library or a missing paper.">
   <p>We answer every message, usually within one working day.</p>
   <ul>
-    <li>Email: <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a></li>
+    <li>Email: <Email /></li>
     <li>Support hours: {SITE.supportHours}</li>
     {SITE.legalName && <li>Business name: {SITE.legalName}</li>}
     {SITE.address && <li>Address: {SITE.address}</li>}

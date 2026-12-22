@@ -26,7 +26,7 @@ const { lang } = Astro.props;
     <p class="text-[19px]">{t(lang, 'library.empty')}</p>
     <a class="btn btn-solid mt-5" href={langPath(lang, '/exams/')}>{t(lang, 'nav.exams')}</a>
   </div>
-  <p data-library-missing hidden class="card p-4 mb-5">{t(lang, 'library.missing', { email: SITE.supportEmail })}</p>
+  <p data-library-missing hidden class="card p-4 mb-5"><!--email_off-->{t(lang, 'library.missing', { email: SITE.supportEmail })}<!--/email_off--></p>
   <ul data-library-list class="grid gap-5 lg:gap-6"></ul>
   <div data-library-waiting hidden aria-hidden="true" class="grid gap-5 lg:gap-6"><div class="ghost h-64"></div><div class="ghost h-64"></div></div>
 </Base>

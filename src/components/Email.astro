@@ -1,0 +1,7 @@
+---
+// The support address, as a link. Cloudflare replaces addresses in pages with
+// "[email protected]" until a script puts them back; between these two comments
+// it leaves them alone, so the address is there for everyone.
+import { SITE } from '../site.config.ts';
+---
+<!--email_off--><a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a><!--/email_off-->

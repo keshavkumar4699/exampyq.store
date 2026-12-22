@@ -1,4 +1,9 @@
 # Copy to .dev.vars for `npm run dev`. Never commit the real file.
-SESSION_SECRET=replace-with-64-random-hex-characters
-RAZORPAY_KEY_SECRET=your-razorpay-test-key-secret
-RAZORPAY_WEBHOOK_SECRET=your-razorpay-webhook-secret
+# The secrets of the live site go into .secrets instead (see .secrets.example).
+
+# Fine for your own computer; the deploy refuses it.
+SESSION_SECRET=only-for-local-development-on-this-computer
+
+# Razorpay's test key secret, and the webhook's secret. "not-set" keeps payments off.
+RAZORPAY_KEY_SECRET=not-set
+RAZORPAY_WEBHOOK_SECRET=not-set

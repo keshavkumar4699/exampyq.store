@@ -3,7 +3,7 @@
 // database or the paper storage cannot be reached). It never shows a secret.
 import type { APIRoute } from 'astro';
 import { json } from '../../server/http.ts';
-import { env, googleClientId, rzpAuth } from '../../server/runtime.ts';
+import { env, googleClientId, rzpAuth, webhookSecret } from '../../server/runtime.ts';
 
 export const prerender = false;
 
@@ -29,7 +29,7 @@ export const GET: APIRoute = async () => {
     papers,
     sign_in: googleClientId() && (env.SESSION_SECRET ?? '').length >= 32 ? 'ok' : 'not set up',
     payments: keyId && keySecret ? (keyId.startsWith('rzp_test_') ? 'test mode' : 'ok') : 'not set up',
-    payment_webhook: env.RAZORPAY_WEBHOOK_SECRET ? 'ok' : 'not set up',
+    payment_webhook: webhookSecret() ? 'ok' : 'not set up',
   };
   const up = database === 'ok' && papers === 'ok';
   return json({ ready: Object.values(parts).every((v) => v === 'ok'), ...parts }, up ? 200 : 503);

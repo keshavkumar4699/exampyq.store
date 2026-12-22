@@ -2,13 +2,13 @@
 // one-minute cron catches Razorpay payments whose webhook did not arrive.
 import { handle } from '@astrojs/cloudflare/handler';
 import type { ExecutionContext, ScheduledController } from '@cloudflare/workers-types';
-import type { Env } from './server/env.ts';
+import { secret, type Env } from './server/env.ts';
 import { reconcile } from './server/orders.ts';
 
 export default {
   fetch: handle,
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
-    const auth = { keyId: import.meta.env.PUBLIC_RAZORPAY_KEY_ID ?? '', keySecret: env.RAZORPAY_KEY_SECRET ?? '' };
+    const auth = { keyId: import.meta.env.PUBLIC_RAZORPAY_KEY_ID ?? '', keySecret: secret(env.RAZORPAY_KEY_SECRET) };
     if (!auth.keyId || !auth.keySecret) return;
     ctx.waitUntil(
       reconcile(env.DB, auth, Date.now())

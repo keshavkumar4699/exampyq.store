@@ -4,12 +4,13 @@
 //
 //   npm run deploy
 //   npm run deploy -- --dry-run    everything except sending it
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadEnv } from 'vite';
 import { SITE } from '../src/site.config.ts';
 import { buildCatalogueIndex } from '../integrations/catalogue-index.mjs';
 import { cf, node, placeholderId, ROOT } from './cf.mjs';
+import { readSecrets } from './secrets.mjs';
 
 const dry = process.argv.includes('--dry-run');
 /** Cloudflare's limits on the free plan. */
@@ -38,6 +39,17 @@ if (!SITE.legalName || !SITE.address) notes.push('legalName and address are empt
 const noPicture = readdirSync(join(ROOT, 'src/data/exams')).map((name) => name.replace('.yaml', '')).filter((id) => !existsSync(join(ROOT, 'public/share', `${id}.png`)));
 if (noPicture.length) notes.push(`No share picture yet for ${noPicture.join(', ')}. Run "npm run pictures".`);
 
+let secrets;
+if (existsSync(join(ROOT, '.secrets'))) {
+  try {
+    const { send, kept } = readSecrets(readFileSync(join(ROOT, '.secrets'), 'utf8'), Boolean(env.PUBLIC_RAZORPAY_KEY_ID));
+    secrets = send;
+    if (kept.length) notes.push(`${kept.join(' and ')} not in .secrets, so Cloudflare keeps the value it has.`);
+  } catch (e) {
+    stop(e.message);
+  }
+}
+
 console.log('Testing…');
 const tests = node(['--test', '--experimental-sqlite', '--disable-warning=ExperimentalWarning', '--test-reporter=dot', ...readdirSync(join(ROOT, 'tests')).filter((name) => name.endsWith('.test.ts')).map((name) => join('tests', name))]);
 if (tests.status !== 0) stop('A test failed. Run "npm test" to see which.');
@@ -51,11 +63,18 @@ const assets = join(OUT, 'v1', 'workers', 'default', 'assets');
 const files = readdirSync(assets, { recursive: true }).map((name) => join(assets, name)).filter((path) => statSync(path).isFile());
 const tooLarge = files.find((path) => statSync(path).size > LARGEST_FILE);
 if (tooLarge) stop(`${tooLarge} is larger than 25 MB, which Cloudflare does not accept.`);
-if (files.length > MOST_FILES) stop(`The site has ${files.length} files; Cloudflare's free plan takes ${MOST_FILES}.`);
-if (files.length > MOST_FILES * 0.9) notes.push(`The site has ${files.length} files. Cloudflare's free plan takes ${MOST_FILES}, so plan ahead.`);
+// On the paid plan Cloudflare takes 100,000, so say what is wrong but let its own check decide.
+if (files.length > MOST_FILES * 0.9) notes.push(`The site has ${files.length} files. Cloudflare's free plan takes ${MOST_FILES}; its $5-a-month plan takes 100,000.`);
 console.log(`${files.length} files, ${withPapers} bundles with papers.`);
 
-if (cf(['deploy', '--prebuilt', ...(dry ? ['--dry-run'] : [])]).status !== 0) stop('Cloudflare did not take it; the reason is above. If you are not signed in, run "npx cf auth login".');
+// As JSON, because in the other format Cloudflare's tool would change a value that contains a $.
+const secretsFile = join(ROOT, '.cloudflare', 'secrets.json');
+if (secrets) writeFileSync(secretsFile, JSON.stringify(secrets), { mode: 0o600 });
+const sent = cf(['deploy', '--prebuilt', ...(secrets ? ['--secrets-file', secretsFile] : []), ...(dry ? ['--dry-run'] : [])]);
+rmSync(secretsFile, { force: true });
+if (sent.status !== 0) {
+  stop('Cloudflare did not take it; the reason is above.\n- Not signed in? Run "npx cf auth login".\n- Secrets missing? Copy .secrets.example to .secrets and fill it in. The first deploy needs them.');
+}
 
 for (const note of notes) console.log(`\nNote: ${note}`);
 if (dry) {

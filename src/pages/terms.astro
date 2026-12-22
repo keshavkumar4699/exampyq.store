@@ -1,5 +1,6 @@
 ---
 import Policy from '../layouts/Policy.astro';
+import Email from '../components/Email.astro';
 import { SITE } from '../site.config.ts';
 const price = SITE.pricePaise / 100;
 ---
@@ -20,5 +21,5 @@ const price = SITE.pricePaise / 100;
   <h2>Refunds and delivery</h2>
   <p>See the <a href="/refund-policy/">refund policy</a> and the <a href="/delivery-policy/">delivery policy</a>.</p>
   <h2>Contact</h2>
-  <p><a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a></p>
+  <p><Email /></p>
 </Policy>

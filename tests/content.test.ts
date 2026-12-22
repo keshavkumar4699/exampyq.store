@@ -11,7 +11,9 @@ import { buildCatalogueIndex } from '../integrations/catalogue-index.mjs';
 import { fill } from '../src/i18n/fill.ts';
 import { LANGS, isLang } from '../src/i18n/langs.ts';
 import { bundleOfFile, fileId, r2KeyForFile, readerPath } from '../src/lib/paths.ts';
+import { secret } from '../src/server/env.ts';
 import { fillPolicy, inlineScripts } from '../integrations/csp.mjs';
+import { readSecrets } from '../scripts/secrets.mjs';
 import { countPages, dateProblem, previewImage, previewQuestions, readable, slugify } from '../scripts/upload.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -213,6 +215,34 @@ describe('upload helpers', () => {
     assert.equal(readable('Which of these is the longest river in India?', 'en'), true);
     assert.equal(readable('Which river\ue012\ue044 is the longest?', 'en'), false);
     assert.equal(readable('कौन सी नदी केवल भारत में बहती है?', 'en'), false);
+  });
+});
+
+describe('secrets sent with a deploy', () => {
+  const session = 'a1'.repeat(32);
+
+  it('reads the file, and never sends a value that is not one', () => {
+    const text = `\uFEFF# note\r\nSESSION_SECRET=${session}\r\nRAZORPAY_KEY_SECRET="pa$$ w#rd"\r\nRAZORPAY_WEBHOOK_SECRET=not-set\r\n`;
+    assert.deepEqual(readSecrets(text, true), {
+      send: { SESSION_SECRET: session, RAZORPAY_KEY_SECRET: 'pa$$ w#rd' },
+      kept: ['RAZORPAY_WEBHOOK_SECRET'],
+    });
+    // Without payments, the first deploy still needs something for every name.
+    assert.deepEqual(readSecrets(`SESSION_SECRET=${session}`, false), {
+      send: { SESSION_SECRET: session, RAZORPAY_KEY_SECRET: 'not-set', RAZORPAY_WEBHOOK_SECRET: 'not-set' },
+      kept: [],
+    });
+    assert.equal(secret('not-set'), '');
+    assert.equal(secret(undefined), '');
+    assert.equal(secret('real'), 'real');
+  });
+
+  it('refuses secrets that are missing, public or cut off', () => {
+    for (const example of ['.secrets.example', '.dev.vars.example']) {
+      assert.throws(() => readSecrets(file(example), false), /SESSION_SECRET=[0-9a-f]{64}$/, example);
+    }
+    assert.throws(() => readSecrets(`SESSION_SECRET=${session}\nRAZORPAY_WEBHOOK_SECRET=one#two`, true), /double quotes/);
+    assert.throws(() => readSecrets(`SESSION_SECRET=${session}\nSESION=x`, true), /"SESION"/);
   });
 });
 

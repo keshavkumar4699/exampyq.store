@@ -19,11 +19,11 @@ export const POST: APIRoute = async ({ request, params, locals }) => {
   const rzpOrderId = String(body?.razorpay_order_id ?? '');
   const signature = String(body?.razorpay_signature ?? '');
   if (rzpOrderId !== order.razorpay_order_id) return fail(400, 'order_mismatch');
-  if (!(await verifyCheckoutSignature(rzpOrderId, paymentId, signature, env.RAZORPAY_KEY_SECRET))) return fail(400, 'bad_signature');
+  const auth = rzpAuth();
+  if (!(await verifyCheckoutSignature(rzpOrderId, paymentId, signature, auth.keySecret))) return fail(400, 'bad_signature');
 
   const now = Date.now();
   await grant(env.DB, order.id, { id: paymentId, amount: order.amount_paise, method: 'upi' }, 'checkout', now);
-  const auth = rzpAuth();
   locals.cfContext.waitUntil(
     (async () => {
       // Make sure the money is captured (only matters if auto-capture is off),

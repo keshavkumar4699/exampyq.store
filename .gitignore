@@ -163,6 +163,7 @@ vite.config.ts.timestamp-*
 !.dev.vars.example
 .secrets
 .secrets.*
+!.secrets.example
 
 # Generated at build time
 src/generated/

@@ -28,6 +28,11 @@ The other costs are the domain and Razorpay's fee on each payment. Pages are
 plain HTML, so most visits never reach the Worker; it runs only for sign-in,
 payment, the library and reading a paper.
 
+The first limit you will meet is the number of files. Every paper is 10 of them
+(a page in each language and a preview picture), and the free plan takes
+20,000, which is about 1,900 papers. `npm run deploy` warns you in time. The
+next plan costs $5 a month and takes 100,000.
+
 ## How it fits together
 
 ```
@@ -44,7 +49,10 @@ src/pages/api/       The Worker's endpoints.
 src/server/          Worker logic: sessions, Google tokens, Razorpay, orders.
 src/worker.ts        Worker entry: Astro plus a once-a-minute payment check.
 migrations/          Database tables (D1).
-scripts/upload.mjs   Adds a paper or a syllabus.
+scripts/             Adding papers, share pictures, database tables, publishing.
+integrations/        Build steps: the Worker's list of papers, the "page not
+                     found" pages per language, and the security policy.
+public/_headers      Security and caching rules for every page and file.
 cloudflare.config.ts Worker name, domain, database, bucket and secrets.
 ```
 
@@ -62,7 +70,7 @@ pays twice for one order (QR and app), the second payment is recorded in the
 ## Run it on your computer
 
 You need Node.js 22.23.4 or later (Astro 7.5 refuses older versions; check with
-`node -v`).
+`node -v`). Every command below works in PowerShell on Windows too.
 
 ```bash
 npm ci
@@ -80,12 +88,6 @@ cp .env.example .env
 cp .dev.vars.example .dev.vars
 ```
 
-Fill in both files. For `SESSION_SECRET`, use 64 random characters, e.g. from:
-
-```bash
-openssl rand -hex 32
-```
-
 Create the local database tables, then start the site at http://localhost:4321:
 
 ```bash
@@ -96,16 +98,22 @@ npm run db:migrate:local
 npm run dev
 ```
 
+The site works before you have any keys: visitors are told that sign-in and
+payments are not open yet. To try those too, put the two public IDs in `.env`
+and Razorpay's two test secrets in `.dev.vars`.
+
 The bundle files contain a few example rows (`example: true`) so the pages
 have something to show. They appear only when `.env` has
-`PUBLIC_SHOW_EXAMPLES=1`, never in a real build. Delete them once real papers
-are in.
+`PUBLIC_SHOW_EXAMPLES=1`, and never on the live site. The first real paper for
+the same date takes the place of an example row; delete the others whenever you
+like.
 
 ## Add papers
 
-Each command stamps a small `exampyq.store` footer on every page, uploads the
-PDF to the private bucket, makes a preview image of the first page, picks the
-first two questions as a free preview, and adds the file to the bundle's YAML.
+Each command checks the PDF, stamps a small `exampyq.store` footer on every
+page, uploads it to the private bucket, makes a preview picture of the first
+page, picks the first two questions as a free preview, and adds the file to the
+bundle's YAML.
 
 ```bash
 npm run upload -- paper.pdf --bundle ssc-cgl/tier-1 --date 2024-09-09 --label "Shift 1" --questions 100
@@ -125,13 +133,33 @@ A syllabus (free, served as a plain file):
 npm run upload -- --syllabus syllabus.pdf --exam ssc-cgl --lang hi
 ```
 
-Run `node scripts/upload.mjs --help` for every option (`--year` when there is
-no exact date, `--slug`, `--sections`, `--local`, `--dry-run`). The preview
-image needs `pdftoppm` (poppler-utils). Scanned PDFs have no text, so add their
-preview questions by hand under `preview.questions` if you want them.
+Files that a buyer could not open (damaged, locked with a password, not a PDF)
+and dates that do not exist are refused. A paper that is already there is not
+overwritten unless you add `--replace`. For every option, such as `--year` when
+there is no exact date, or `--dry-run` to see what would happen:
 
-Then publish with `npm run deploy`. New exams or stages are a new YAML file in
-`src/data/exams/` or `src/data/bundles/<exam>/`; copy an existing one.
+```bash
+npm run upload -- --help
+```
+
+Scanned PDFs have no text, so their free preview is the picture of the first
+page. If you want questions on the page as well, for visitors and for Google,
+type them under `preview.questions` in the YAML.
+
+Then publish with `npm run deploy`.
+
+### A new exam or stage
+
+Copy a file in `src/data/exams/` or `src/data/bundles/<exam>/` and change it.
+Three things make it easy to find and nice to share:
+
+- `aliases` are other names people type for it, in any script. `covers` in a
+  bundle lists the subjects inside it, so a search for "maths" finds it.
+- Names need only `en` when the words are in `src/i18n/terms.json`, the shared
+  word list for exams ("Tier 1", "Physics", "Set A"). Otherwise add the other
+  languages in the YAML, or the word to the list.
+- `npm run pictures -- <exam>` draws the picture shown when someone shares a
+  link to it.
 
 ## Logos, drawings and colours
 
@@ -161,81 +189,135 @@ text in those scripts uses the font already on the phone or computer.
 
 ## Go live
 
-1. **Domain.** Add exampyq.store to your Cloudflare account and switch the
-   domain's nameservers at your registrar to the two Cloudflare gives you.
+Do these once, in this order. Google and Razorpay can wait: without them the
+site runs, and tells visitors that sign-in or payments are not open yet.
+
+1. **Domain.** Add exampyq.store to your Cloudflare account, and set the two
+   nameservers it gives you at the company where you bought the domain.
 2. **Sign in to Cloudflare** from this folder:
 
    ```bash
    npx cf auth login
    ```
 
-3. **Create the database and the bucket:**
-
-   ```bash
-   npx cf d1 create --name exampyq
-   ```
+3. **Database and storage.** First open R2 in the Cloudflare dashboard (Storage
+   & databases) and finish its sign-up; it is free up to 10 GB, but Cloudflare
+   wants a payment method on file. Then:
 
    ```bash
    npx cf r2 buckets create --name exampyq-papers
    ```
 
-   Paste the database ID that the first command prints into
-   `D1_DATABASE_ID` in `cloudflare.config.ts` (IDs are not secret), then
-   create the tables:
+   ```bash
+   npx cf d1 create --name exampyq
+   ```
+
+   Paste the database ID that the second command prints into `D1_DATABASE_ID`
+   in `cloudflare.config.ts` (it is not secret), then create the tables:
 
    ```bash
    npm run db:migrate
    ```
 
-4. **Google sign-in.** In Google Cloud Console, APIs & Services, Credentials,
-   create an OAuth client ID of type "Web application". Add
-   `https://exampyq.store` and `http://localhost:4321` as authorised
-   JavaScript origins. Put the client ID in `.env` as
-   `PUBLIC_GOOGLE_CLIENT_ID`.
-5. **Razorpay.**
-   - Put the Key ID in `.env` as `PUBLIC_RAZORPAY_KEY_ID` (use test keys
-     first, live keys once your account is activated).
-   - Payments, Settings, Capture: set payments to be captured automatically.
-     The site captures them itself if this is off, but automatic is simpler.
-   - Ask Razorpay to enable QR Codes on your account if the dashboard does not
-     show them.
-   - Webhooks: add `https://exampyq.store/api/webhooks/razorpay` with the
-     events `payment.captured`, `order.paid` and `qr_code.credited`, and
-     choose a webhook secret.
-6. **Policy pages.** Fill in `legalName` and `address` in `src/site.config.ts`.
-   Razorpay reviews the About, Contact, Terms, Privacy, Refund and Delivery
-   pages before activating live payments.
-7. **Deploy:**
+4. **Your details.** Fill in `legalName` and `address` in `src/site.config.ts`,
+   and read the policy pages: they are promises you make. Razorpay checks them
+   before it allows real payments. Make sure mail to support@exampyq.store
+   reaches you: Cloudflare forwards it for free (Compute, Email Service, Email
+   Routing).
+5. **Secrets.** The first deploy needs them; Cloudflare keeps them afterwards.
+
+   ```bash
+   cp .secrets.example .secrets
+   ```
+
+   Put 64 random characters after `SESSION_SECRET=`. This makes them:
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+
+6. **Publish.** This runs the tests, builds the site without the example
+   papers, sends it to Cloudflare, and says what is still missing:
 
    ```bash
    npm run deploy
    ```
 
-8. **Secrets.** After the first deploy, set the three secrets (the Worker's
-   API returns errors until they are set):
+   To rehearse it without publishing, use `npm run deploy -- --dry-run`. On the
+   live site, https://exampyq.store/api/health shows what is set up.
+7. **Four settings** in the Cloudflare dashboard, under exampyq.store:
+   - SSL/TLS, Edge Certificates: turn on Always Use HTTPS.
+   - DNS: add a proxied `AAAA` record named `www` with the address `100::`.
+     Then Rules, Redirect Rules: use the template "Redirect from WWW to root".
+   - Security, Security rules: create a rate limiting rule for a URI path that
+     starts with `/api/`: 50 requests in 10 seconds for one IP address, then
+     block. It stops one computer from using up the free 100,000 requests a day.
+   - Security, Settings: leave Bot Fight Mode off. It can block Razorpay's
+     payment messages, and it cannot make an exception for them.
+8. **Google sign-in.** In Google Cloud Console, APIs & Services, Credentials,
+   create an OAuth client ID of type "Web application". Add
+   `https://exampyq.store` and `http://localhost:4321` as authorised JavaScript
+   origins. Put the client ID in `.env` as `PUBLIC_GOOGLE_CLIENT_ID`.
+9. **Razorpay**, first with the test keys:
+   - Put the key ID in `.env` as `PUBLIC_RAZORPAY_KEY_ID`, and the key secret
+     in `.secrets`.
+   - Payments, Settings, Capture: set payments to be captured automatically.
+     The site captures them itself if this is off, but automatic is simpler.
+   - Ask Razorpay to enable QR Codes on your account if the dashboard does not
+     show them.
+   - Webhooks: add `https://exampyq.store/api/webhooks/razorpay` with the events
+     `payment.captured`, `order.paid` and `qr_code.credited`. Choose a secret
+     for it, and put the same one in `.secrets`.
 
-   ```bash
-   npx cf workers secrets update SESSION_SECRET --worker exampyq --text "$(openssl rand -hex 32)"
-   ```
+   Run `npm run deploy` again, buy a bundle with the test UPI ID, and check
+   that it opens in the library. Then put the live key ID, key secret and
+   webhook secret in the same places and deploy once more.
+10. **Google Search.** Add exampyq.store in Google Search Console and submit
+    `https://exampyq.store/sitemap.xml`.
 
-   ```bash
-   npx cf workers secrets update RAZORPAY_KEY_SECRET --worker exampyq --text "<your Razorpay key secret>"
-   ```
+## Keep it running
 
-   ```bash
-   npx cf workers secrets update RAZORPAY_WEBHOOK_SECRET --worker exampyq --text "<the webhook secret from step 5>"
-   ```
+- **Is it up?** Point any free uptime monitor at
+  `https://exampyq.store/api/health`. It answers with an error when the database
+  or the paper storage cannot be reached.
+- **What went wrong?** Cloudflare dashboard, Workers & Pages, exampyq,
+  Observability. Payment problems are written there with the order number.
+- **Which papers do people ask for?** Open the database in the dashboard
+  (Storage & databases, D1, exampyq, Console) and run:
 
-9. **Test a real payment** with Razorpay test keys: buy a bundle, pay with
-   the test UPI ID, and check the bundle opens in the library. Then switch to
-   live keys, rebuild and deploy.
+  ```sql
+  SELECT sample_query, lang, count FROM paper_requests ORDER BY count DESC LIMIT 50;
+  ```
+
+- **After a refund** in the Razorpay dashboard, take the bundle back, as the
+  refund policy says. In the same console, with the payment ID from Razorpay:
+
+  ```sql
+  DELETE FROM entitlements WHERE order_id = (SELECT id FROM orders WHERE razorpay_payment_id = 'pay_XXXX');
+  UPDATE orders SET status = 'refunded' WHERE razorpay_payment_id = 'pay_XXXX';
+  ```
+
+  When someone paid twice for one order, refund the second payment (the one the
+  log calls "extra payment") and leave the bundle where it is.
+- **Undo a mistake in the database.** Cloudflare keeps the last 7 days:
+
+  ```bash
+  npx cf d1 time-travel restore <database-id> --timestamp 2027-01-31T10:00:00+05:30
+  ```
+
+- **Updates.** Once a month, look for packages with known security problems,
+  then run the checks below and deploy:
+
+  ```bash
+  npm audit fix
+  ```
 
 ## Translations
 
-The interface text in `src/i18n/strings/` was drafted for all nine languages
-and needs a check by a native speaker of each before launch. Exam and syllabus
-names live in the YAML files and fall back to English where a translation is
-missing. Policy pages are English only.
+The interface text in `src/i18n/strings/`, the exam word list in
+`src/i18n/terms.json` and the names and summaries in `src/data/` were drafted
+for all nine languages. Have a native speaker of each read them before launch.
+Policy pages are English only.
 
 ## Checks
 
@@ -247,6 +329,7 @@ npm test
 npm run check
 ```
 
-`npm test` covers search ranking, translations, the catalogue, sessions,
-Google tokens, Razorpay signatures, and the order and unlocking logic against
-the real database schema. `npm run check` type-checks everything.
+`npm test` covers search ranking, translations, the catalogue, the upload and
+deploy scripts, sessions, Google tokens, Razorpay signatures, and the order and
+unlocking logic against the real database schema. `npm run check` type-checks
+everything. Both also run on GitHub for every pull request.

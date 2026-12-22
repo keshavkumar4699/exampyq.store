@@ -1,5 +1,6 @@
 ---
 import Policy from '../layouts/Policy.astro';
+import Email from '../components/Email.astro';
 import { SITE } from '../site.config.ts';
 const price = SITE.pricePaise / 100;
 ---
@@ -15,5 +16,5 @@ const price = SITE.pricePaise / 100;
   <h2>Languages</h2>
   <p>The site works in English, हिन्दी, বাংলা, मराठी, తెలుగు, தமிழ், ગુજરાતી, ಕನ್ನಡ and മലയാളം. Papers are in the languages the exam was held in.</p>
   <h2>Contact</h2>
-  <p>Write to <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>. See the <a href="/contact/">contact page</a> for details.</p>
+  <p>Write to <Email />. See the <a href="/contact/">contact page</a> for details.</p>
 </Policy>
