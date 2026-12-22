@@ -31,6 +31,8 @@ interface Props {
   searchId?: string;
   /** Include the ₹100 payment sheet (pages with a Buy button). */
   withPay?: boolean;
+  /** For pages that fill in after loading: keeps the footer out of sight, so that it does not jump. */
+  fills?: boolean;
 }
 
 const {
@@ -47,6 +49,7 @@ const {
   active,
   searchId,
   withPay = false,
+  fills = false,
 } = Astro.props;
 
 const hasHead = Astro.slots.has('head');
@@ -115,7 +118,7 @@ const config = {
     <CategoryStrip lang={lang} active={active} onColor={Boolean(band)} rule={!hasHead} />
     <main id="main" class="flex-1">
       {hasHead && <div class:list={['band rule overflow-clip', band && 'on-color']}><div class="wrap"><slot name="head" /></div></div>}
-      <div class="wrap pt-8 sm:pt-12 pb-20 sm:pb-28"><slot /></div>
+      <div class:list={['wrap pt-8 sm:pt-12 pb-20 sm:pb-28', fills && 'min-h-svh']}><slot /></div>
     </main>
     <Footer lang={lang} />
     <LanguageSheet lang={lang} path={path} localized={localized} />

@@ -9,7 +9,7 @@ import { SITE } from '../site.config.ts';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 ---
-<Base lang={lang} path="/library/" title={`${t(lang, 'library.title')} | ExamPYQ`} description={t(lang, 'site.tagline')} noindex>
+<Base lang={lang} path="/library/" title={`${t(lang, 'library.title')} | ExamPYQ`} description={t(lang, 'site.tagline')} noindex fills>
   <div slot="head" class="pt-2 pb-8 sm:pb-10 flex flex-wrap items-end justify-between gap-4">
     <div>
       <h1 class="display display-lg">{t(lang, 'library.h1')}</h1>

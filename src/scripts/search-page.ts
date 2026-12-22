@@ -10,6 +10,7 @@ import { freeNote, loadIndex } from './search-index.ts';
 const input = document.getElementById('search-q') as HTMLInputElement;
 const status = document.getElementById('search-status');
 const kinds = document.querySelector('[data-search-kinds]') as HTMLElement;
+const waiting = document.querySelector('[data-search-waiting]') as HTMLElement;
 const results = document.querySelector('[data-search-results]') as HTMLElement;
 const again = document.querySelector('[data-search-again]') as HTMLButtonElement;
 const requestBox = document.querySelector('[data-search-request]') as HTMLElement;
@@ -80,6 +81,7 @@ function remember(q: string) {
 }
 
 function clear() {
+  waiting.hidden = true;
   results.replaceChildren();
   kinds.hidden = true;
   requestBox.hidden = true;
@@ -94,7 +96,10 @@ async function run(q = input.value.trim()) {
     clear();
     return setStatus(status, 'waiting', s('search.prompt'));
   }
-  const slow = window.setTimeout(() => setStatus(status, 'working', s('search.looking', { q })), 150);
+  const slow = window.setTimeout(() => {
+    setStatus(status, 'working', s('search.looking', { q }));
+    waiting.hidden = Boolean(results.firstChild);
+  }, 150);
   let index: SearchIndex;
   try {
     index = await loadIndex();
@@ -112,6 +117,7 @@ async function run(q = input.value.trim()) {
   // More was typed while the index was on its way: the newest search answers.
   if (input.value.trim() !== q) return;
 
+  waiting.hidden = true;
   const { hits, exact, syllabus } = search(index, q);
   const of = (k: Kind) => hits.filter((h) => h.entry.k === k);
   const groups: Array<[Kind, Hit[]]> = [['exam', of('exam')], ['bundle', of('bundle')], ['paper', of('paper')]];

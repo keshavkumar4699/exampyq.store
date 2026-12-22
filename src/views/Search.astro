@@ -11,7 +11,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const { exams } = await getCatalogue();
 ---
-<Base lang={lang} path="/search/" title={`${t(lang, 'search.title')} | ExamPYQ`} description={t(lang, 'site.tagline')} noindex searchId="search-q" withPay>
+<Base lang={lang} path="/search/" title={`${t(lang, 'search.title')} | ExamPYQ`} description={t(lang, 'site.tagline')} noindex searchId="search-q" withPay fills>
   <h1 class="sr-only">{t(lang, 'search.title')}</h1>
   <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 min-h-11">
     <StatusLine id="search-status" class="text-[19px]" state="waiting" text={t(lang, 'search.prompt')} />
@@ -19,6 +19,23 @@ const { exams } = await getCatalogue();
   </div>
   <button type="button" class="btn btn-line mt-4" data-search-again hidden>{t(lang, 'common.retry')}</button>
   <NoScript lang={lang} />
+  <div data-search-waiting data-text={t(lang, 'search.looking')} hidden aria-hidden="true" class="mt-5 grid gap-3 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {[0, 1, 2].map(() => <div class="ghost h-24"></div>)}
+  </div>
+  <script is:inline>
+    // One file answers every search, and on a slow phone the code that searches
+    // arrives late. This shows at once what is being looked for.
+    (function () {
+      var q = (new URLSearchParams(location.search).get('q') || '').trim().slice(0, 100);
+      if (!q) return;
+      var waiting = document.querySelector('[data-search-waiting]');
+      var status = document.getElementById('search-status');
+      document.getElementById('search-q').value = q;
+      status.dataset.state = 'working';
+      status.lastChild.textContent = waiting.dataset.text.replace('{q}', function () { return q; });
+      waiting.hidden = false;
+    })();
+  </script>
   <div data-search-results class="mt-5"></div>
   <div data-search-request hidden class="mt-6 card p-6 sm:p-10 text-center grid justify-items-center gap-5">
     <svg width="150" height="150" aria-hidden="true" style="--a:var(--color-price)" viewBox="0 0 200 200"><use href={`${art}#stopwatch`}></use></svg>
