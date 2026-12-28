@@ -3,7 +3,7 @@
 import type { APIRoute } from 'astro';
 import { getBundle, isBuyable } from '../../../server/catalogue.ts';
 import { fail, json, readJson, sameOrigin } from '../../../server/http.ts';
-import { openOrder, orderView, owns } from '../../../server/orders.ts';
+import { findOpenOrder, openOrder, orderView, owns, tooManyOrders } from '../../../server/orders.ts';
 import { RazorpayError } from '../../../server/razorpay.ts';
 import { currentUser, env, rzpAuth } from '../../../server/runtime.ts';
 
@@ -18,6 +18,8 @@ export const POST: APIRoute = async ({ request }) => {
   const bundle = getBundle(bundleId);
   if (!bundle || !isBuyable(bundleId)) return fail(404, 'no_such_bundle');
   if (await owns(env.DB, user.id, bundleId)) return fail(409, 'already_owned');
+  const now = Date.now();
+  if (!(await findOpenOrder(env.DB, user.id, bundleId, now)) && (await tooManyOrders(env.DB, user.id, now))) return fail(429, 'slow_down');
   try {
     const order = await openOrder(env.DB, rzpAuth(), {
       user,
@@ -25,7 +27,7 @@ export const POST: APIRoute = async ({ request }) => {
       title: bundle.title,
       amount: bundle.price_paise,
       qr: body?.qr === true,
-      now: Date.now(),
+      now,
     });
     return json(orderView(order, user), 201);
   } catch (e) {

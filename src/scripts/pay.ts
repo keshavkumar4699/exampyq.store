@@ -6,6 +6,7 @@ import { signIn } from './auth.ts';
 import { busy, cfg, isPhone, s, setStatus } from './config.ts';
 import { cachedMe, refreshMe, setMe, signedOut } from './me.ts';
 import { offline, onceOnline } from './net.ts';
+import { play } from './sound.ts';
 import { toast } from './toast.ts';
 
 interface BundleRef {
@@ -39,7 +40,19 @@ const upiBtn = $<HTMLButtonElement>('[data-upi-app]');
 const showQrBtn = $<HTMLButtonElement>('[data-show-qr]');
 const actions = $('[data-pay-actions]');
 const retryBtn = $<HTMLButtonElement>('[data-retry]');
+const congrats = $('[data-pay-congrats]');
+const prize = $('[data-pay-prize]');
 const openLink = $<HTMLAnchorElement>('[data-open-bundle]');
+const downloadBtn = $<HTMLButtonElement>('[data-download-all]');
+const info = $('[data-pay-info]');
+const orderNo = $('[data-pay-order]');
+
+/** The notebook they just bought: the one that is on this page already. */
+const bundleNotebook = (id: string, title: string) =>
+  [...document.querySelectorAll('.nb')].find((n) => n.closest('article, [data-pick], main')?.querySelector(`[data-buy="${CSS.escape(id)}"]`) && n.querySelector('b')?.textContent?.replace(/[\u00a0\u200b]/g, ' ').trim() === title.replace(/[\u00a0\u200b]/g, ' ').trim())?.outerHTML ?? '';
+
+/** What is going on behind this step and what comes next, in plain words. */
+const explain = (key: string | null) => (info.textContent = key ? s(key, { price: bundle.price }) : '');
 
 let bundle: BundleRef;
 let order: OrderView | null = null;
@@ -57,7 +70,11 @@ let razorpay: { open(): void; close(): void; on(event: string, fn: () => void): 
 type Step = 'order' | 'payment' | 'confirmed' | 'unlocked';
 const STEPS: Step[] = ['order', 'payment', 'confirmed', 'unlocked'];
 
+let stepsDone = 0;
+
 function step(current: Step | null, doneUpTo: number) {
+  if (doneUpTo > stepsDone && doneUpTo < STEPS.length) play('step');
+  stepsDone = doneUpTo;
   STEPS.forEach((id, i) => {
     const li = sheet.querySelector(`[data-step=${id}]`)!;
     li.setAttribute('data-state', i < doneUpTo ? 'done' : id === current ? 'active' : 'todo');
@@ -97,6 +114,8 @@ function problem(text: string, again: () => void, label = s('common.retry')) {
     return retry(null);
   }
   setStatus(status, 'problem', text);
+  explain(null);
+  play('problem');
   retry(label, again);
 }
 
@@ -121,6 +140,10 @@ export function openPay(ref: BundleRef) {
   upiBtn.textContent = s('pay.upi_app', { price: ref.price });
   qrImg.alt = s('pay.qr_alt', { price: ref.price });
   openLink.href = `${cfg.library}#${ref.id}`;
+  downloadBtn.dataset.downloadAll = ref.id;
+  orderNo.textContent = '';
+  explain(null);
+  stepsDone = 0;
   step('order', 0);
   show(null);
   retry(null);
@@ -142,6 +165,7 @@ async function start(myRun: number) {
   if (!me.user) {
     show('signin');
     setStatus(status, 'waiting', s('pay.sign_in_first'));
+    explain('pay.info_signin');
     try {
       me = await signIn($('[data-gsi-button]'));
     } catch (e) {
@@ -150,6 +174,7 @@ async function start(myRun: number) {
     }
     if (myRun !== run) return;
     setStatus(status, 'done', s('auth.signed_in', { name: me.user?.name || me.user?.email || '' }));
+    play('step');
   }
   if (me.owned.includes(bundle.id)) return finished(true);
   await createOrder(myRun);
@@ -160,6 +185,7 @@ async function createOrder(myRun: number) {
   retry(null);
   step('order', 0);
   setStatus(status, 'working', s('pay.creating'));
+  explain('pay.info_order');
   const wantQr = !isPhone();
   const res = await api<OrderView>('/api/orders', { method: 'POST', body: { bundle_id: bundle.id, qr: wantQr } });
   if (myRun !== run) return;
@@ -171,15 +197,21 @@ async function createOrder(myRun: number) {
     signedOut();
     return start(myRun);
   }
+  if (res.status === 429) return problem(s('common.too_many'), () => createOrder(run));
   if (!res.ok) return problem(s('common.error'), () => createOrder(run));
   order = res.data;
   step('payment', 1);
+  // Handy when writing to support.
+  orderNo.textContent = s('pay.order_no', { id: order.razorpay_order_id });
+  // The celebration is fetched now, so that it starts the moment they have paid.
+  import('./celebrate.ts').then((m) => m.prepare()).catch(() => {});
   show('pay');
   showQrBtn.hidden = wantQr;
   if (order.qr) showQr(order.qr);
   else {
     qrWrap.hidden = true;
     setStatus(status, 'waiting', s('pay.waiting'));
+    explain('pay.info_app');
   }
   pollFrom = Date.now();
   poll(myRun);
@@ -194,6 +226,7 @@ function showQr(qr: { image_url: string; expires_in: number }) {
   couldHavePaid = true;
   clearInterval(tickTimer);
   setStatus(status, 'waiting', s('pay.scan'));
+  explain('pay.info_scan');
   const tick = () => {
     const left = end - Date.now();
     if (left > 0) {
@@ -262,7 +295,7 @@ async function openCheckout(myRun: number) {
     name: 'ExamPYQ',
     description: bundle.title,
     prefill: { name: me.user?.name, email: me.user?.email },
-    theme: { color: '#000000' },
+    theme: { color: '#1b2154' },
     config: {
       display: {
         blocks: { upi: { name: 'UPI', instruments: [{ method: 'upi' }] } },
@@ -370,10 +403,12 @@ async function paid(myRun: number) {
   retry(null);
   step('confirmed', 2);
   setStatus(status, 'working', s('pay.received', { price: bundle.price }));
-  await new Promise((r) => setTimeout(r, 500));
+  explain('pay.info_confirm');
+  await new Promise((r) => setTimeout(r, 900));
   if (myRun !== run) return;
   step('unlocked', 3);
   setStatus(status, 'working', s('pay.unlocking'));
+  explain('pay.info_unlock');
   await own(bundle.id);
   if (myRun !== run) return;
   finished(false);
@@ -385,7 +420,12 @@ function finished(already: boolean) {
   show('done');
   retry(null);
   panels.done.toggleAttribute('data-new', !already);
+  congrats.hidden = already;
+  prize.innerHTML = already ? '' : bundleNotebook(bundle.id, bundle.title);
   setStatus(status, 'done', already ? s('pay.already') : s('pay.done', { bundle: bundle.title }));
+  explain('pay.info_done');
+  if (already) play('done');
+  else import('./celebrate.ts').then((m) => m.celebrate(sheet)).catch(() => {});
 }
 
 /** The sheet was closed while a payment may be on its way: keep looking for a while and tell them here. */

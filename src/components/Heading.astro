@@ -1,0 +1,13 @@
+---
+// A section's head: small red label, serif headline, and a line of text at the right.
+import { rich } from '../i18n/fill.ts';
+interface Props { id: string; title: string; eyebrow?: string; text?: string; class?: string }
+const { id, title, eyebrow, text, class: cls = 'mb-7 sm:mb-9' } = Astro.props;
+---
+<div class:list={['flex flex-wrap items-end justify-between gap-x-12 gap-y-3', cls]}>
+  <div>
+    {eyebrow && <p class="eyebrow mb-2">{eyebrow}</p>}
+    <h2 id={id} class="display display-lg max-w-[13em]" set:html={rich(title)} />
+  </div>
+  {text && <p class="max-w-[42ch] text-ink-2 sm:pb-1.5">{text}</p>}
+</div>

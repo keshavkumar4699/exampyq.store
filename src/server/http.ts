@@ -5,6 +5,7 @@ export function json(data: unknown, status = 200, headers: Record<string, string
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
+      'cross-origin-resource-policy': 'same-origin',
       ...headers,
     },
   });

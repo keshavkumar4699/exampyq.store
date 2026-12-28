@@ -59,9 +59,6 @@ export async function upsertUser(
   return row;
 }
 
-export const getUser = (db: D1Database, id: string) =>
-  db.prepare('SELECT id, google_sub, email, name, lang FROM users WHERE id = ?1').bind(id).first<UserRow>();
-
 export async function setUserLang(db: D1Database, id: string, lang: string) {
   await db.prepare('UPDATE users SET lang = ?2 WHERE id = ?1').bind(id, lang).run();
 }
@@ -104,6 +101,17 @@ export const findOpenOrder = (db: D1Database, userId: string, bundleId: string, 
     )
     .bind(userId, bundleId, now - ORDER_TTL_MS + 5 * 60_000)
     .first<OrderRow>();
+
+/** More new orders than this in an hour is a script, not a buyer (an open order is used again). */
+export const ORDERS_AN_HOUR = 20;
+
+export async function tooManyOrders(db: D1Database, userId: string, now: number): Promise<boolean> {
+  const row = await db
+    .prepare('SELECT COUNT(*) AS n FROM orders WHERE user_id = ?1 AND created_at > ?2')
+    .bind(userId, now - 3_600_000)
+    .first<{ n: number }>();
+  return (row?.n ?? 0) >= ORDERS_AN_HOUR;
+}
 
 const notesOf = (n: unknown): Record<string, string> => (n && !Array.isArray(n) && typeof n === 'object' ? (n as Record<string, string>) : {});
 
@@ -224,8 +232,11 @@ export async function grant(
       .bind(payment.id, orderId, payment.amount, payment.method ?? null, source, now),
     db
       .prepare(
+        // The payment has to be this order's own, and still ours: one that was
+        // refunded, or that belongs to another order, unlocks nothing.
         `UPDATE orders SET status = 'paid', paid_at = ?2, razorpay_payment_id = COALESCE(razorpay_payment_id, ?3)
-         WHERE id = ?1 AND status IN ('created', 'awaiting_payment', 'expired', 'failed')`,
+         WHERE id = ?1 AND status IN ('created', 'awaiting_payment', 'expired', 'failed')
+           AND EXISTS (SELECT 1 FROM payments WHERE razorpay_payment_id = ?3 AND order_id = ?1 AND refunded_at IS NULL)`,
       )
       .bind(orderId, now, payment.id),
     db
@@ -274,6 +285,40 @@ export async function settlePayment(
   return grant(db, order.id, { id: payment.id, amount: payment.amount, method: payment.method }, source, now);
 }
 
+/**
+ * The money went back: note it, and take the bundle away again unless another
+ * payment still covers it. Safe to call any number of times.
+ */
+export async function revoke(db: D1Database, order: Pick<OrderRow, 'id' | 'user_id' | 'bundle_id'>, payment: { id: string; amount: number }, now: number): Promise<boolean> {
+  const results = await db.batch([
+    // Also when we never heard of the payment, so that late news of it cannot unlock anything.
+    db
+      .prepare(
+        `INSERT INTO payments (razorpay_payment_id, order_id, amount_paise, source, created_at, refunded_at) VALUES (?1, ?2, ?3, 'webhook', ?4, ?4)
+         ON CONFLICT (razorpay_payment_id) DO UPDATE SET refunded_at = COALESCE(refunded_at, excluded.refunded_at)`,
+      )
+      .bind(payment.id, order.id, payment.amount, now),
+    db
+      .prepare(
+        `UPDATE orders SET status = 'refunded' WHERE id = ?1 AND status = 'paid'
+           AND NOT EXISTS (SELECT 1 FROM payments WHERE order_id = ?1 AND refunded_at IS NULL)`,
+      )
+      .bind(order.id),
+    db
+      .prepare(`DELETE FROM entitlements WHERE order_id = ?1 AND EXISTS (SELECT 1 FROM orders WHERE id = ?1 AND status = 'refunded')`)
+      .bind(order.id),
+    // They may have paid for the same bundle with another order.
+    db
+      .prepare(
+        `INSERT OR IGNORE INTO entitlements (user_id, bundle_id, order_id, granted_at)
+         SELECT user_id, bundle_id, id, ?3 FROM orders WHERE user_id = ?1 AND bundle_id = ?2 AND status = 'paid' LIMIT 1`,
+      )
+      .bind(order.user_id, order.bundle_id, now),
+    db.prepare('SELECT 1 AS ok FROM entitlements WHERE user_id = ?1 AND bundle_id = ?2').bind(order.user_id, order.bundle_id),
+  ]);
+  return results[4].results.length === 0;
+}
+
 /** Ask Razorpay whether an unpaid order has been paid, by UPI app or by QR. */
 export async function checkOrder(db: D1Database, auth: RazorpayAuth, order: OrderRow, now: number): Promise<boolean> {
   await db.prepare('UPDATE orders SET checked_at = ?2 WHERE id = ?1').bind(order.id, now).run();
@@ -307,6 +352,14 @@ export async function reconcile(db: D1Database, auth: RazorpayAuth, now: number,
   return { checked: results.length, paid, expired: expired.meta.changes ?? 0 };
 }
 
+/** Rows nobody needs any more. Called once a day. */
+export async function tidy(db: D1Database, now: number) {
+  await db.batch([
+    db.prepare('DELETE FROM sessions WHERE last_seen_at < ?1').bind(now - 30 * 86_400_000),
+    db.prepare('DELETE FROM downloads WHERE day < ?1').bind(Math.floor(now / 86_400_000) - 7),
+  ]);
+}
+
 // ---- Webhooks --------------------------------------------------------------
 
 interface WebhookEvent {
@@ -314,7 +367,18 @@ interface WebhookEvent {
   payload: {
     payment?: { entity: RzpPayment };
     qr_code?: { entity: { id: string; notes?: Record<string, string> | [] } };
+    refund?: { entity: { payment_id: string; amount: number } };
   };
+}
+
+/** The order a payment was for: noted when it arrived, or found by its Razorpay order or QR code. */
+async function orderOfPayment(db: D1Database, payment: RzpPayment): Promise<OrderRow | null> {
+  const known = await db
+    .prepare('SELECT o.* FROM payments p JOIN orders o ON o.id = p.order_id WHERE p.razorpay_payment_id = ?1')
+    .bind(payment.id)
+    .first<OrderRow>();
+  if (known || !payment.order_id) return known;
+  return db.prepare('SELECT * FROM orders WHERE razorpay_order_id = ?1').bind(payment.order_id).first<OrderRow>();
 }
 
 /** Returns what happened, for the log. Unknown events are fine: Razorpay only needs a 200. */
@@ -322,6 +386,15 @@ export async function handleWebhook(db: D1Database, auth: RazorpayAuth, body: We
   const payment = body?.payload?.payment?.entity;
   if (!payment) return `ignored ${body?.event}`;
   let order: OrderRow | null = null;
+  if (body.event === 'refund.processed' || body.event === 'payment.dispute.lost') {
+    // A part of the money back (a goodwill gesture) takes nothing away.
+    const back = body.event === 'payment.dispute.lost' ? payment.amount : Math.max(payment.amount_refunded ?? 0, body.payload.refund?.entity.amount ?? 0);
+    if (back < payment.amount) return `${body.event}: part of ${payment.id}, nothing changed`;
+    order = await orderOfPayment(db, payment);
+    if (!order) return `${body.event}: no order for payment ${payment.id}`;
+    const locked = await revoke(db, order, payment, now);
+    return `${body.event}: order ${order.id}, ${locked ? 'bundle locked again' : 'bundle still paid by another payment'}`;
+  }
   if (body.event === 'qr_code.credited') {
     const qr = body.payload.qr_code?.entity;
     const ours = notesOf(qr?.notes).epq_order;

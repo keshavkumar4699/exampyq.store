@@ -4,9 +4,9 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Faq from '../components/Faq.astro';
 import Free from '../components/Free.astro';
 import Icon from '../components/Icon.astro';
-import ProductCard from '../components/ProductCard.astro';
+import BundleCard from '../components/BundleCard.astro';
 import { tie } from '../i18n/fill.ts';
-import { LANGS, LANG_META, langPath, listJoin, pick, t, type Lang } from '../i18n/index.ts';
+import { LANGS, LANG_META, listJoin, pick, t, type Lang } from '../i18n/index.ts';
 import { getCatalogue } from '../lib/catalogue.ts';
 import { logo } from '../lib/cover.ts';
 import { examPath, syllabusPath } from '../lib/paths.ts';
@@ -31,18 +31,18 @@ const crumbs = [
 ];
 const faq = [{ q: t(lang, 'faq.syllabus_q', { exam: name }), a: t(lang, pdf ? 'faq.syllabus_a' : 'faq.syllabus_a_plain') }];
 ---
-<Base lang={lang} path={path} ogType="article" band={exam.skin.c} active={exam.data.category} share={sharePicture(exam.id)}
+<Base lang={lang} path={path} ogType="article" share={sharePicture(exam.id)}
   title={t(lang, pdf ? 'syllabus.title' : 'syllabus.title_plain', { exam: name, stages })}
   description={t(lang, pdf ? 'syllabus.description' : 'syllabus.description_plain', { exam: name, stages })}
-  jsonld={[breadcrumbLd(lang, crumbs), faqLd(faq)]}>
-  <div slot="head" class="pt-2 pb-8 sm:pb-10">
-    <Breadcrumbs lang={lang} items={crumbs} class="mb-5" />
+  withPay jsonld={[breadcrumbLd(lang, crumbs), faqLd(faq)]}>
+  <div slot="head" class="pt-5 pb-8 sm:pt-7 sm:pb-11">
+    <Breadcrumbs lang={lang} items={crumbs} class="mb-6" />
     <div class="flex items-center gap-4 sm:gap-7">
-      <span class="tile size-22 sm:size-36 shrink-0" set:html={logo(exam.skin, pick(body.name, lang), true)} />
+      <span class="tile size-20 sm:size-28 shrink-0" set:html={logo(exam.skin, pick(body.name, lang), true)} />
       <h1 class="display display-lg min-w-0">{tie(t(lang, 'syllabus.h1', { exam: name }))}</h1>
     </div>
     <div class="mt-6 flex flex-wrap items-center gap-4">
-      <Free lang={lang} class="text-[22px]" />
+      <Free lang={lang} class="text-[18px]" />
       {pdf
         ? pdfs.map((l, i) => (
           <a class:list={['btn', i ? 'btn-line' : 'btn-solid']} href={`/${s.files[l]}`} download={`${exam.id}-syllabus-${l}.pdf`} data-astro-prefetch="false" aria-label={`${t(lang, 'syllabus.download')} · ${LANG_META[l].native}`}>
@@ -55,7 +55,7 @@ const faq = [{ q: t(lang, 'faq.syllabus_q', { exam: name }), a: t(lang, pdf ? 'f
 
   <div class="grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-12">
     <div>
-      <p class="text-[19px] sm:text-[21px] leading-normal max-w-[60ch]">{pick(s.summary, lang)}</p>
+      <p class="text-[18px] sm:text-[19px] max-w-[60ch] text-ink-2">{pick(s.summary, lang)}</p>
       {s.source_url && <p class="mt-5"><a class="link" href={s.source_url} rel="nofollow noopener" target="_blank">{t(lang, 'exam.official_site')}</a></p>}
     </div>
     <div class:list={['grid gap-4 sm:gap-5 items-start', s.sections.length > 1 && 'md:grid-cols-2']}>
@@ -68,11 +68,11 @@ const faq = [{ q: t(lang, 'faq.syllabus_q', { exam: name }), a: t(lang, pdf ? 'f
     </div>
   </div>
 
-  <section class="mt-14 sm:mt-20" aria-labelledby="practise-title">
-    <h2 id="practise-title" class="display display-md mb-5"><a class="hover:underline decoration-2 underline-offset-4" href={langPath(lang, examPath(exam.id))}>{t(lang, 'syllabus.papers_cta')}</a></h2>
-    <div class="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-      {exam.bundles.slice(0, 4).map((bundle) => <ProductCard lang={lang} exam={exam} bundle={bundle} />)}
+  <section class="mt-20 sm:mt-24" aria-labelledby="practise-title">
+    <h2 id="practise-title" class="display display-lg mb-7">{t(lang, 'syllabus.papers_cta')}</h2>
+    <div class="grid gap-3 sm:gap-6 grid-cols-2 md:grid-cols-4">
+      {[exam, ...exam.data.related.map((r) => c.examById.get(r)!)].slice(0, 4).map((e) => <BundleCard lang={lang} exam={e} />)}
     </div>
   </section>
-  <Faq title={t(lang, 'exam.faq')} items={faq} class="mt-14 sm:mt-20" />
+  <Faq title={t(lang, 'exam.faq')} items={faq} class="mt-20 sm:mt-24" />
 </Base>

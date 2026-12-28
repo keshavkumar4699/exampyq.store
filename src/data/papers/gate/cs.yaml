@@ -1,0 +1,6 @@
+# Part of the gate bundle. Add papers with: npm run upload -- paper.pdf --to gate/cs ...
+exam: gate
+part: cs
+name: { en: "Computer Science and IT (CS)", hi: "कंप्यूटर साइंस और आईटी (CS)" }
+aliases: [cse, cs, it]
+sittings: []

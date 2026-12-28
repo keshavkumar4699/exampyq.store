@@ -1,0 +1,32 @@
+---
+// An exam's bundle on a shelf: its notebook, what is inside, the price, and a
+// button that buys it from here. Same markup as bundleCard() in search-page.ts.
+import { tie } from '../i18n/fill.ts';
+import { langPath, pick, t, type Lang } from '../i18n/index.ts';
+import { insideLine, type Exam } from '../lib/catalogue.ts';
+import { bundleCover } from '../lib/cover.ts';
+import { examPath } from '../lib/paths.ts';
+import BuyButton from './BuyButton.astro';
+import Free from './Free.astro';
+import Price from './Price.astro';
+interface Props { lang: Lang; exam: Exam; heading?: 'h2' | 'h3' }
+const { lang, exam, heading = 'h3' } = Astro.props;
+const H = heading;
+const href = langPath(lang, examPath(exam.id));
+const name = pick(exam.data.name, lang);
+---
+<article class="card card-link pile flex flex-col h-full">
+  <div class="relative border-b" data-cover-for={href}>
+    <Fragment set:html={bundleCover(exam.skin, name)} />
+    <span class:list={['label absolute top-2.5 left-2.5 sm:top-3 sm:left-3 max-sm:text-[12px] max-sm:px-2', exam.live ? 'label-red' : 'label-dark']}>{exam.live ? t(lang, 'bundle.papers', { n: exam.paperCount }) : t(lang, 'bundle.coming_soon')}</span>
+  </div>
+  <div class="px-3 pt-3 sm:px-4 sm:pt-4 flex-1">
+    <H class="display display-sm"><a class="stretch" href={href}>{tie(name)}</a></H>
+    <p class="mt-1.5 text-[14px] leading-snug text-ink-2">{insideLine(lang, exam)}</p>
+  </div>
+  <div class="px-3 sm:px-4 pt-3 pb-3.5 sm:pb-4 flex flex-wrap items-center justify-between gap-2">
+    {exam.live
+      ? <><Price paise={exam.pricePaise} /><BuyButton lang={lang} exam={exam} small class="above" /></>
+      : <><Free lang={lang} /><span class="btn btn-solid btn-sm" aria-hidden="true">{t(lang, 'common.open')}</span></>}
+  </div>
+</article>

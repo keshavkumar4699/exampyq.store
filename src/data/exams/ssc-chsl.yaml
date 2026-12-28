@@ -4,7 +4,7 @@ full_name:
   hi: एसएससी संयुक्त उच्चतर माध्यमिक स्तरीय परीक्षा
 body: ssc
 category: government-jobs
-art: keyboard
+cover: sage
 popularity: 88
 aliases:
   - chsl
@@ -19,7 +19,7 @@ aliases:
   - ಎಸ್ಎಸ್ಸಿ ಸಿಎಚ್ಎಸ್ಎಲ್
   - എസ്എസ്സി സിഎച്ച്എസ്എൽ
 related: [ssc-cgl, rrb-ntpc]
-stages: [tier-1, tier-2]
+parts: [tier-1, tier-2]
 syllabus:
   summary:
     en: SSC CHSL is for 12th-pass candidates. Tier 1 is an objective computer-based test; Tier 2 adds a skill or typing test.

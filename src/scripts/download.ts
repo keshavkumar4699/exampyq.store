@@ -11,6 +11,8 @@ export class Refused extends Error {
   }
 }
 
+class SlowDown extends Error {}
+
 export interface Progress {
   have: number;
   /** 0 when the server did not say. */
@@ -22,7 +24,7 @@ const TRIES = 5;
 const SILENCE = 25_000;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function download(url: string, on: { started: () => void; progress: (p: Progress) => void; waiting: () => void }): Promise<Uint8Array<ArrayBuffer>> {
+export async function download(url: string, on: { started: () => void; progress: (p: Progress) => void; waiting: () => void }, cancel?: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
   let parts: Uint8Array[] = [];
   let have = 0;
   let total = 0;
@@ -35,8 +37,11 @@ export async function download(url: string, on: { started: () => void; progress:
       const res = await fetch(url, {
         credentials: 'same-origin',
         headers: have ? { range: `bytes=${have}-`, 'if-range': etag } : {},
-        signal: stop.signal,
+        signal: cancel ? AbortSignal.any([stop.signal, cancel]) : stop.signal,
       });
+      // Cloudflare asks a fast reader to slow down with a page of its own; our
+      // own "that is enough for today" is JSON, and final.
+      if (res.status === 429 && !res.headers.get('content-type')?.includes('json')) throw new SlowDown();
       if (!res.ok || !res.body) throw new Refused(res.status);
       if (res.status !== 206) {
         // A new download, or the file changed in the meantime: from the start.
@@ -67,6 +72,7 @@ export async function download(url: string, on: { started: () => void; progress:
       }
       return all;
     } catch (e) {
+      if (cancel?.aborted) throw e;
       // 5xx may pass; other refusals will not.
       if (e instanceof Refused && e.status < 500) throw e;
       if (have > before) failed = 0;
@@ -76,7 +82,7 @@ export async function download(url: string, on: { started: () => void; progress:
         await whenOnline();
         failed = 0;
       }
-      await pause(Math.min(8_000, 500 * 2 ** failed));
+      await pause(e instanceof SlowDown ? 11_000 : Math.min(8_000, 500 * 2 ** failed));
     } finally {
       clearTimeout(quiet);
     }

@@ -48,7 +48,13 @@ export function watchLinks() {
     const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin) return;
+    if (url.origin !== location.origin) {
+      // Books, courses … open beside this page: say where they are going.
+      if (a.target === '_blank' && /^https?:$/.test(url.protocol)) toast({ id: 'out', state: 'done', text: s('net.other_site', { site: url.hostname.replace(/^www\./, '') }) });
+      return;
+    }
+    // Files that were put together on this page (blob:) speak for themselves.
+    if ('quiet' in a.dataset) return;
     if (a.hasAttribute('download') && !offline()) return toast({ id: 'download', state: 'done', text: s('common.download_started') });
     if ((a.target && a.target !== '_self') || isFile(url)) return;
     // A link to a place on this same page.

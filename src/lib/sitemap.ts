@@ -1,10 +1,10 @@
 import { LANGS, LANG_META, langPath } from '../i18n/index.ts';
 import { SITE } from '../site.config.ts';
 import { getCatalogue } from './catalogue.ts';
-import { bodyPath, bundlePath, categoryPath, examPath, sittingPath, syllabusPath } from './paths.ts';
+import { bodyPath, categoryPath, examPath, sittingPath, syllabusPath } from './paths.ts';
 
 /** One sitemap per page type; every language is listed with hreflang alternates. */
-export const SITEMAP_TYPES = ['pages', 'exams', 'bundles', 'papers'] as const;
+export const SITEMAP_TYPES = ['pages', 'exams', 'papers'] as const;
 export type SitemapType = (typeof SITEMAP_TYPES)[number];
 
 export async function sitemapPaths(type: SitemapType): Promise<string[]> {
@@ -19,11 +19,8 @@ export async function sitemapPaths(type: SitemapType): Promise<string[]> {
       ];
     case 'exams':
       return c.exams.flatMap((e) => [examPath(e.id), syllabusPath(e.id)]);
-    case 'bundles':
-      // Bundles without papers yet are noindex, so they stay out of the sitemap.
-      return [...c.bundleById.values()].filter((b) => b.live).map((b) => bundlePath(b.id));
     case 'papers':
-      return [...c.bundleById.values()].flatMap((b) => b.sittings.map((s) => sittingPath(b.id, s.slug)));
+      return c.exams.flatMap((e) => e.parts.flatMap((p) => p.sittings.map((s) => sittingPath(p.id, s.slug))));
   }
 }
 

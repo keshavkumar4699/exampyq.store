@@ -1,0 +1,49 @@
+---
+// The price, the button and what it buys: beside the papers on computers, under
+// the title on phones. Exam, part and paper pages all sell the exam's one bundle.
+import { langPath, pick, t, type Lang } from '../i18n/index.ts';
+import { formatPrice, type Exam } from '../lib/catalogue.ts';
+import { syllabusPath } from '../lib/paths.ts';
+import BuyButton from './BuyButton.astro';
+import Icon from './Icon.astro';
+import NoScript from './NoScript.astro';
+import Price from './Price.astro';
+interface Props { lang: Lang; exam: Exam; class?: string }
+const { lang, exam, class: cls = '' } = Astro.props;
+const price = formatPrice(exam.pricePaise);
+const name = pick(exam.data.name, lang);
+const includes = ([
+  ['bundle.inc_papers', true],
+  ['bundle.inc_keys', exam.types.has('answer-key')],
+  ['bundle.inc_solutions', exam.types.has('solutions')],
+  ['bundle.inc_extras', exam.extras.length > 0],
+  ['bundle.inc_future', true],
+  ['bundle.inc_download', true],
+] as const).filter(([, on]) => on).map(([key]) => key);
+---
+<div class:list={['card pile p-5 sm:p-6', cls]}>
+  <p class="stamp mb-4" data-if-owned={exam.id} hidden><Icon name="check" />{t(lang, 'bundle.owned_note')}</p>
+  <div data-unless-owned={exam.id}>
+    <p class="eyebrow">{t(lang, 'bundle.whole', { exam: name })}</p>
+    <div class="mt-2 flex items-center gap-4"><Price paise={exam.pricePaise} large /><span class="leading-snug text-ink-2">{t(lang, exam.live ? 'bundle.one_payment' : 'bundle.coming_soon')}</span></div>
+  </div>
+  {exam.live ? (
+    <>
+      <BuyButton lang={lang} exam={exam} class="w-full mt-5 min-h-13" />
+      <div data-if-owned={exam.id} hidden><button type="button" class="btn btn-buy w-full mt-3" data-download-all={exam.id}><Icon name="download" />{t(lang, 'dl.all')}</button></div>
+      <NoScript lang={lang} />
+    </>
+  ) : (
+    <div class="mt-4">
+      <p>{t(lang, 'bundle.coming_soon_body')}</p>
+      <button type="button" class="btn btn-solid w-full mt-4" data-request-paper data-query={name}>{t(lang, 'search.request')}</button>
+      <p class="status mt-3" data-request-status role="status" aria-live="polite"></p>
+    </div>
+  )}
+  <h2 class="mt-6 font-bold">{t(lang, 'bundle.includes', { price })}</h2>
+  <ul class="mt-3 grid gap-2.5 leading-snug wrap-anywhere">
+    {includes.map((key) => <li class="flex gap-3"><span class="tick" aria-hidden="true"></span>{t(lang, key)}</li>)}
+    <li class="flex gap-3"><span class="tick" aria-hidden="true"></span><a class="link" href={langPath(lang, syllabusPath(exam.id))}>{t(lang, 'bundle.inc_syllabus')}</a></li>
+  </ul>
+  {exam.live && <p class="mt-5 pt-4 border-t border-soft flex gap-2 text-[14px] text-ink-2"><Icon name="lock" size={16} class="shrink-0 mt-0.5" />{t(lang, 'pay.secure')}</p>}
+</div>

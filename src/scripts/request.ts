@@ -3,6 +3,7 @@ import { normalize } from '../lib/search.ts';
 import { api } from './api.ts';
 import { busy, cfg, s, setStatus } from './config.ts';
 import { offline, onceOnline } from './net.ts';
+import { play } from './sound.ts';
 import { KEYS, load, save } from './store.ts';
 
 const asked = (): string[] => {
@@ -28,6 +29,7 @@ export async function ask(q: string, btn: HTMLButtonElement, status: Element | n
     save(KEYS.asked, [key, ...asked()].slice(0, 100));
     btn.disabled = true;
     setStatus(status, 'done', s('search.requested'));
+    play('done');
     return true;
   }
   if (res.status === 0 && offline()) {
@@ -47,4 +49,18 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-request-pa
     setStatus(status, 'done', s('search.asked'));
   }
   btn.addEventListener('click', () => ask(q, btn, status));
+}
+
+// The request form at the end of the home page: they type what is missing.
+for (const form of document.querySelectorAll<HTMLFormElement>('[data-request-form]')) {
+  const input = form.querySelector('input')!;
+  const btn = form.querySelector('button')!;
+  const status = form.querySelector('[data-request-status]');
+  input.addEventListener('input', () => ((btn.disabled = false), setStatus(status, 'done', '')));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (q.length < 2) return setStatus(status, 'problem', s('search.type_more'));
+    ask(q, btn, status);
+  });
 }

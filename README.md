@@ -1,13 +1,19 @@
 # exampyq.store
 
-Previous-year question papers for India's most popular exams. ₹100 buys a
-bundle: every year of one exam stage (for school boards, one subject), with
-answer keys and solutions where they exist, and later years free. Syllabus
-pages and PDFs are free for everyone.
+Everything for one Indian exam on one page. ₹100 buys the exam's bundle: every
+past question paper we have, all years and all subjects, with answer keys and
+solutions where they exist, and later papers free. The same page lists books,
+mock tests, courses and official websites, and has the syllabus, free for
+everyone.
 
-- Search-first home page, with in-browser search (typos, Hindi names, years).
+- In-browser search (typos, names in 9 languages, years, "ssc cgl books").
 - One-tap Google sign-in, ₹100 UPI payment by QR (computers) or UPI app
-  (phones) through Razorpay, a status message at every step.
+  (phones) through Razorpay. Every step says what is happening and what comes
+  next, and has its own small sound (there is a switch in the footer).
+- After paying: a celebration, and one press downloads the whole bundle as a
+  ZIP sorted by year.
+- Papers are private, opened only for people who paid, and carry the buyer's
+  email address on every page.
 - 9 languages at launch: English, हिन्दी, বাংলা, मराठी, తెలుగు, தமிழ், ગુજરાતી,
   ಕನ್ನಡ, മലയാളം.
 - 10 exams to start: CBSE Class 10 and 12, UPSC CSE, SSC CGL, SSC CHSL,
@@ -19,9 +25,9 @@ Everything runs on Cloudflare's free plans:
 
 | Part | Free allowance |
 | --- | --- |
-| Pages (static HTML for every exam, bundle, paper and language) | Unlimited static asset requests |
+| Pages (static HTML for every exam, paper and language) | Unlimited static asset requests |
 | Worker (`/api/*`: sign-in, orders, webhook, paid files) | 100,000 requests a day |
-| D1 database (users, orders, entitlements) | 5 GB |
+| D1 database (users, orders, who owns what, sign-ins) | 5 GB, 100,000 written rows a day |
 | R2 bucket (paid PDFs) | 10 GB, no download fees |
 
 The other costs are the domain and Razorpay's fee on each payment. Pages are
@@ -37,16 +43,19 @@ next plan costs $5 a month and takes 100,000.
 
 ```
 src/data/            The catalogue, in YAML: categories, exam bodies, exams
-                     (with syllabus outlines), and one file per bundle listing
-                     its years and PDFs.
+                     (with syllabus outlines), the papers of each exam
+                     (papers/<exam>/<tier or subject>.yaml), and the links to
+                     books, mock tests and courses (resources.yaml).
 src/pages, views/    Static pages, prerendered at build time for every language.
 src/i18n/strings/    Interface text, one JSON file per language.
 src/styles/          The design system: colours, type and components.
-src/lib/cover.ts     Draws the question-paper covers.
-src/scripts/         Browser code: search, sign-in, the payment sheet, the
-                     library and the PDF reader.
+src/lib/cover.ts     Draws the notebooks.
+src/lib/stamp.ts     The line with the buyer's address in every PDF.
+src/scripts/         Browser code: search, sign-in, the payment sheet, sounds,
+                     the celebration, the library, downloads and the PDF reader.
 src/pages/api/       The Worker's endpoints.
-src/server/          Worker logic: sessions, Google tokens, Razorpay, orders.
+src/server/          Worker logic: sign-ins, Google tokens, Razorpay, orders,
+                     sending papers.
 src/worker.ts        Worker entry: Astro plus a once-a-minute payment check.
 migrations/          Database tables (D1).
 scripts/             Adding papers, share pictures, database tables, publishing.
@@ -59,13 +68,49 @@ cloudflare.config.ts Worker name, domain, database, bucket and secrets.
 A payment unlocks a bundle in whichever of three ways happens first:
 
 1. Razorpay's webhook (`payment.captured`, `order.paid`, `qr_code.credited`).
-2. On phones, Razorpay Checkout's signed success response.
+2. Razorpay Checkout's signed success response, after asking Razorpay whether
+   the money has arrived.
 3. A check every minute (and every few seconds while the payment sheet is
    open) that asks Razorpay about unpaid orders, in case the webhook is late.
 
 Unlocking is idempotent, so a payment confirmed twice unlocks once. If a buyer
 pays twice for one order (QR and app), the second payment is recorded in the
-`payments` table and logged; refund it from the Razorpay dashboard.
+`payments` table and logged; refund it from the Razorpay dashboard. A full
+refund or a lost dispute locks the bundle again by itself.
+
+## How papers are protected
+
+- **Nothing to find.** Paid PDFs are only in a private storage bucket. The site
+  has no address that leads to one except `/api/files/…`, and pages show no
+  more than a paper's first page and first two questions.
+- **Checked every time.** Each request for a file has to come with a sign-in
+  that is still valid and belong to someone who owns that exam, looked up in
+  the database at that moment. What the browser claims counts for nothing.
+- **Only real money unlocks.** Payment messages must carry Razorpay's
+  signature, the exact amount in rupees and an order of ours, and one payment
+  can never unlock two orders.
+- **Three devices.** An account works on 3 devices at once (`maxDevices` in
+  `src/site.config.ts`). One more signs out the one unused for longest, so a
+  shared password stops being useful. Signing out also kills copied cookies.
+- **Signed copies.** Every page of every paid PDF shows the buyer's email
+  address. The upload script leaves room for it and the Worker fills it in
+  while the file is on its way. If a paper turns up on Telegram, open it: the
+  last line on each page says whose copy it is.
+- **Limits.** 4,000 files a day for one account, 20 new orders an hour.
+
+What no website can do is stop someone who paid from passing on a file or
+photographing the screen. The address on every page is there to make people
+think twice, and to show you who did it. To close such an account's access:
+
+```sql
+DELETE FROM entitlements WHERE user_id = (SELECT id FROM users WHERE email = 'name@example.com');
+DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE email = 'name@example.com');
+```
+
+Two rules keep this true. Never turn on public access or a public domain for
+the R2 bucket, and never put a paid PDF in this repository, which anyone can
+read (`.gitignore` refuses PDFs outside `public/syllabus/`, and the tests check
+`public/`).
 
 ## Run it on your computer
 
@@ -102,7 +147,7 @@ The site works before you have any keys: visitors are told that sign-in and
 payments are not open yet. To try those too, put the two public IDs in `.env`
 and Razorpay's two test secrets in `.dev.vars`.
 
-The bundle files contain a few example rows (`example: true`) so the pages
+The paper files contain a few example rows (`example: true`) so the pages
 have something to show. They appear only when `.env` has
 `PUBLIC_SHOW_EXAMPLES=1`, and never on the live site. The first real paper for
 the same date takes the place of an example row; delete the others whenever you
@@ -110,21 +155,28 @@ like.
 
 ## Add papers
 
-Each command checks the PDF, stamps a small `exampyq.store` footer on every
-page, uploads it to the private bucket, makes a preview picture of the first
-page, picks the first two questions as a free preview, and adds the file to the
-bundle's YAML.
+Each command checks the PDF, makes room on every page for the buyer's address,
+uploads it to the private bucket, makes a preview picture of the first page,
+picks the first two questions as a free preview, and adds the file to the
+exam's YAML. `--to` is the exam and the tier or subject the paper is from; all
+of an exam's files are sold together.
 
 ```bash
-npm run upload -- paper.pdf --bundle ssc-cgl/tier-1 --date 2024-09-09 --label "Shift 1" --questions 100
+npm run upload -- paper.pdf --to ssc-cgl/tier-1 --date 2024-09-09 --label "Shift 1" --questions 100
 ```
 
 ```bash
-npm run upload -- key.pdf --bundle ssc-cgl/tier-1 --date 2024-09-09 --label "Shift 1" --type answer-key
+npm run upload -- key.pdf --to ssc-cgl/tier-1 --date 2024-09-09 --label "Shift 1" --type answer-key
 ```
 
 ```bash
-npm run upload -- paper-hi.pdf --bundle neet-ug/question-papers --date 2024-05-05 --lang hi
+npm run upload -- paper-hi.pdf --to cbse-10/science --year 2024 --label "Set 1" --lang hi
+```
+
+Mock tests, notes and books of your own go into the same bundle:
+
+```bash
+npm run upload -- mock.pdf --to ssc-cgl/mocks --year 2026 --label "Mock 1" --type mock-test
 ```
 
 A syllabus (free, served as a plain file):
@@ -148,63 +200,63 @@ type them under `preview.questions` in the YAML.
 
 Then publish with `npm run deploy`.
 
-### A new exam or stage
+### Books, courses and mock tests on other websites
 
-Copy a file in `src/data/exams/` or `src/data/bundles/<exam>/` and change it.
+They are in `src/data/resources.yaml`: a name, who it is by, the link, whether
+it is free, and the exams it is for. Open each link yourself before you publish
+it. If you join a partner programme (Amazon's, for example), put your partner
+link in `url`, and say so on the About page, which now promises that nobody
+pays to be listed.
+
+### A new exam
+
+Copy a file in `src/data/exams/` and the folder `src/data/papers/<exam>/`, and
+change them. `parts:` in the exam file names the files in that folder.
 Three things make it easy to find and nice to share:
 
 - `aliases` are other names people type for it, in any script. `covers` in a
-  bundle lists the subjects inside it, so a search for "maths" finds it.
+  paper file lists the subjects inside it, so a search for "maths" finds it.
 - Names need only `en` when the words are in `src/i18n/terms.json`, the shared
   word list for exams ("Tier 1", "Physics", "Set A"). Otherwise add the other
   languages in the YAML, or the word to the list.
 - `npm run pictures -- <exam>` draws the picture shown when someone shares a
   link to it.
 
-## Logos, drawings and colours
+## The look
 
-Every cover is built from three things in the YAML, so a new exam looks right
-without any design work:
+A stationery shop for exams: every exam is a notebook on a coloured desk, with
+its logo on the label, a question paper behind it and a 2B pencil beside it. A
+new exam needs no design work, only this:
 
 | What | Where it is set |
 | --- | --- |
 | Logo | `logo:` in `src/data/bodies.yaml`, naming a file in `public/logos/`. An exam with its own logo sets `logo:` in its own file. |
-| Drawing | `art:` in an exam or bundle file, naming an `id` in `src/assets/art.svg`. |
-| Colour | `color:` and `accent:` in `src/data/categories.yaml`. Text on `color` is black, so keep it light. |
+| Notebook | `cover:` in the exam file: red, navy, sage, pink, cream or sky. |
+| Desk | `color:` in `src/data/categories.yaml`. Navy text has to be readable on it. |
 
 Logos are WebP files, up to 360 px a side, with the empty margin cropped off.
 `logo_source` records where each one came from. The JEE Advanced and GATE logos carry the
 year, so replace them when the next year's exam is announced.
 
 The logos belong to the exam bodies. If one asks you to stop using its logo,
-delete its `logo:` line and the covers show its initials instead. To turn every
-logo off, set `showLogos: false` in `src/site.config.ts`.
+delete its `logo:` line and the notebooks show its initials instead. To turn
+every logo off, set `showLogos: false` in `src/site.config.ts`.
 
-The site is an online store that looks like an exam. Each mark has one meaning,
-so keep it for that:
+Everything is drawn in CSS: see "The desk" in `src/styles/global.css`, with the
+colours at the top of that file. `scripts/pictures.mjs` draws the same things on
+the share pictures, and `public/favicon.svg` is the drawing all icons are made
+from. In the interface texts, `*word*` is set in red italics and `_word_` under
+a highlighter.
 
-| Mark | Means | Class in `src/styles/global.css` |
-| --- | --- | --- |
-| Written and ringed in red pen | A price, and nothing else | `.price` |
-| Red tick, red double underline | What you get; the headline's key words | `.tick`, `.underlined` |
-| Yellow highlighter | "Free", and the Buy button | `.free`, `.btn-buy` |
-| Filled bubble | The option you chose, or a finished step | `.option`, `.bubble` |
-| Green rubber stamp | Paid for | `.stamp` |
-| Two sheets under a card | A bundle | `.pile` |
-| Row of black marks | The edge of a page header, and "loading" | `.rule`, `.loading-bar` |
+The sounds are made by the browser (`src/scripts/sound.ts`), so there are no
+sound files. The celebration is a Lottie animation kept in
+`src/assets/lottie/`, played by `lottie-web`. Visitors whose device asks for
+less motion see neither moving pictures nor confetti.
 
-The pen strokes are small SVG files in `src/assets/pen/`. The colours are at the
-top of the stylesheet. `scripts/pictures.mjs` draws the same marks on the share
-pictures, and `public/favicon.svg` is the drawing all icons are made from.
-
-The typeface is [Anek](https://github.com/EkType/Anek), under the SIL Open Font
-License (`src/assets/fonts/OFL.txt`). The files are cut down from the
-`@fontsource-variable/anek-*` packages with `pyftsubset` and
-`fonttools varLib.instancer`: the Latin one keeps weights 400 to 800 and widths
-100 to 125, and each Indian script keeps one weight for headings only. The body
-text in those scripts uses the font already on the phone or computer. Prices use
-Kalam Bold by the Indian Type Foundry, under the same license, cut down from
-`@fontsource/kalam` to the digits, ₹ and `, . / +`.
+Headlines are set in Instrument Serif, text in DM Sans, the notes in Kalam, and
+headlines in Indian scripts in Noto Serif, all under the SIL Open Font License
+(`src/assets/fonts/OFL.txt`) and cut down with `pyftsubset`. Body text in Indian
+scripts uses the font already on the phone or computer.
 
 ## Go live
 
@@ -286,14 +338,21 @@ site runs, and tells visitors that sign-in or payments are not open yet.
      accounts. Until then, computers show Razorpay's own payment window instead
      of our QR.
    - Webhooks: add `https://exampyq.store/api/webhooks/razorpay` with the events
-     `payment.captured`, `order.paid` and `qr_code.credited`. Choose a secret
-     for it, and put the same one in `.secrets`.
+     `payment.captured`, `order.paid`, `qr_code.credited`, `refund.processed`
+     and `payment.dispute.lost`. Choose a secret for it, and put the same one in
+     `.secrets`.
 
    Run `npm run deploy` again, buy a bundle with the test UPI ID, and check
    that it opens in the library. Then put the live key ID, key secret and
    webhook secret in the same places and deploy once more.
-10. **Google Search.** Add exampyq.store in Google Search Console and submit
-    `https://exampyq.store/sitemap.xml`.
+10. **Google Search.** This is what gets the site found, so do it on the first
+    day. Add exampyq.store as a "Domain" property in
+    [Google Search Console](https://search.google.com/search-console), and
+    submit `https://exampyq.store/sitemap.xml` under Sitemaps. Then ask for
+    each exam page under URL inspection, "Request indexing". Bing Webmaster
+    Tools can copy all of it from Search Console in one step. New websites need
+    weeks to rise: what helps most is real papers (each one is a page of its
+    own in 9 languages) and links from places where students are.
 
 ## Keep it running
 
@@ -309,16 +368,10 @@ site runs, and tells visitors that sign-in or payments are not open yet.
   SELECT sample_query, lang, count FROM paper_requests ORDER BY count DESC LIMIT 50;
   ```
 
-- **After a refund** in the Razorpay dashboard, take the bundle back, as the
-  refund policy says. In the same console, with the payment ID from Razorpay:
-
-  ```sql
-  DELETE FROM entitlements WHERE order_id = (SELECT id FROM orders WHERE razorpay_payment_id = 'pay_XXXX');
-  UPDATE orders SET status = 'refunded' WHERE razorpay_payment_id = 'pay_XXXX';
-  ```
-
-  When someone paid twice for one order, refund the second payment (the one the
-  log calls "extra payment") and leave the bundle where it is.
+- **Refunds.** Refund the payment in the Razorpay dashboard. The bundle leaves
+  the buyer's library by itself when the refund goes through. When someone paid
+  twice for one order, refund the second payment (the one the log calls "extra
+  payment"), and the bundle stays. A part of the money back changes nothing.
 - **Undo a mistake in the database.** Cloudflare keeps the last 7 days:
 
   ```bash
@@ -350,6 +403,6 @@ npm run check
 ```
 
 `npm test` covers search ranking, translations, the catalogue, the upload and
-deploy scripts, sessions, Google tokens, Razorpay signatures, and the order and
-unlocking logic against the real database schema. `npm run check` type-checks
+deploy scripts, sign-ins, Google tokens, Razorpay signatures, the buyer's line in
+every PDF, and orders, refunds and unlocking against the real database schema. `npm run check` type-checks
 everything. Both also run on GitHub for every pull request.

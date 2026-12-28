@@ -4,7 +4,7 @@ full_name:
   hi: संयुक्त प्रवेश परीक्षा (मेन)
 body: nta
 category: engineering-entrance
-art: geometry
+cover: navy
 popularity: 98
 aliases:
   - jee
@@ -21,7 +21,7 @@ aliases:
   - ಜೆಇಇ ಮೇನ್
   - ജെഇഇ മെയിൻ
 related: [jee-advanced, neet-ug, gate]
-stages: [paper-1, paper-2]
+parts: [paper-1, paper-2]
 syllabus:
   summary:
     en: JEE Main Paper 1 is for B.E./B.Tech admissions. Paper 2 is for B.Arch (2A) and B.Planning (2B).

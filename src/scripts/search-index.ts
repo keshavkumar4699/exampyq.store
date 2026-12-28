@@ -7,7 +7,7 @@ async function get(cache: RequestCache): Promise<SearchIndex | null> {
   const res = await fetch('/search-index.json', { cache });
   if (!res.ok) throw new Error(String(res.status));
   const index: SearchIndex = await res.json();
-  return index?.v === 2 && Array.isArray(index.entries) ? index : null;
+  return index?.v === 3 && Array.isArray(index.entries) ? index : null;
 }
 
 /** What a paper shows before paying: "First questions free", or nothing. */

@@ -1,0 +1,6 @@
+# Part of the cbse-10 bundle. Add papers with: npm run upload -- paper.pdf --to cbse-10/hindi ...
+exam: cbse-10
+part: hindi
+name: { en: "Hindi", hi: "हिंदी", bn: "হিন্দি", mr: "हिंदी", te: "హిందీ", ta: "இந்தி", gu: "હિન્દી", kn: "ಹಿಂದಿ", ml: "ഹിന്ദി" }
+aliases: [हिन्दी]
+sittings: []

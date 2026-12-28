@@ -3,6 +3,7 @@ import { busy, cfg, s } from './config.ts';
 import { cachedMe, onMe, refreshMe, type Me } from './me.ts';
 import { go, watchLinks } from './nav.ts';
 import { offline, onceOnline, sayOffline, watchConnection } from './net.ts';
+import { setSounds, soundsOn, watchSounds } from './sound.ts';
 import { KEYS, loadText, saveText } from './store.ts';
 import { flash, showFlash, toast } from './toast.ts';
 
@@ -31,6 +32,13 @@ for (const d of document.querySelectorAll('dialog')) {
   d.addEventListener('click', (e) => {
     if ((e.target === d && pressed === d) || (e.target as Element).closest('[data-close]')) d.close();
   });
+}
+
+// The buy bar at the bottom steps aside while the page's own buy button is in view.
+const buyBar = document.querySelector('[data-buy-bar]');
+const buyHere = document.querySelector('main [data-buy]');
+if (buyBar && buyHere && !buyBar.contains(buyHere)) {
+  new IntersectionObserver(([e]) => buyBar.toggleAttribute('data-away', e!.isIntersecting), { threshold: 0.6 }).observe(buyHere);
 }
 
 // Language: a sheet with all nine, and one friendly offer to people whose
@@ -67,14 +75,8 @@ function offerLanguage() {
   });
 }
 
-// The header gets a rule under it once the page scrolls beneath it.
-const header = document.querySelector('[data-header]');
-const strip = document.querySelector('[data-strip]');
-if (header && strip) {
-  new IntersectionObserver(([entry]) => header.toggleAttribute('data-stuck', !entry.isIntersecting), { rootMargin: '-96px 0px 0px' }).observe(strip);
-}
-
 // On phones the category you are in may be off to the right: bring it into view.
+const strip = document.querySelector('[data-strip]');
 const pills = strip?.querySelector('ul');
 const here = strip?.querySelector('[aria-current]')?.getBoundingClientRect();
 if (pills && here && here.right > innerWidth) pills.scrollLeft = here.left - (innerWidth - here.width) / 2;
@@ -94,6 +96,15 @@ if (themeToggle) {
   themeToggle.addEventListener('change', () => {
     document.documentElement.classList.toggle('dark', themeToggle.checked);
     saveText(KEYS.theme, themeToggle.checked ? 'dark' : 'light');
+  });
+}
+
+const soundToggle = document.querySelector<HTMLInputElement>('[data-sound-toggle]');
+if (soundToggle) {
+  soundToggle.checked = soundsOn();
+  soundToggle.addEventListener('change', () => {
+    setSounds(soundToggle.checked);
+    toast({ id: 'sound', state: 'done', text: s(soundToggle.checked ? 'sound.on' : 'sound.off') });
   });
 }
 
@@ -123,9 +134,11 @@ function renderOwnership(me: Me) {
     if (has === !!btn.dataset.owned) return;
     btn.dataset.owned = has ? '1' : '';
     btn.dataset.label ??= btn.textContent ?? '';
-    btn.textContent = has ? s('bundle.owned') : btn.dataset.label;
-    btn.classList.toggle('btn-buy', !has);
+    const small = 'small' in btn.dataset;
+    btn.textContent = has ? s(small ? 'common.open' : 'bundle.owned') : btn.dataset.label;
+    btn.classList.toggle(small ? 'btn-solid' : 'btn-buy', !has);
     btn.classList.toggle('btn-line', has);
+    if (small) btn.setAttribute('aria-label', `${has ? s('bundle.owned') : btn.dataset.label}: ${btn.dataset.title}`);
   });
   // The price and the "unlock" words make way for "You own this bundle".
   document.querySelectorAll<HTMLElement>('[data-if-owned]').forEach((el) => (el.hidden = !owned.has(el.dataset.ifOwned!)));
@@ -142,9 +155,11 @@ onMe((me) => {
   renderOwnership(me);
 });
 
+addEventListener('epq:drawn', () => renderOwnership(cachedMe()));
+
 // Ask the server only when we think someone is signed in and the page shows
 // ownership, so anonymous visits never touch the Worker.
-if (cachedMe().user && document.querySelector('[data-buy], [data-file]')) refreshMe();
+if (cachedMe().user && document.querySelector('[data-buy], [data-file], [data-if-owned]')) refreshMe();
 
 document.addEventListener('click', async (e) => {
   const buy = (e.target as Element).closest<HTMLButtonElement>('[data-buy]');
@@ -157,10 +172,38 @@ document.addEventListener('click', async (e) => {
   pay?.openPay({ id: buy.dataset.buy!, title: buy.dataset.title!, price: buy.dataset.price! });
 });
 
+// "Download everything", in the library, on an exam's page and after paying.
+document.addEventListener('click', async (e) => {
+  const btn = (e.target as Element).closest<HTMLButtonElement>('[data-download-all]');
+  if (!btn?.dataset.downloadAll) return;
+  // The slip with the progress is behind the payment sheet.
+  btn.closest('dialog')?.close();
+  busy(btn, true);
+  const code = await part(() => import('./download-all.ts'));
+  busy(btn, false);
+  code?.downloadAll(btn.dataset.downloadAll);
+});
+
 // The payment code follows by itself, so that Buy answers at once, even when
 // the connection has dropped by then.
 if (document.querySelector('[data-buy]')) setTimeout(() => import('./pay.ts').catch(() => {}), 2_000);
 
+// The pill of the section that is being read, on an exam's page.
+const jump = document.querySelector('[data-jump]');
+if (jump) {
+  const pillOf = new Map([...jump.querySelectorAll<HTMLAnchorElement>('a')].map((a) => [document.getElementById(a.hash.slice(1)), a]));
+  const seen = new IntersectionObserver((entries) => {
+    const entry = entries.findLast((x) => x.isIntersecting);
+    if (!entry) return;
+    for (const [el, a] of pillOf) el === entry.target ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+    const a = pillOf.get(entry.target as HTMLElement)!;
+    const row = jump.querySelector('ul')!;
+    row.scrollTo({ left: a.offsetLeft - (row.clientWidth - a.offsetWidth) / 2 });
+  }, { rootMargin: '-25% 0px -70% 0px' });
+  for (const el of pillOf.keys()) if (el) seen.observe(el);
+}
+
+watchSounds();
 watchLinks();
 watchConnection();
 showFlash();
@@ -174,5 +217,4 @@ if (has('[data-library-list]')) part(() => import('./library.ts'));
 if (has('[data-reader-pages]')) part(() => import('./reader.ts'));
 if (has('[data-account-body]')) part(() => import('./account.ts'));
 if (has('[data-continue]')) part(() => import('./home.ts'));
-if (has('[data-carousel]')) part(() => import('./carousel.ts'));
 if (has('[data-not-found]')) part(() => import('./not-found.ts'));

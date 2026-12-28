@@ -1,0 +1,6 @@
+# Part of the gate bundle. Add papers with: npm run upload -- paper.pdf --to gate/ec ...
+exam: gate
+part: ec
+name: { en: "Electronics and Communication (EC)", hi: "इलेक्ट्रॉनिक्स और कम्युनिकेशन (EC)" }
+aliases: [ece, ec]
+sittings: []

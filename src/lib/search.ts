@@ -3,45 +3,53 @@
 // popular the exam is, like views on a video. No server, no cost.
 
 import type { Skin } from './cover.ts';
-import { NOISE, PAPER_WORDS, SOFT, SYLLABUS, YEAR_WORDS, fold } from './search-words.ts';
+import { NOISE, PAPER_WORDS, SOFT, SYLLABUS, WANTS, YEAR_WORDS, fold } from './search-words.ts';
 
-export type Kind = 'exam' | 'bundle' | 'paper';
+/** An exam (which is also its bundle), one paper, or a link to a book, mock test, course … */
+export type Kind = 'exam' | 'paper' | 'link';
+export type Want = 'book' | 'mock' | 'course' | 'notes';
 
 export interface IndexEntry {
   k: Kind;
   id: string;
   /** Display names by language; `en` is always present. */
   n: Record<string, string>;
-  /** Extra words people type: aliases, full names, other scripts. Bundles and
-   *  papers also match their exam's words, so those are not repeated here. */
+  /** Extra words people type: aliases, full names, other scripts. Papers and
+   *  links also match their exam's words, so those are not repeated here. */
   a?: string[];
-  /** Subjects inside a bundle ("neet biology"). They match, but count for less. */
+  /** Tiers and subjects inside an exam ("neet biology"). They match, but count for less. */
   w?: string[];
   /** Popularity 0–100. */
   p: number;
-  /** Language-free path. */
+  /** Language-free path; for links, the address on the other website. */
   u: string;
   /** Year range [from, to] (papers: [year, year]). */
   y?: [number, number];
-  /** Paper count (exams and bundles). */
+  /** Exam: how many papers. */
   c?: number;
-  /** Bundle: buyable now. */
+  /** Exam: its bundle can be bought now. */
   l?: boolean;
   /** Paper: what can be read without paying. 1: its first questions. 2: its first page. */
   f?: 1 | 2;
-  /** Parent exam id (bundles and papers). */
-  e?: string;
-  /** Cover (exams and bundles; a paper uses its bundle's). */
+  /** The exam of a paper, or the exams of a link. */
+  e?: string | string[];
+  /** Cover (exams; a paper uses its exam's). */
   s?: Skin;
-  /** Stage name by language, printed on the cover (bundles). */
-  t?: Record<string, string>;
-  /** Price in rupees (bundles). */
+  /** Exam: price in rupees. */
   r?: string;
+  /** Exam: how many books, mock tests, courses and notes its page lists. */
+  h?: Partial<Record<Want, number>>;
+  /** Link: what it is. */
+  x?: Want | 'official';
+  /** Link: nothing to pay there. */
+  g?: 1;
 }
 
 export interface SearchIndex {
-  v: 2;
+  v: 3;
   entries: IndexEntry[];
+  /** Other names of a tier or subject, and what it covers, by "<exam>/<tier or subject>". */
+  parts: Record<string, { a?: string[]; w?: string[] }>;
 }
 
 export interface Hit {
@@ -56,6 +64,17 @@ export interface Results {
   exact: boolean;
   /** They asked for a syllabus: link exams to their syllabus page. */
   syllabus: boolean;
+  /** They asked for books, mock tests, courses or notes: link exams to those. */
+  want: Want | null;
+}
+
+const ANCHORS: Record<Want, string> = { book: 'books', mock: 'mocks', course: 'courses', notes: 'notes' };
+
+/** Where a result leads, language-free: straight to what was asked for. */
+export function target(e: IndexEntry, { syllabus, want }: Pick<Results, 'syllabus' | 'want'>): string {
+  if (e.k !== 'exam') return e.u;
+  if (syllabus) return `${e.u}syllabus/`;
+  return want && e.h?.[want] ? `${e.u}#${ANCHORS[want]}` : e.u;
 }
 
 /** Where the digits 0 to 9 start in each script. */
@@ -97,7 +116,7 @@ export function queryTokens(query: string): string[] {
     if (isNumber(t) && YEAR_WORDS.has(next)) return false;
     // "paper" says nothing, but "paper 2" does.
     if (PAPER_WORDS.has(t) && isNumber(next) && !YEAR_WORDS.has(tokens[i + 2] ?? '')) return true;
-    return !NOISE.has(t) && !SYLLABUS.has(t);
+    return !NOISE.has(t) && !SYLLABUS.has(t) && !WANTS.has(t);
   });
 }
 
@@ -135,6 +154,8 @@ interface Prepared {
   joins: string[];
   /** Names and aliases, each between " | ", to look up neighbouring words. */
   text: string;
+  /** The same for the weak words. */
+  weakText: string;
 }
 
 const preparedCache = new WeakMap<SearchIndex, Prepared[]>();
@@ -147,15 +168,17 @@ function prepare(index: SearchIndex): Prepared[] {
     const byId = new Map(index.entries.map((e) => [`${e.k}:${e.id}`, e]));
     const own = (e?: IndexEntry) => (e ? [...Object.values(e.n), ...(e.a ?? [])] : []);
     all = index.entries.map((entry) => {
-      const exam = byId.get(`exam:${entry.e}`);
-      const bundle = entry.k === 'paper' ? byId.get(`bundle:${parentId(entry)}`) : undefined;
-      const phrases = [...new Set([...own(entry), ...(bundle?.a ?? []), ...own(exam), entry.id.replace(/[/-]/g, ' ')].map((p) => tokenize(p).join(' ')))];
+      const exams = [entry.e ?? []].flat().map((id) => byId.get(`exam:${id}`));
+      const part = entry.k === 'paper' ? index.parts[parentId(entry)] : undefined;
+      const phrases = [...new Set([...own(entry), ...(part?.a ?? []), ...exams.flatMap(own), entry.k === 'link' ? '' : entry.id.replace(/[/-]/g, ' ')].map((p) => tokenize(p).join(' ')))].filter(Boolean);
+      const weak = [...new Set((part ?? entry).w?.map((p) => tokenize(p).join(' ')))];
       return {
         entry,
         words: [...new Set(phrases.flatMap((p) => p.split(' ')))],
-        weak: [...new Set((bundle ?? entry).w?.flatMap(tokenize))],
+        weak: [...new Set(weak.flatMap((p) => p.split(' ')))],
         joins: phrases.map((p) => p.replaceAll(' ', '')),
         text: ` ${phrases.join(' | ')} `,
+        weakText: ` ${weak.join(' | ')} `,
       };
     });
     preparedCache.set(index, all);
@@ -177,7 +200,7 @@ function matcher(token: string, prev: string | undefined): (p: Prepared) => numb
     const follows = prev && !/\d/.test(prev) ? prev : null;
     const other = follows && new RegExp(` ${follows} \\d`);
     return (p) => {
-      if (!p.words.includes(token)) return 0;
+      if (!p.words.includes(token)) return follows && p.weakText.includes(` ${follows} ${token} `) ? 1.5 : 0;
       if (follows && p.text.includes(` ${follows} ${token} `)) return 3;
       // "tier 2" must not match "Tier 1 … Shift 2".
       return other && other.test(p.text) ? 0 : 2;
@@ -205,20 +228,18 @@ function matcher(token: string, prev: string | undefined): (p: Prepared) => numb
   };
 }
 
-const KIND_BOOST: Record<Kind, number> = { exam: 1.2, bundle: 1.1, paper: 1 };
-const boost = (e: IndexEntry) => KIND_BOOST[e.k] * (e.l === false ? 0.85 : 1) * (1 + e.p / 100);
+const KIND_BOOST: Record<Kind, number> = { exam: 1.2, paper: 1, link: 0.8 };
+const boost = (e: IndexEntry) => KIND_BOOST[e.k] * (1 + e.p / 100);
 
 const byScore = (a: Hit, b: Hit) => b.score - a.score || (b.entry.y?.[1] ?? 0) - (a.entry.y?.[1] ?? 0);
 
-/** Adds the exam and bundle that a result belongs to, just after it. */
+/** Adds the exam that a paper belongs to, just after it. */
 function withParents(hits: Hit[], all: Prepared[]): Hit[] {
   const byId = new Map(all.map((p) => [`${p.entry.k}:${p.entry.id}`, p.entry]));
   const out = new Map(hits.map((h) => [h.entry, h.score]));
   for (const { entry, score } of hits) {
-    const parents = [entry.k === 'paper' && byId.get(`bundle:${parentId(entry)}`), entry.e && byId.get(`exam:${entry.e}`)];
-    for (const parent of parents) {
-      if (parent && (out.get(parent) ?? 0) < score * 0.99) out.set(parent, score * 0.99);
-    }
+    const parent = entry.k === 'paper' && byId.get(`exam:${entry.e}`);
+    if (parent && (out.get(parent) ?? 0) < score * 0.99) out.set(parent, score * 0.99);
   }
   return [...out].map(([entry, score]) => ({ entry, score })).sort(byScore);
 }
@@ -226,13 +247,16 @@ function withParents(hits: Hit[], all: Prepared[]): Hit[] {
 export function search(index: SearchIndex, query: string): Results {
   const typed = tokenize(query);
   const syllabus = typed.some((t) => SYLLABUS.has(t));
-  if (!typed.length) return { hits: [], exact: true, syllabus };
-  const all = prepare(index);
+  const want = syllabus ? null : (typed.map((t) => WANTS.get(t)).find(Boolean) ?? null);
+  const asked = { syllabus, want };
+  if (!typed.length) return { hits: [], exact: true, ...asked };
+  // "jee main books": books only, no mock tests and no papers.
+  const all = prepare(index).filter(({ entry: e }) => (want ? e.k === 'exam' || e.x === want : true));
   const tokens = queryTokens(query);
-  // "previous year papers": no exam named yet, so show them all.
+  // "previous year papers" or "mock test": no exam named yet, so show them all.
   if (!tokens.length) {
-    const exams = index.entries.filter((e) => e.k === 'exam').map((entry) => ({ entry, score: entry.p }));
-    return { hits: exams.sort(byScore), exact: true, syllabus };
+    const shown = all.map((p) => p.entry).filter((e) => (want ? e.k === 'link' || e.h?.[want] : e.k === 'exam'));
+    return { hits: shown.map((entry) => ({ entry, score: entry.p })).sort(byScore), exact: true, ...asked };
   }
 
   // "2015 to 2024" is a range.
@@ -245,7 +269,9 @@ export function search(index: SearchIndex, query: string): Results {
     const matchers = words.map((w, i) => (isYear(w) ? null : matcher(w, words[i - 1]))).filter((m) => m !== null);
     const hits: Hit[] = [];
     for (const p of all) {
-      if (years && !inYears(p.entry)) continue;
+      // Books and courses have no year: "ncert 2024" still finds the book.
+      if (years && p.entry.k !== 'link' && !inYears(p.entry)) continue;
+      if (years && p.entry.k === 'link' && !want) continue;
       let total = years ? (p.entry.k === 'paper' ? 3 : 1) : 0;
       const ok = matchers.every((m) => {
         const s = m(p);
@@ -263,7 +289,7 @@ export function search(index: SearchIndex, query: string): Results {
     const named = tokens.filter((t) => !SOFT.has(t));
     if (named.length && named.length < tokens.length) hits = full(named);
   }
-  if (hits.length) return { hits: withParents(hits, all), exact: true, syllabus };
+  if (hits.length) return { hits: withParents(hits, all), exact: true, ...asked };
 
   // Nothing matches every word: offer what matches the most of them, as long as
   // one of them is a real word ("1" or "a" alone says nothing).
@@ -283,19 +309,17 @@ export function search(index: SearchIndex, query: string): Results {
     return [{ entry: p.entry, value, score: found.reduce((sum, f) => sum + f.s, 0) * boost(p.entry) }];
   });
   const most = (list: typeof near) => list.reduce((m, x) => Math.max(m, x.value), 0);
-  const papers = near.filter((x) => x.entry.k === 'paper');
-  const others = near.filter((x) => x.entry.k !== 'paper');
-  // Single papers only when they match more than their exam does.
-  const best = most(papers) > most(others) ? papers : others;
+  // Links and single papers only when they match more than an exam does.
+  const best = (['exam', 'link', 'paper'] as const).map((k) => near.filter((x) => x.entry.k === k)).reduce((a, b) => (most(b) > most(a) ? b : a));
   const closest = best.filter((x) => x.value === most(best)).sort(byScore).slice(0, 8);
-  return { hits: withParents(closest, all), exact: false, syllabus };
+  return { hits: withParents(closest, all), exact: false, ...asked };
 }
 
 export function displayName(entry: IndexEntry, lang: string): string {
   return entry.n[lang] ?? entry.n.en;
 }
 
-/** The cover for a result. A paper uses the cover of the bundle it is in. */
+/** The cover for a result. A paper uses its exam's; links have none. */
 export function skinOf(index: SearchIndex, entry: IndexEntry): Skin | undefined {
-  return entry.s ?? index.entries.find((x) => x.k === 'bundle' && x.id === parentId(entry))?.s;
+  return entry.s ?? (entry.k === 'paper' ? index.entries.find((x) => x.k === 'exam' && x.id === entry.e)?.s : undefined);
 }

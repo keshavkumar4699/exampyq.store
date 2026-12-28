@@ -1,0 +1,6 @@
+# Part of the cbse-10 bundle. Add papers with: npm run upload -- paper.pdf --to cbse-10/science ...
+exam: cbse-10
+part: science
+name: { en: "Science", hi: "विज्ञान", bn: "বিজ্ঞান", mr: "विज्ञान", te: "విజ్ఞాన శాస్త్రం", ta: "அறிவியல்", gu: "વિજ્ઞાન", kn: "ವಿಜ್ಞಾನ", ml: "ശാസ്ത്രം" }
+covers: [physics, chemistry, biology]
+sittings: []

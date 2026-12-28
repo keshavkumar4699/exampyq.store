@@ -2,6 +2,7 @@
 // waiting for. The box is in the page from the start (Base.astro) and is a live
 // region, so screen readers read each message out.
 import { s, setStatus, type StatusState } from './config.ts';
+import { play } from './sound.ts';
 import { KEYS, load, save } from './store.ts';
 
 export interface Message {
@@ -39,6 +40,7 @@ export function dismiss(id: string) {
 
 export function toast({ state, text, id, action, stay = false, lang, onClose }: Message) {
   if (!box) return;
+  if (state !== 'working') play(state === 'waiting' ? 'wait' : state);
   const same = id ? box.querySelector(`[data-toast="${id}"]:not([data-out])`) : null;
   const el = document.createElement('div');
   el.className = 'toast';

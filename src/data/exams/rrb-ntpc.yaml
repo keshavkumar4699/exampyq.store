@@ -4,7 +4,7 @@ full_name:
   hi: आरआरबी गैर-तकनीकी लोकप्रिय श्रेणियां
 body: rrb
 category: railways
-art: train
+cover: navy
 popularity: 89
 aliases:
   - ntpc
@@ -27,7 +27,7 @@ aliases:
   - ആർആർബി എൻടിപിസി
   - റെയിൽവേ
 related: [ssc-cgl, ssc-chsl]
-stages: [cbt-1, cbt-2]
+parts: [cbt-1, cbt-2]
 syllabus:
   summary:
     en: RRB NTPC has two computer-based tests (CBT 1 and CBT 2), followed by a typing or aptitude test for some posts.

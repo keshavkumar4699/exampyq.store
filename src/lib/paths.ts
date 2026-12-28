@@ -3,25 +3,30 @@
 
 export const examPath = (exam: string) => `/${exam}/`;
 export const syllabusPath = (exam: string) => `/${exam}/syllabus/`;
-/** bundleId is "<exam>/<stage>", so the bundle page is /<exam>/<stage>/. */
-export const bundlePath = (bundleId: string) => `/${bundleId}/`;
-export const sittingPath = (bundleId: string, slug: string) => `/${bundleId}/${slug}/`;
+/** One paper: "/cbse-10/science-2024/". partId is "<exam>/<tier, paper or subject>". */
+export const sittingPath = (partId: string, slug: string) => `/${partId}-${slug}/`;
 export const categoryPath = (category: string) => `/exams/${category}/`;
 export const bodyPath = (body: string) => `/${body}/`;
 export const readerPath = (fileId: string) => `/library/read/?f=${encodeURIComponent(fileId)}`;
 
-/** A paid file's id: "<exam>/<stage>/<sitting>/<type>-<lang>". */
-export const fileId = (bundleId: string, sitting: string, type: string, lang: string) =>
-  `${bundleId}/${sitting}/${type}-${lang}`;
+/** Parts that hold something other than past papers. Every exam can have them. */
+export const EXTRA_PARTS = { mocks: 'mock', notes: 'notes', books: 'book' } as const;
+
+/** A paid file's id: "<exam>/<part>/<sitting>/<type>-<lang>". */
+export const fileId = (partId: string, sitting: string, type: string, lang: string) =>
+  `${partId}/${sitting}/${type}-${lang}`;
+
+/** Where the browser gets a paid file: to read, or to save. */
+export const filePath = (id: string, save = false) => `/api/files/${id}${save ? '?save=1' : ''}`;
 
 /** Where a paid file lives in the private R2 bucket. */
 export const r2KeyForFile = (id: string) => `papers/${id}.pdf`;
 
-/** The bundle a file belongs to: its first two path segments. */
+/** The bundle a file belongs to. A bundle is a whole exam, so its id is the exam's. */
 export function bundleOfFile(id: string): string | null {
   const parts = id.split('/');
   if (parts.length !== 4 || parts.some((p) => !/^[a-z0-9-]+$/.test(p))) return null;
-  return `${parts[0]}/${parts[1]}`;
+  return parts[0];
 }
 
 /** First-level paths that are not exam or body slugs. */

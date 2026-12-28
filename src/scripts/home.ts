@@ -22,14 +22,14 @@ async function render(me: Me) {
   if (!index) return;
   const opened = places().flatMap((p) => {
     const found = findFile(index, p.id);
-    const bundleId = p.id.split('/').slice(0, 2).join('/');
+    const bundleId = p.id.split('/')[0];
     return found && me.owned.includes(bundleId) ? [{ ...found, ...p, bundleId }] : [];
   });
   const cards = opened.map((p) =>
     card(readerUrl(p.id), thumb(p.bundle.skin), sittingTitle(p.bundle, p.sitting), `${fileTitle(p.sitting, p.file)} · ${s('reader.page', { n: p.page, total: p.total })}`, Math.max(1, Math.round((10 * p.page) / p.total))),
   );
   for (const id of me.owned) {
-    if (index[id] && !opened.some((p) => p.bundleId === id)) cards.push(card(`${cfg.library}#${id}`, thumb(index[id].skin), nameIn(index[id].n), s('bundle.papers', { n: index[id].s.length })));
+    if (index[id] && !opened.some((p) => p.bundleId === id)) cards.push(card(`${cfg.library}#${id}`, thumb(index[id].skin), nameIn(index[id].n), s('bundle.papers', { n: index[id].c })));
   }
   list.innerHTML = cards.slice(0, MOST).join('');
   box.hidden = !cards.length;

@@ -1,8 +1,9 @@
-// Razorpay Checkout's success handler posts here. A valid signature proves
-// the payment belongs to this order, so the bundle unlocks at once.
+// Razorpay Checkout's success handler posts here. A valid signature proves that
+// the payment belongs to this order; whether the money has really arrived is
+// asked from Razorpay itself, and only then the bundle unlocks.
 import type { APIRoute } from 'astro';
 import { fail, json, readJson, sameOrigin } from '../../../../server/http.ts';
-import { getOrder, grant, orderView, settlePayment } from '../../../../server/orders.ts';
+import { getOrder, orderView, settlePayment } from '../../../../server/orders.ts';
 import { closeQr, fetchPayment, verifyCheckoutSignature } from '../../../../server/razorpay.ts';
 import { currentUser, env, rzpAuth } from '../../../../server/runtime.ts';
 
@@ -22,16 +23,12 @@ export const POST: APIRoute = async ({ request, params, locals }) => {
   const auth = rzpAuth();
   if (!(await verifyCheckoutSignature(rzpOrderId, paymentId, signature, auth.keySecret))) return fail(400, 'bad_signature');
 
-  const now = Date.now();
-  await grant(env.DB, order.id, { id: paymentId, amount: order.amount_paise, method: 'upi' }, 'checkout', now);
-  locals.cfContext.waitUntil(
-    (async () => {
-      // Make sure the money is captured (only matters if auto-capture is off),
-      // and close the QR so the same bundle cannot be paid for twice.
-      const payment = await fetchPayment(auth, paymentId).catch(() => null);
-      if (payment?.status === 'authorized') await settlePayment(env.DB, auth, order, payment, 'checkout', now);
-      if (order.razorpay_qr_id) await closeQr(auth, order.razorpay_qr_id).catch(() => {});
-    })(),
-  );
+  // If Razorpay does not answer now, the order stays open: the payment sheet
+  // keeps asking, and the webhook and the every-minute check also settle it.
+  const payment = await fetchPayment(auth, paymentId).catch(() => null);
+  if (payment && payment.order_id === order.razorpay_order_id && (await settlePayment(env.DB, auth, order, payment, 'checkout', Date.now()))) {
+    // Close the QR so that the same bundle cannot be paid for twice.
+    if (order.razorpay_qr_id) locals.cfContext.waitUntil(closeQr(auth, order.razorpay_qr_id).catch(() => {}));
+  }
   return json(orderView((await getOrder(env.DB, order.id)) ?? order, user));
 };

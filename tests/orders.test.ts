@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import {
+  ORDERS_AN_HOUR,
   ORDER_TTL_MS,
   QR_TTL_MS,
   getMe,
@@ -13,13 +14,15 @@ import {
   owns,
   reconcile,
   settlePayment,
+  tidy,
+  tooManyOrders,
   upsertUser,
 } from '../src/server/orders.ts';
 import { createD1 } from './helpers/d1.mjs';
 import { fakeRazorpay } from './helpers/fake-razorpay.mjs';
 
 const NOW = Date.UTC(2026, 11, 21, 10, 0, 0);
-const BUNDLE = 'ssc-cgl/tier-1';
+const BUNDLE = 'ssc-cgl';
 let db: any;
 let user: any;
 
@@ -192,6 +195,111 @@ describe('handleWebhook', () => {
     const { auth } = rzpRoutes();
     assert.match(await handleWebhook(db, auth, { event: 'refund.created', payload: { payment: { entity: payment() as any } } }, NOW), /ignored/);
     assert.match(await handleWebhook(db, auth, { event: 'payment.captured', payload: { payment: { entity: payment({ order_id: 'order_other' }) as any } } }, NOW), /no order/);
+  });
+});
+
+describe('money that went back', () => {
+  const captured = (id: string, order: any) => ({ event: 'payment.captured', payload: { payment: { entity: payment({ id, order_id: order.razorpay_order_id }) as any } } });
+  const refund = (id: string, order: any, amount = 10000) => ({
+    event: 'refund.processed',
+    payload: { payment: { entity: payment({ id, order_id: order.razorpay_order_id, amount_refunded: amount, status: 'captured' }) as any }, refund: { entity: { payment_id: id, amount } } },
+  });
+  const start = async (now = NOW) => {
+    const { auth } = rzpRoutes();
+    return { auth, order: await openOrder(db, auth, { user, bundleId: BUNDLE, title: 't', amount: 10000, qr: false, now }) };
+  };
+
+  it('locks the bundle again after a full refund, and nothing old opens it', async () => {
+    const { auth, order } = await start();
+    await handleWebhook(db, auth, captured('pay_1', order), NOW);
+    assert.equal(await owns(db, user.id, BUNDLE), true);
+    assert.match(await handleWebhook(db, auth, refund('pay_1', order), NOW + 1), /locked again/);
+    assert.equal(await owns(db, user.id, BUNDLE), false);
+    assert.equal((await getOrder(db, order.id))?.status, 'refunded');
+    assert.deepEqual((await getMe(db, user)).orders, []);
+    // Razorpay may send old news again, and so may someone with a copy of it.
+    await handleWebhook(db, auth, captured('pay_1', order), NOW + 2);
+    assert.equal(await grant(db, order.id, { id: 'pay_1', amount: 10000 }, 'checkout', NOW + 3), false);
+    assert.match(await handleWebhook(db, auth, refund('pay_1', order), NOW + 4), /locked again/);
+    assert.equal(await owns(db, user.id, BUNDLE), false);
+  });
+
+  it('a refund that is heard of before its payment keeps the bundle locked', async () => {
+    const { auth, order } = await start();
+    await handleWebhook(db, auth, refund('pay_1', order), NOW);
+    await handleWebhook(db, auth, captured('pay_1', order), NOW + 1);
+    assert.equal(await owns(db, user.id, BUNDLE), false);
+  });
+
+  it('gives back a payment made twice and keeps the bundle open', async () => {
+    const { auth, order } = await start();
+    await handleWebhook(db, auth, captured('pay_1', order), NOW);
+    await handleWebhook(db, auth, captured('pay_2', order), NOW);
+    assert.match(await handleWebhook(db, auth, refund('pay_2', order), NOW + 1), /still paid/);
+    assert.equal(await owns(db, user.id, BUNDLE), true);
+    await handleWebhook(db, auth, refund('pay_1', order), NOW + 2);
+    assert.equal(await owns(db, user.id, BUNDLE), false);
+  });
+
+  it('a part of the money back takes nothing away; a lost dispute does', async () => {
+    const { auth, order } = await start();
+    await handleWebhook(db, auth, captured('pay_1', order), NOW);
+    assert.match(await handleWebhook(db, auth, refund('pay_1', order, 5000), NOW), /nothing changed/);
+    assert.equal(await owns(db, user.id, BUNDLE), true);
+    await handleWebhook(db, auth, { event: 'payment.dispute.lost', payload: { payment: { entity: payment({ order_id: order.razorpay_order_id }) as any } } }, NOW);
+    assert.equal(await owns(db, user.id, BUNDLE), false);
+  });
+
+  it('can be bought again after a refund', async () => {
+    const first = await start();
+    await handleWebhook(db, first.auth, captured('pay_1', first.order), NOW);
+    await handleWebhook(db, first.auth, refund('pay_1', first.order), NOW);
+    const auth = fakeRazorpay({ 'POST /orders': (b: any) => ({ id: 'order_again', amount: b.amount, currency: 'INR', status: 'created' }) }).auth;
+    const order = await openOrder(db, auth, { user, bundleId: BUNDLE, title: 't', amount: 10000, qr: false, now: NOW + 1000 });
+    assert.notEqual(order.id, first.order.id);
+    await handleWebhook(db, auth, captured('pay_2', order), NOW + 2000);
+    assert.equal(await owns(db, user.id, BUNDLE), true);
+  });
+});
+
+describe('payments that are not what they claim', () => {
+  it('one payment cannot unlock two orders', async () => {
+    const { auth } = rzpRoutes();
+    const other = await upsertUser(db, { sub: 'google-2', email: 'b@example.com', name: 'B' }, 'en', NOW);
+    const mine = await openOrder(db, auth, { user, bundleId: BUNDLE, title: 't', amount: 10000, qr: false, now: NOW });
+    const theirs = await openOrder(db, auth, { user: other, bundleId: 'neet-ug', title: 't', amount: 10000, qr: false, now: NOW });
+    assert.equal(await settlePayment(db, auth, mine, payment() as any, 'checkout', NOW), true);
+    assert.equal(await settlePayment(db, auth, theirs, payment() as any, 'checkout', NOW), false);
+    assert.equal(await owns(db, other.id, 'neet-ug'), false);
+  });
+
+  it('buying one bundle opens that one only, for that buyer only', async () => {
+    const { auth } = rzpRoutes();
+    const other = await upsertUser(db, { sub: 'google-2', email: 'b@example.com', name: 'B' }, 'en', NOW);
+    const order = await openOrder(db, auth, { user, bundleId: BUNDLE, title: 't', amount: 10000, qr: false, now: NOW });
+    await settlePayment(db, auth, order, payment() as any, 'webhook', NOW);
+    assert.deepEqual(await Promise.all([owns(db, user.id, BUNDLE), owns(db, user.id, 'neet-ug'), owns(db, other.id, BUNDLE)]), [true, false, false]);
+  });
+});
+
+describe('housekeeping', () => {
+  it('stops someone who opens orders without end', async () => {
+    const { auth } = rzpRoutes();
+    for (let i = 0; i < ORDERS_AN_HOUR; i++) {
+      assert.equal(await tooManyOrders(db, user.id, NOW), false);
+      await openOrder(db, auth, { user, bundleId: `exam-${i}`, title: 't', amount: 10000, qr: false, now: NOW });
+    }
+    assert.equal(await tooManyOrders(db, user.id, NOW), true);
+    assert.equal(await tooManyOrders(db, user.id, NOW + 3_600_001), false);
+  });
+
+  it('clears old sign-ins and counters', async () => {
+    const day = 86_400_000;
+    db.raw.prepare('INSERT INTO sessions VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)').run('old', user.id, '', 0, NOW - 31 * day, 'new', user.id, '', 0, NOW - day);
+    db.raw.prepare('INSERT INTO downloads VALUES (?, ?, 1), (?, ?, 1)').run(user.id, NOW / day - 20, user.id, Math.floor(NOW / day));
+    await tidy(db, NOW);
+    assert.deepEqual(db.raw.prepare('SELECT id FROM sessions').all().map((r: any) => r.id), ['new']);
+    assert.equal(db.raw.prepare('SELECT count(*) AS n FROM downloads').get().n, 1);
   });
 });
 

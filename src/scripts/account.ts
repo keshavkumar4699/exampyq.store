@@ -36,6 +36,7 @@ async function render(me: Me) {
   body.hidden = false;
   setStatus(status, 'done', s('auth.signed_in', { name: me.user.name || me.user.email }));
   body.querySelector('[data-account-email]')!.textContent = me.user.email;
+  showDevices();
   const index = await loadLibraryIndex().catch(() => ({}) as LibraryIndex);
   const when = new Intl.DateTimeFormat(`${cfg.lang}-IN`, { dateStyle: 'medium' });
   const rows = (me.orders ?? []).map((o) => {
@@ -65,6 +66,29 @@ select.addEventListener('change', async () => {
   const res = await api('/api/profile', { method: 'PUT', body: { lang } });
   flash(res.ok ? 'done' : 'problem', res.ok ? 'lang.changed' : 'account.lang_failed');
   go(lang === 'en' ? '/account/' : `/${lang}/account/`);
+});
+
+// Where this account is signed in. The oldest device is signed out by itself
+// when there are too many, and "Sign out on the others" does it at once.
+const devices = body.querySelector('[data-account-devices]') as HTMLElement;
+const others = body.querySelector('[data-sign-out-others]') as HTMLButtonElement;
+
+async function showDevices() {
+  const res = await api<{ devices: Array<{ name: string; last_seen: number; here: boolean }> }>('/api/devices');
+  if (!res.ok) return;
+  const when = new Intl.DateTimeFormat(`${cfg.lang}-IN`, { dateStyle: 'medium', timeStyle: 'short' });
+  devices.innerHTML = res.data.devices
+    .map((d) => `<li class="flex flex-wrap justify-between gap-x-4 gap-y-1"><span class="font-semibold" lang="en">${escapeHtml(d.name)}</span><span class="text-ink-2">${escapeHtml(d.here ? s('account.this_device') : s('account.last_used', { when: when.format(new Date(d.last_seen)) }))}</span></li>`)
+    .join('');
+  others.hidden = res.data.devices.length < 2;
+}
+
+others.addEventListener('click', async () => {
+  busy(others, true);
+  const res = await api('/api/devices', { method: 'DELETE' });
+  busy(others, false);
+  setStatus(status, res.ok ? 'done' : 'problem', s(res.ok ? 'account.others_out' : 'common.error'));
+  showDevices();
 });
 
 const saved = loadText(KEYS.theme) ?? 'system';

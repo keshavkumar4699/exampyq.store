@@ -2,155 +2,201 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Anek (Ek Type, Mumbai; SIL Open Font License) is one family for English and
-   all eight Indian scripts on the site. The files are cut down: Latin has every
-   weight and width, each Indian script has the one headline style. Body text in
-   Indian languages uses the phone's own font, so those pages stay light. */
+/* Headlines: Instrument Serif. Text: DM Sans. Notes in handwriting: Kalam. The
+   Indian scripts have Noto Serif for headlines; their body text uses the phone's
+   own font, so those pages stay light. All are cut down to the letters the site
+   uses and free to use: see src/assets/fonts/OFL.txt. */
 @font-face {
-  font-family: "Anek Latin";
-  src: url("../assets/fonts/anek-latin.woff2") format("woff2");
-  font-weight: 400 800;
-  font-stretch: 100% 125%;
+  font-family: "Instrument Serif";
+  src: url("../assets/fonts/instrument-serif.woff2") format("woff2");
   font-display: swap;
-  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B7, U+00D7, U+00E9, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026;
 }
 @font-face {
-  font-family: "Anek Latin";
-  src: url("../assets/fonts/anek-rupee.woff2") format("woff2");
-  font-weight: 400 800;
-  font-stretch: 100% 125%;
+  font-family: "Instrument Serif";
+  src: url("../assets/fonts/instrument-serif-italic.woff2") format("woff2");
+  font-style: italic;
   font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../assets/fonts/serif-rupee.woff2") format("woff2");
   unicode-range: U+20B9;
 }
-/* Kalam (Indian Type Foundry; same license): prices, written by hand. Digits,
-   the rupee sign and , . / + only, so small that it travels inside this file. */
+@font-face {
+  font-family: "DM Sans";
+  src: url("../assets/fonts/dm-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("../assets/fonts/dm-sans-rupee.woff2") format("woff2");
+  font-weight: 400 700;
+  unicode-range: U+20B9;
+}
 @font-face {
   font-family: "Kalam";
-  src: url("../assets/fonts/kalam-marks.woff2") format("woff2");
+  src: url("../assets/fonts/kalam.woff2") format("woff2");
   font-display: swap;
-  unicode-range: U+0020, U+002B-002C, U+002E-0039, U+20B9;
 }
-/* Same width as Anek, so nothing jumps when the font arrives. */
+/* Same width as the real fonts, so nothing jumps when they arrive. */
 @font-face {
-  font-family: "Anek Fallback";
+  font-family: "DM Fallback";
   src: local("Roboto"), local("Arial"), local("Liberation Sans");
-  size-adjust: 96.5%;
-  ascent-override: 93%;
-  descent-override: 21%;
+  size-adjust: 104%;
+  ascent-override: 95%;
+  descent-override: 30%;
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: "Anek Deva";
-  src: url("../assets/fonts/anek-devanagari.woff2") format("woff2");
+  font-family: "Fallback Serif";
+  src: local("Noto Serif"), local("Times New Roman"), local("Liberation Serif");
+  size-adjust: 86%;
+  ascent-override: 115%;
+  descent-override: 36%;
+  line-gap-override: 0%;
+}
+@font-face {
+  /* Never start these names with "Serif": without quotes (the build drops them) browsers refuse the rule. */
+  font-family: "Deva Serif";
+  src: url("../assets/fonts/noto-serif-devanagari.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
-  font-family: "Anek Beng";
-  src: url("../assets/fonts/anek-bangla.woff2") format("woff2");
+  font-family: "Beng Serif";
+  src: url("../assets/fonts/noto-serif-bengali.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
-  font-family: "Anek Taml";
-  src: url("../assets/fonts/anek-tamil.woff2") format("woff2");
+  font-family: "Taml Serif";
+  src: url("../assets/fonts/noto-serif-tamil.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
-  font-family: "Anek Telu";
-  src: url("../assets/fonts/anek-telugu.woff2") format("woff2");
+  font-family: "Telu Serif";
+  src: url("../assets/fonts/noto-serif-telugu.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
-  font-family: "Anek Gujr";
-  src: url("../assets/fonts/anek-gujarati.woff2") format("woff2");
+  font-family: "Gujr Serif";
+  src: url("../assets/fonts/noto-serif-gujarati.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
-  font-family: "Anek Knda";
-  src: url("../assets/fonts/anek-kannada.woff2") format("woff2");
+  font-family: "Knda Serif";
+  src: url("../assets/fonts/noto-serif-kannada.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
-  font-family: "Anek Mlym";
-  src: url("../assets/fonts/anek-malayalam.woff2") format("woff2");
+  font-family: "Mlym Serif";
+  src: url("../assets/fonts/noto-serif-malayalam.woff2") format("woff2");
   font-display: swap;
 }
 
-/* Store tokens. Change the look here: every component reads these. */
+/* A student's desk: cream paper, navy ink, red cover, sticky notes. Change the
+   look here: every component reads these. */
 @theme {
-  --font-sans: "Anek Latin", "Anek Fallback", system-ui, -apple-system, "Segoe UI", "Noto Sans",
+  --font-sans: "DM Sans", "DM Fallback", system-ui, -apple-system, "Segoe UI", "Noto Sans",
     "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Telugu", "Noto Sans Tamil",
     "Noto Sans Gujarati", "Noto Sans Kannada", "Noto Sans Malayalam", "Nirmala UI", sans-serif;
-  --font-display: var(--font-sans);
+  --font-display: "Instrument Serif", "Fallback Serif", Georgia, serif;
   --font-hand: "Kalam", var(--font-sans);
 
-  --color-canvas: #f5f3ed;
-  --color-surface: #ffffff;
-  --color-wash: #ebe8df;
-  --color-line: #000000;
-  --color-soft: #d8d5ca;
-  --color-ink: #000000;
-  --color-ink-2: #55554f;
+  --color-canvas: #f8f2e4;
+  --color-surface: #fffdf7;
+  --color-wash: #f0e8d3;
+  --color-line: #1b2154;
+  --color-soft: #d9cfb8;
+  --color-ink: #1b2154;
+  --color-ink-2: #555a7d;
 
-  /* Solid buttons: Sign in, Download. */
-  --color-solid: #000000;
-  --color-on-solid: #ffffff;
-  /* The highlighter: Buy buttons, "Free" and the home page. */
-  --color-marker: #ffe933;
-  /* The examiner's red pen: prices, ticks and the underlined words. */
-  --color-pen: #cf1717;
+  /* Small buttons and the dark sections. */
+  --color-solid: #1b2154;
+  --color-on-solid: #fffdf7;
+  --color-navy: #1b2154;
+  --color-night: #0f1638;
+  /* Buy buttons, and the red of headlines and small labels. */
+  --color-red: #d63a21;
+  --color-pen: #c5301a;
 
-  --color-success: #0b6b46;
-  --color-success-bg: #c9f2dd;
+  /* Sticky notes and covers. */
+  --color-pink: #f3c3b8;
+  --color-sky: #a6c6ea;
+  --color-lemon: #ffe474;
+  --color-sage: #8fb39a;
+  --color-mustard: #f3b13a;
+  --color-cream: #fffaf0;
+
+  --color-success: #1c6b45;
+  --color-success-bg: #d3e8d6;
   --color-warning: #7a4300;
-  --color-error: #b3170c;
+  --color-error: #b0240f;
 
-  --radius-box: 4px;
-  --shadow-hard: 4px 4px 0 var(--color-line);
-  --shadow-hard-lg: 8px 8px 0 var(--color-line);
+  --radius-box: 14px;
+  --shadow-hard: 5px 5px 0 var(--color-shade);
+  --shadow-hard-lg: 8px 8px 0 var(--color-shade);
+  --color-shade: #1b2154;
   --ease-store: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out-back: cubic-bezier(0.2, 1.2, 0.4, 1);
 }
 
 .dark {
-  --color-canvas: #171715;
-  --color-surface: #22221f;
-  --color-wash: #2e2e2a;
-  --color-line: #77776e;
-  --color-soft: #3d3d38;
-  --color-ink: #f4f4f0;
-  --color-ink-2: #b3b3a9;
-  --color-solid: #f4f4f0;
-  --color-on-solid: #000000;
-  --color-pen: #ff7a6e;
-  --color-success: #6fe0ac;
-  --color-success-bg: #123526;
+  --color-canvas: #10153a;
+  --color-surface: #1a2150;
+  --color-wash: #242c62;
+  --color-line: #6b75ad;
+  --color-soft: #343d75;
+  --color-ink: #fbf5e8;
+  --color-ink-2: #bcc1df;
+  --color-solid: #fbf5e8;
+  --color-on-solid: #1b2154;
+  --color-navy: #0a0e2b;
+  --color-night: #0a0e2b;
+  --color-pen: #ff917b;
+  --color-shade: #050719;
+  --color-success: #86d9ab;
+  --color-success-bg: #17402f;
   --color-warning: #ffc46b;
-  --color-error: #ff9184;
+  --color-error: #ff9d8b;
 }
 
-/* Coloured page headers and covers keep black-on-colour in both themes. */
+/* Paper, covers and sticky notes keep navy ink in both themes. */
 .on-color {
-  --color-canvas: #f5f3ed;
-  --color-surface: #ffffff;
-  --color-wash: #ebe8df;
-  --color-line: #000000;
-  --color-soft: #000000;
-  --color-ink: #000000;
-  --color-ink-2: rgb(0 0 0 / 0.78);
-  --color-solid: #000000;
-  --color-on-solid: #ffffff;
-  --color-pen: #cf1717;
-  color: #000;
+  --color-canvas: #f8f2e4;
+  --color-surface: #fffdf7;
+  --color-wash: #f0e8d3;
+  --color-line: #1b2154;
+  --color-soft: #1b2154;
+  --color-ink: #1b2154;
+  --color-ink-2: #343a69;
+  --color-solid: #1b2154;
+  --color-on-solid: #fffdf7;
+  --color-pen: #c5301a;
+  --color-shade: #1b2154;
+  color: var(--color-ink);
   color-scheme: light;
 }
+/* The navy sections: cream ink, mustard marks. */
+.on-navy {
+  --color-line: #3c4583;
+  --color-ink: #fbf5e8;
+  --color-ink-2: #c3c8e6;
+  --color-pen: #f3b13a;
+  --color-solid: #fbf5e8;
+  --color-on-solid: #1b2154;
+  color: var(--color-ink);
+}
 
-:lang(hi), :lang(mr) { --font-display: "Anek Latin", "Anek Deva", "Noto Sans Devanagari", "Nirmala UI", sans-serif; }
-:lang(bn) { --font-display: "Anek Latin", "Anek Beng", "Noto Sans Bengali", "Nirmala UI", sans-serif; }
-:lang(ta) { --font-display: "Anek Latin", "Anek Taml", "Noto Sans Tamil", "Nirmala UI", sans-serif; }
-:lang(te) { --font-display: "Anek Latin", "Anek Telu", "Noto Sans Telugu", "Nirmala UI", sans-serif; }
-:lang(gu) { --font-display: "Anek Latin", "Anek Gujr", "Noto Sans Gujarati", "Nirmala UI", sans-serif; }
-:lang(kn) { --font-display: "Anek Latin", "Anek Knda", "Noto Sans Kannada", "Nirmala UI", sans-serif; }
-:lang(ml) { --font-display: "Anek Latin", "Anek Mlym", "Noto Sans Malayalam", "Nirmala UI", sans-serif; }
+/* On the red card the word that matters is yellow. */
+.on-red { --color-pen: #ffe474; }
+
+:lang(hi), :lang(mr) { --font-display: "Instrument Serif", "Deva Serif", "Noto Serif Devanagari", "Nirmala UI", serif; }
+:lang(bn) { --font-display: "Instrument Serif", "Beng Serif", "Noto Serif Bengali", "Nirmala UI", serif; }
+:lang(ta) { --font-display: "Instrument Serif", "Taml Serif", "Noto Serif Tamil", "Nirmala UI", serif; }
+:lang(te) { --font-display: "Instrument Serif", "Telu Serif", "Noto Serif Telugu", "Nirmala UI", serif; }
+:lang(gu) { --font-display: "Instrument Serif", "Gujr Serif", "Noto Serif Gujarati", "Nirmala UI", serif; }
+:lang(kn) { --font-display: "Instrument Serif", "Knda Serif", "Noto Serif Kannada", "Nirmala UI", serif; }
+:lang(ml) { --font-display: "Instrument Serif", "Mlym Serif", "Noto Serif Malayalam", "Nirmala UI", serif; }
 
 @view-transition {
   navigation: auto;
@@ -162,46 +208,42 @@
     color: var(--color-ink);
     -webkit-text-size-adjust: 100%;
     color-scheme: light;
-    scroll-padding-top: 140px;
+    scroll-padding-top: 150px;
+    scroll-behavior: smooth;
   }
   html.dark {
     color-scheme: dark;
   }
   body {
-    font-size: 17px;
-    line-height: 1.45;
+    font-size: 16px;
+    line-height: 1.55;
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
   }
   html:not([lang="en"]) body {
-    font-size: 16px;
-    line-height: 1.6;
+    line-height: 1.65;
   }
   *, ::before, ::after {
     border-color: var(--color-line);
   }
   /* Room at the end of the footer for the fixed Buy bar on phones. */
   @media (max-width: 1023px) {
-    body:has([data-buy-bar]) footer { padding-bottom: calc(73px + env(safe-area-inset-bottom)); }
+    body:has([data-buy-bar]) footer { padding-bottom: calc(77px + env(safe-area-inset-bottom)); }
   }
   button, summary, label, select {
     cursor: pointer;
   }
   :focus-visible {
-    outline: 3px solid var(--color-ink);
-    outline-offset: 2px;
+    outline: 3px solid var(--color-pen);
+    outline-offset: 3px;
   }
   dialog::backdrop {
-    background: rgb(0 0 0 / 0.55);
+    background: rgb(15 22 56 / 0.6);
   }
   ::selection {
-    background: var(--color-marker);
-    color: #000;
-  }
-  .on-color ::selection {
-    background: #000;
-    color: #fff;
+    background: var(--color-mustard);
+    color: #1b2154;
   }
 }
 
@@ -210,133 +252,154 @@
   .wrap {
     --side: 16px;
     width: 100%;
-    max-width: 1312px;
+    max-width: 1296px;
     margin-inline: auto;
     /* A phone held sideways keeps clear of the camera notch. */
     padding-inline: max(var(--side), env(safe-area-inset-left)) max(var(--side), env(safe-area-inset-right));
   }
   @media (min-width: 640px) {
-    .wrap { --side: 24px; }
+    .wrap { --side: 28px; }
   }
   @media (min-width: 1024px) {
     .wrap { --side: 48px; }
   }
-  /* The header, category strip and page title share one colour per category. */
-  .band {
-    background: var(--band, var(--color-canvas));
-  }
-  /* A little easier on the eyes at night. */
-  .dark .band.on-color {
-    background: color-mix(in oklab, var(--band) 86%, #000);
+  /* Ruled paper: the head of every page. */
+  .ruled {
+    background: repeating-linear-gradient(transparent 0 31px, color-mix(in oklab, var(--color-soft) 48%, transparent) 31px 32px) 0 14px, var(--color-canvas);
   }
   .rule {
-    border-bottom: 1px solid var(--color-line);
+    border-bottom: 1.5px solid var(--color-line);
   }
-  /* The row of black marks along the edge of an answer sheet. */
-  .rule::after,
-  .marks::before {
-    content: "";
-    display: block;
-    position: relative;
-    height: 8px;
-    background: repeating-linear-gradient(90deg, var(--marks, var(--color-line)) 0 5px, transparent 5px 18px);
-    background-color: inherit;
+  /* The announcement on top, the ticker, the dark section and the footer. */
+  .navy {
+    background: var(--color-navy);
+  }
+  .site-header {
+    background: var(--color-canvas);
+    border-bottom: 1.5px solid var(--color-line);
   }
 
-  .site-header[data-stuck] {
-    box-shadow: 0 1px 0 var(--color-line);
-  }
-  /* The name as on an answer sheet: P, Y and Q are three bubbles, filled in. */
+  /* A red mark with the examiner's tick, and the name in serif. */
   .wordmark {
     display: inline-flex;
     align-items: center;
-    font-size: 30px;
+    gap: 0.3em;
+    font-family: var(--font-display);
+    font-size: 32px;
     line-height: 1;
-    font-weight: 800;
-    font-stretch: 125%;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
   }
-  .wordmark i {
-    display: grid;
-    place-items: center;
-    width: 1.5em;
-    height: 1.5em;
-    margin-left: 0.12em;
-    border: 0.13em solid var(--color-ink);
+  .wordmark::before {
+    content: "";
+    flex: none;
+    width: 0.92em;
+    height: 0.92em;
     border-radius: 50%;
-    background: radial-gradient(closest-side, var(--color-ink) 96%, transparent) center / 112% 112% no-repeat;
-    color: var(--band, var(--color-canvas));
-    font-size: 0.56em;
-    font-style: normal;
-    font-stretch: 112%;
-    letter-spacing: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.8 12.8c1.4.9 2.5 2.2 3.4 4C11.900 12.600 14.200 9.600 17.600 7' fill='none' stroke='%23fffdf7' stroke-width='2.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat, var(--color-red);
+    transition: rotate 400ms var(--ease-out-back);
   }
-  .wordmark.on-black {
-    --color-ink: #fff;
-    --band: #000;
+  a:hover > .wordmark::before {
+    rotate: -14deg;
   }
-  a:hover > .wordmark i {
-    animation: fill 380ms var(--ease-store) both;
-  }
-  a:hover > .wordmark i:nth-of-type(2) { animation-delay: 120ms; }
-  a:hover > .wordmark i:nth-of-type(3) { animation-delay: 240ms; }
 
   /* Type */
   .display {
     font-family: var(--font-display);
-    font-weight: 650;
-    font-stretch: 116%;
-    letter-spacing: -0.025em;
-    line-height: 1;
+    font-weight: 400;
+    letter-spacing: -0.022em;
+    line-height: 1.02;
     text-wrap: balance;
     overflow-wrap: break-word;
   }
-  .display-xl { font-size: clamp(min(38px, 10.4vw), 4.8vw, 68px); line-height: 1; }
-  .display-lg { font-size: clamp(32px, 4.6vw, 60px); }
-  .display-md { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.1; letter-spacing: -0.015em; }
-  .display-sm { font-size: 20px; line-height: 1.2; letter-spacing: -0.01em; font-stretch: 108%; }
-  html:not([lang="en"]) .display { letter-spacing: 0; line-height: 1.25; }
-  html:not([lang="en"]) .display-xl { font-size: clamp(32px, 4.2vw, 56px); line-height: 1.22; }
-  html:not([lang="en"]) .display-lg { font-size: clamp(27px, 3.8vw, 48px); }
-  .display [lang="en"], [lang="en"].display { letter-spacing: -0.025em; }
+  .display-xl { font-size: clamp(min(46px, 13vw), 7vw, 104px); line-height: 0.98; }
+  .display-lg { font-size: clamp(38px, 4.6vw, 62px); }
+  .display-md { font-size: clamp(29px, 3vw, 40px); line-height: 1.06; }
+  .display-sm { font-size: 23px; line-height: 1.12; letter-spacing: -0.012em; }
+  html:not([lang="en"]) .display { letter-spacing: 0; line-height: 1.3; }
+  html:not([lang="en"]) .display-xl { font-size: clamp(31px, 4.9vw, 68px); line-height: 1.32; }
+  html:not([lang="en"]) .display-lg { font-size: clamp(27px, 3.5vw, 46px); }
+  html:not([lang="en"]) .display-md { font-size: clamp(23px, 2.4vw, 31px); }
+  html:not([lang="en"]) .display-sm { font-size: 19px; }
+  .display [lang="en"], [lang="en"].display { letter-spacing: -0.02em; }
+  /* The word that matters, in red; the words that matter most, under a highlighter. */
+  .display em {
+    color: var(--color-pen);
+  }
+  html:not([lang="en"]) .display em {
+    font-style: normal;
+  }
+  .display mark {
+    padding-inline: 0.06em;
+    margin-inline: -0.06em;
+    background: linear-gradient(var(--color-mustard), var(--color-mustard)) 0 100% / 100% 0.4em no-repeat;
+    box-decoration-break: clone;
+    color: inherit;
+  }
+  .dark .ruled .display mark {
+    background-image: linear-gradient(#a56a08, #a56a08);
+  }
+  /* Small red capitals over a headline. */
+  .eyebrow {
+    color: var(--color-pen);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  html:not([lang="en"]) .eyebrow {
+    font-size: 15px;
+    letter-spacing: 0;
+  }
 
-  /* Buttons lift onto a hard shadow, then press back down. */
+  /* Pills. The red one stands on a hard shadow and presses down into it. */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     min-height: 48px;
-    padding: 6px 18px;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-box);
-    font-weight: 550;
+    padding: 6px 22px;
+    border: 1.5px solid var(--color-line);
+    border-radius: 999px;
+    font-weight: 600;
     line-height: 1.2;
     text-align: center;
-    transition: transform 150ms var(--ease-store), box-shadow 150ms var(--ease-store), background-color 150ms var(--ease-store);
+    transition: translate 160ms var(--ease-store), box-shadow 160ms var(--ease-store), background-color 160ms var(--ease-store);
+  }
+  .btn-sm {
+    min-height: 40px;
+    padding-inline: 16px;
+    font-size: 15px;
   }
   @media (hover: hover) {
-    .btn:hover {
-      transform: translate(-4px, -4px);
-      box-shadow: var(--shadow-hard);
-    }
+    .btn:hover { background: var(--color-wash); }
   }
-  .btn:active {
-    transform: none;
-    box-shadow: none;
-  }
-  .btn-solid {
+  .btn-solid,
+  .btn-solid:hover {
     background: var(--color-solid);
     border-color: var(--color-solid);
     color: var(--color-on-solid);
   }
-  .btn-solid:hover {
-    box-shadow: 4px 4px 0 var(--color-pen);
+  .btn-buy,
+  .btn-buy:hover {
+    background: var(--color-red);
+    border-color: var(--color-line);
+    color: #fff;
+    box-shadow: 4px 4px 0 var(--color-shade);
   }
-  .btn-buy {
-    background: var(--color-marker);
-    border-color: #000;
-    color: #000;
+  @media (hover: hover) {
+    .btn-solid:hover { translate: 0 -2px; box-shadow: 0 4px 0 color-mix(in oklab, var(--color-solid) 35%, transparent); }
+    .btn-buy:hover { translate: -2px -2px; box-shadow: 6px 6px 0 var(--color-shade); }
+  }
+  .btn:active {
+    translate: 0 1px;
+    box-shadow: none;
+  }
+  .btn-buy:active {
+    translate: 4px 4px;
+    box-shadow: none;
   }
   .btn-line {
     background: var(--color-surface);
@@ -346,17 +409,12 @@
     border-color: transparent;
     color: var(--color-ink);
   }
-  .btn-quiet:hover {
-    transform: none;
-    box-shadow: none;
-    background: var(--color-wash);
-  }
   .btn[disabled],
   .btn[aria-disabled="true"] {
-    opacity: 0.45;
+    opacity: 0.5;
     pointer-events: none;
   }
-  /* Pressed and working on it. */
+  /* Pressed and working on it: the bubble on an answer sheet fills and empties. */
   .btn[aria-busy="true"] {
     pointer-events: none;
   }
@@ -380,111 +438,93 @@
     position: fixed;
     z-index: 20;
     inset: auto 0 0;
-    padding: 12px max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    padding: 12px max(20px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     background: var(--color-surface);
-    border-top: 1px solid var(--color-line);
+    border-top: 1.5px solid var(--color-line);
+    transition: translate 260ms var(--ease-store), visibility 260ms;
   }
+  .buy-bar[data-away] { translate: 0 100%; visibility: hidden; }
   @media (min-width: 1024px) {
     .buy-bar { display: none; }
   }
 
-  /* One of several choices, as in the paper: a bubble and its label. The bubble
-     of the chosen one is filled in. */
+  /* One of several choices: a pill that turns navy when it is chosen. */
   .option {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     min-height: 40px;
-    padding-block: 4px;
+    padding: 4px 16px;
+    border: 1.5px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-surface);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
     white-space: nowrap;
+    transition: background-color 160ms var(--ease-store), color 160ms var(--ease-store);
   }
-  .option[aria-current="page"],
+  @media (hover: hover) {
+    .option:hover { background: var(--color-wash); }
+  }
+  .option[aria-current],
   .option[aria-pressed="true"],
   .option:has(:checked) {
-    font-weight: 600;
+    background: var(--color-solid);
+    border-color: var(--color-solid);
+    color: var(--color-on-solid);
   }
   .option:has(:focus-visible) {
-    outline: 3px solid var(--color-ink);
-    outline-offset: 2px;
+    outline: 3px solid var(--color-pen);
+    outline-offset: 3px;
   }
 
   .label {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 1px 8px;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-box);
-    font-size: 14px;
-    line-height: 1.5;
+    gap: 5px;
+    padding: 3px 11px;
+    border: 1.5px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-surface);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
     white-space: nowrap;
   }
   .label-dark {
-    background: #000;
-    border-color: #000;
+    background: #1b2154;
+    border-color: #1b2154;
+    color: #fffdf7;
+  }
+  .label-red {
+    background: var(--color-red);
+    border-color: var(--color-red);
     color: #fff;
   }
 
-  /* The price is the examiner's mark: written by hand in red pen, and ringed.
-     100 is full marks. The pen goes round again when the card is touched. */
   .price {
-    position: relative;
     display: inline-block;
-    padding: 0.62em 0.78em 0.36em 0.7em;
-    margin-block: -2px;
-    color: var(--color-pen);
-    font-family: var(--font-hand);
-    font-size: 21px;
+    font-size: 23px;
     font-weight: 700;
-    line-height: 1;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
     white-space: nowrap;
-    rotate: -3deg;
   }
-  .price::before {
-    --inked: 100%;
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: conic-gradient(from 32deg, transparent calc(100% - var(--inked)), currentColor 0);
-    mask: url("../assets/pen/ring.svg") center / 100% 100% no-repeat;
-  }
-  /* No two marks next to each other are quite the same. */
-  :is(article, li):nth-child(3n + 2) .price { rotate: 2deg; }
-  :is(article, li):nth-child(3n) .price { rotate: -6deg; }
-  :is(article, li):nth-child(3n + 2) .price::before { scale: -1 1; }
-  :is(article, li):nth-child(3n) .price::before { scale: -1; }
   .price-lg {
-    font-size: clamp(28px, 8.7vw, 34px);
+    font-size: clamp(38px, 4vw, 48px);
+    line-height: 1;
   }
-  /* Ringed inside a sentence: the lines stay where they are. */
-  .price-in {
-    padding-block: 0.52em 0.26em;
-    margin: -0.6em -0.1em -0.4em;
-    font-size: 1.12em;
-  }
-  .card-link:hover .price::before,
-  .row-link:hover .price::before {
-    animation: ink 460ms var(--ease-store) both;
-  }
-
-  /* "Free" gets the highlighter. */
   .free {
-    position: relative;
-    isolation: isolate;
     display: inline-block;
-    padding: 2px 10px 1px;
-    color: #000;
-    font-weight: 600;
+    padding: 2px 11px;
+    border-radius: 999px;
+    background: var(--color-success-bg);
+    color: var(--color-success);
+    font-size: 14px;
+    font-weight: 700;
     line-height: 1.5;
     white-space: nowrap;
-  }
-  .free::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: var(--color-marker);
-    mask: url("../assets/pen/swipe.svg") center / 100% 100% no-repeat;
   }
 
   /* A rubber stamp: paid for. */
@@ -495,25 +535,14 @@
     width: fit-content;
     padding: 4px 11px;
     border: 2px solid currentColor;
-    border-radius: 6px;
+    border-radius: 8px;
     outline: 1px solid currentColor;
     outline-offset: 2px;
     margin: 4px;
     color: var(--color-success);
     font-weight: 700;
-    font-stretch: 108%;
     line-height: 1.3;
     rotate: -3deg;
-  }
-  .stamp-lg {
-    padding: 8px 20px;
-    border-width: 3px;
-    border-radius: 9px;
-    outline-width: 1.5px;
-    outline-offset: 3px;
-    font-size: 28px;
-    font-weight: 800;
-    rotate: -6deg;
   }
 
   /* A tick in red pen. */
@@ -525,50 +554,39 @@
     mask: url("../assets/pen/tick.svg") center / 100% 100% no-repeat;
   }
 
-  /* The words that matter, underlined twice. */
-  .underlined {
-    padding-bottom: 0.14em;
-    background: url("../assets/pen/underline.svg") 0 100% / 100% 0.21em no-repeat;
-    box-decoration-break: clone;
-    animation: underline 620ms var(--ease-store) 420ms both;
-  }
-
   /* Boxes */
   .card {
     background: var(--color-surface);
-    border: 1px solid var(--color-line);
+    border: 1.5px solid var(--color-line);
     border-radius: var(--radius-box);
     /* Not "hidden": the price column could not follow the page any more. */
     overflow: clip;
   }
   .card-link {
     position: relative;
-    transition: transform 150ms var(--ease-store), box-shadow 150ms var(--ease-store);
+    transition: translate 200ms var(--ease-store), box-shadow 200ms var(--ease-store);
   }
   @media (hover: hover) {
     .card-link:hover {
-      transform: translate(-4px, -4px);
+      translate: -3px -3px;
       box-shadow: var(--shadow-hard);
     }
   }
   .card-link:active {
-    transform: none;
+    translate: 0;
     box-shadow: none;
   }
-  /* A bundle is a pile of papers: two more sheets lie under the card. */
-  .pile,
-  .card-link.pile:hover {
-    --sheet: 3px;
-    box-shadow:
-      var(--sheet) var(--sheet) 0 -1px var(--color-surface),
-      var(--sheet) var(--sheet) 0 0 var(--color-line),
-      calc(2 * var(--sheet)) calc(2 * var(--sheet)) 0 -1px var(--color-surface),
-      calc(2 * var(--sheet)) calc(2 * var(--sheet)) 0 0 var(--color-line);
+  /* Something you can buy stands off the page. */
+  .pile {
+    box-shadow: var(--shadow-hard);
   }
   @media (hover: hover) {
-    .card-link.pile:hover { --sheet: 5px; }
+    .card-link.pile:hover { box-shadow: 8px 8px 0 var(--color-shade); }
   }
-  .card-link.pile:active { --sheet: 0px; }
+  .card-link.pile:active {
+    translate: 5px 5px;
+    box-shadow: none;
+  }
   /* Makes the whole card clickable through its title link. */
   .stretch::after {
     content: "";
@@ -581,29 +599,10 @@
     z-index: 2;
   }
   .rows > * + * {
-    border-top: 1px solid var(--color-line);
-  }
-  /* Cells side by side with a line between them, also when they wrap. */
-  .cells {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1px;
-    border-block: 1px solid var(--color-line);
-    background: var(--color-line);
-  }
-  .cells > * {
-    flex: 1 1 auto;
-    padding: 14px 20px;
-    background: var(--color-surface);
-  }
-  .cells > :first-child {
-    flex-grow: 999;
-  }
-  @media (min-width: 640px) {
-    .cells > * { padding-inline: 28px; }
+    border-top: 1px solid var(--color-soft);
   }
   .row-link {
-    transition: background-color 150ms var(--ease-store);
+    transition: background-color 160ms var(--ease-store);
   }
   .row-link:hover {
     background: var(--color-wash);
@@ -620,19 +619,24 @@
   .field {
     width: 100%;
     min-height: 48px;
-    padding: 0 16px;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-box);
+    padding: 0 18px;
+    border: 1.5px solid var(--color-line);
+    border-radius: 999px;
     background: var(--color-surface);
     color: var(--color-ink);
     font: inherit;
+    /* Tall enough for the letters below and above the line in Indian scripts. */
+    line-height: 2.5;
   }
   .field::placeholder {
+    /* Chrome cuts the hint off below the line: this leaves room for Indian scripts. */
+    padding-block: 0.4em;
+    text-overflow: ellipsis;
     color: var(--color-ink-2);
     opacity: 1;
   }
   .field:focus {
-    outline: 2px solid var(--color-ink);
+    outline: 3px solid var(--color-mustard);
     outline-offset: 0;
   }
   .field::-webkit-search-cancel-button {
@@ -642,12 +646,12 @@
   .modal {
     margin: auto;
     padding: 0;
-    width: min(460px, calc(100vw - 32px));
+    width: min(470px, calc(100vw - 32px));
     max-height: calc(100dvh - 32px);
     background: var(--color-surface);
     color: var(--color-ink);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-box);
+    border: 1.5px solid var(--color-line);
+    border-radius: 20px;
     box-shadow: var(--shadow-hard-lg);
   }
   @media (max-width: 639px) {
@@ -655,13 +659,16 @@
       margin: auto 0 0;
       width: 100vw;
       max-width: 100vw;
-      border-width: 1px 0 0;
-      border-radius: 0;
+      border-width: 1.5px 0 0;
+      border-radius: 22px 22px 0 0;
       box-shadow: none;
     }
   }
   .modal[open] {
-    animation: rise 320ms var(--ease-out-back);
+    animation: rise 340ms var(--ease-out-back);
+  }
+  .modal[open]::backdrop {
+    animation: appear 220ms var(--ease-store);
   }
 
   /* Answer-sheet bubble: filled when a step is done or an option is chosen. */
@@ -671,25 +678,25 @@
     flex: none;
     width: 22px;
     height: 22px;
-    border: 1.5px solid var(--color-ink);
+    border: 1.5px solid currentColor;
     border-radius: 50%;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1;
     background: radial-gradient(closest-side, var(--color-ink) 94%, transparent) center / 0 0 no-repeat;
     transition: background-size 260ms var(--ease-store), color 160ms var(--ease-store);
   }
   .bubble-on,
   [data-state="done"] > .bubble,
-  [aria-current="page"] > .bubble,
-  [aria-pressed="true"] > .bubble,
-  :checked + .bubble {
+  [aria-current="page"] > .bubble {
     background-size: 112% 112%;
+    border-color: var(--color-ink);
     color: var(--color-canvas);
   }
   [data-state="active"] > .bubble {
     background-size: 56% 56%;
     color: transparent;
+    border-color: var(--color-ink);
     animation: pulse 900ms var(--ease-store) infinite alternate;
   }
 
@@ -741,23 +748,19 @@
     align-items: center;
     padding: 3px;
     background: var(--color-surface);
-    border: 1px solid var(--color-line);
+    border: 1.5px solid var(--color-line);
     border-radius: 999px;
-    box-shadow: var(--shadow-hard);
+    box-shadow: 4px 4px 0 var(--color-shade);
     animation: rise 260ms var(--ease-store) both;
-  }
-  .reader-bar .btn {
-    border-radius: 999px;
   }
 
   .prose-epq h2 {
     font-family: var(--font-display);
-    font-size: 24px;
-    line-height: 1.2;
-    font-weight: 650;
-    font-stretch: 110%;
-    letter-spacing: -0.01em;
-    margin: 36px 0 8px;
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    margin: 40px 0 8px;
   }
   .prose-epq p,
   .prose-epq ul,
@@ -778,144 +781,191 @@
   }
 }
 
-/* ── Covers (built in src/lib/cover.ts) ─────────────────────────────────── */
+/* ── The desk (built in src/lib/cover.ts) ───────────────────────────────────
+   Everything here is drawn in em, so font-size sets its size. */
+
+/* A notebook with an elastic band. The label carries the exam's own logo, and
+   the mark below it is an answer-sheet bubble, filled in. */
+.nb {
+  --nb: #e5432b;
+  --band: #1b2154;
+  --mark: #fffdf7;
+  display: block;
+  position: relative;
+  width: 13em;
+  height: 17.4em;
+  border-radius: 0.35em 0.95em 0.95em 0.35em;
+  background: linear-gradient(90deg, rgb(15 22 56 / 0.2) 0 0.75em, transparent 0.75em), var(--nb);
+  box-shadow: 0.25em 0.4em 0.7em rgb(15 22 56 / 0.24);
+  color: #1b2154;
+}
+.nb::after {
+  content: "";
+  position: absolute;
+  inset: 0 1.75em 0 auto;
+  width: 0.5em;
+  background: var(--band);
+}
+.nb-label {
+  position: absolute;
+  z-index: 1;
+  inset: 1.9em 3em auto 1.75em;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.35em;
+  min-height: 6.7em;
+  padding: 0.55em 0.4em 0.5em;
+  background: #fffdf7;
+  text-align: center;
+}
+.nb-label img,
+.nb-label .initials {
+  width: auto;
+  max-width: 5.6em;
+  height: 3.3em;
+  object-fit: contain;
+}
+.nb-label .initials { font-size: 1.3em; height: auto; }
+.nb-label b {
+  display: block;
+  font-family: "Instrument Serif", var(--font-display);
+  font-size: 1.5em;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+html:not([lang="en"]) .nb-label b { font-size: 1.1em; line-height: 1.25; letter-spacing: 0; }
+/* The bubble, --f full. */
+.nb-mark {
+  position: absolute;
+  right: 4.4em;
+  bottom: 2.3em;
+  width: 2.1em;
+  height: 2.1em;
+  border: 0.16em solid var(--mark);
+  border-radius: 50%;
+}
+.nb-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0.28em;
+  border-radius: 50%;
+  background: var(--mark);
+  transition: scale 260ms var(--ease-out-back);
+}
+.nb-navy { --nb: #1b2154; --band: #f3b13a; background-image: linear-gradient(90deg, rgb(255 255 255 / 0.12) 0 0.75em, transparent 0.75em); }
+.nb-sage { --nb: #8fb39a; --band: #fffaf0; }
+.nb-pink { --nb: #f0bcb0; --band: #e5432b; --mark: #1b2154; }
+.nb-cream { --nb: #fffaf0; --band: #e5432b; --mark: #1b2154; }
+.nb-cream .nb-label { background: #ffe474; }
+.nb-sky { --nb: #7fa9d8; --band: #1b2154; }
+.initials {
+  font-weight: 700;
+}
+
+/* A question paper: ruled lines and bubbles, seen behind the notebook. */
+.sheet {
+  display: block;
+  position: relative;
+  width: 13em;
+  height: 17.4em;
+  background:
+    radial-gradient(circle at 0.55em 0.55em, transparent 0.3em, #1b2154 0.34em 0.42em, transparent 0.46em) 8.6em 1.6em / 1.3em 2.2em no-repeat,
+    repeating-linear-gradient(#1b2154 0 0.13em, transparent 0.13em 1.1em) 1.3em 3.6em / 6.4em 100% no-repeat,
+    linear-gradient(#1b2154, #1b2154) 1.3em 1.5em / 5em 0.5em no-repeat,
+    #fffdf7;
+  box-shadow: 0.2em 0.3em 0.6em rgb(15 22 56 / 0.2);
+}
+.sheet::after {
+  content: "";
+  position: absolute;
+  inset: 3.4em 1em 1.4em auto;
+  width: 3.9em;
+  background: radial-gradient(circle at 0.55em 0.55em, transparent 0.32em, #1b2154 0.36em 0.46em, transparent 0.5em) 0 0 / 1.3em 1.6em;
+}
+
+/* A 2B pencil, the one that answer sheets ask for. */
+.pencil {
+  --p: #f3b13a;
+  display: block;
+  width: 0.95em;
+  height: 14em;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.35) 30%, transparent 30% 68%, rgb(15 22 56 / 0.18) 68%), linear-gradient(#e78d7e 0 5%, #d9d2c2 5% 8%, var(--p) 8% 86%, #f2d7ab 86% 95%, #1b2154 95%);
+  clip-path: polygon(0 0, 100% 0, 100% 86%, 58% 99%, 42% 99%, 0 86%);
+}
+
+/* A sticky note, held by a strip of tape. */
+.note {
+  display: block;
+  position: relative;
+  min-width: 8.4em;
+  padding: 1.5em 1em 1.1em;
+  background: var(--n, #ffe474);
+  box-shadow: 0.2em 0.35em 0.6em rgb(15 22 56 / 0.18);
+  color: #1b2154;
+  font-family: var(--font-hand);
+  line-height: 1.35;
+  white-space: pre-line;
+}
+.tape::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -0.7em;
+  left: 50%;
+  width: 5.4em;
+  height: 1.5em;
+  background: repeating-linear-gradient(-55deg, rgb(240 160 150 / 0.75) 0 0.4em, rgb(255 253 247 / 0.75) 0.4em 0.8em);
+  translate: -50%;
+  rotate: -4deg;
+}
+
+/* An admit card. */
+.admit {
+  display: block;
+  position: relative;
+  width: 17em;
+  height: 10.4em;
+  border: 0.13em solid #1b2154;
+  background:
+    linear-gradient(#e5432b, #e5432b) 0 0 / 100% 2em no-repeat,
+    linear-gradient(#a6c6ea, #a6c6ea) right 1.1em bottom 1.3em / 4em 5em no-repeat,
+    repeating-linear-gradient(#1b2154 0 0.14em, transparent 0.14em 1.25em) 1.1em 3.3em / 8.6em 4em no-repeat,
+    repeating-linear-gradient(90deg, #1b2154 0 0.16em, transparent 0.16em 0.4em, #1b2154 0.4em 0.7em, transparent 0.7em 0.95em) 1.1em 8em / 8.6em 1.1em no-repeat,
+    #fffdf7;
+  color: #fffdf7;
+}
+.admit b {
+  position: absolute;
+  inset: 0.32em 1.2em auto;
+  font-size: 0.86em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.6;
+}
+/* A picture area: things on a coloured desk. */
 .cv {
   position: relative;
   container-type: size;
   aspect-ratio: 1;
   overflow: hidden;
   background: var(--c);
-  color: #000;
+  color: #1b2154;
 }
-.cv-art {
+.cv > * {
   position: absolute;
-  width: 78cqh;
-  height: 78cqh;
-  left: -12cqh;
-  top: -8cqh;
+  font-size: 4.25cqh;
+  transition: transform 320ms var(--ease-out-back);
 }
-
-/* A question paper. Everything inside is in em, so font-size sets its size. */
-.paper {
-  position: absolute;
-  width: 14.4em;
-  height: 20em;
-  padding: 1.3em 0.8em 0;
-  background: #fff;
-  border: 1px solid #000;
-  color: #000;
-  text-align: center;
-  line-height: 1.15;
-  overflow: hidden;
-  transition: transform 260ms var(--ease-out-back);
-}
-.paper img,
-.paper .initials {
-  display: block;
-  margin: 0 auto 0.6em;
-  width: auto;
-  max-width: 9.5em;
-  height: 5em;
-  object-fit: contain;
-}
-.paper .initials {
-  font-size: 1.7em;
-  line-height: 2.9em;
-  height: 2.9em;
-  margin-bottom: 0.35em;
-}
-.initials {
-  font-weight: 800;
-  font-stretch: 112%;
-}
-.paper b {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.95em;
-  line-height: 1;
-  font-weight: 750;
-  font-stretch: 114%;
-  letter-spacing: -0.02em;
-}
-.paper i {
-  display: block;
-  margin-top: 0.35em;
-  font-size: 1.12em;
-  font-style: normal;
-  font-weight: 500;
-}
-.paper em {
-  position: absolute;
-  top: 0.35em;
-  right: 0.5em;
-  font-size: 1.35em;
-  font-style: normal;
-  font-weight: 700;
-  font-stretch: 108%;
-}
-.paper-omr {
-  display: block;
-  width: 7.6em;
-  height: 6.9em;
-  margin: 0.9em auto 0;
-  padding-top: 0;
-}
-html:not([lang="en"]) .paper b {
-  font-size: 1.6em;
-  line-height: 1.25;
-  letter-spacing: 0;
-}
-
-/* A bundle: three papers, the front one readable. */
-.cv-bundle .paper {
-  --r: calc(4deg + var(--n) * 5deg);
-  font-size: 4.15cqh;
-  left: 36cqh;
-  top: 13cqh;
-  transform: rotate(var(--r));
-  transform-origin: 50% 100%;
-}
-.card-link:hover .cv-bundle .paper {
-  transform: translateY(-2cqh) rotate(calc(-2deg + var(--n) * 10deg));
-}
-
-/* An exam: the logo large. */
-.cv-exam {
-  aspect-ratio: 4 / 3;
-}
-.cv-exam .cv-art {
-  left: auto;
-  right: -8cqh;
-  top: 8cqh;
-  width: 92cqh;
-  height: 92cqh;
-  transition: transform 260ms var(--ease-out-back);
-}
-.cv-exam .tile {
-  position: absolute;
-  left: 7cqh;
-  bottom: 7cqh;
-  width: 56cqh;
-  height: 56cqh;
-}
-.card-link:hover .cv-exam .cv-art {
-  transform: rotate(-6deg) scale(1.04);
-}
-
-.tile {
-  display: grid;
-  place-items: center;
-  background: #fff;
-  border: 1px solid #000;
-  border-radius: var(--radius-box);
-  color: #000;
-  overflow: hidden;
-}
-.tile img {
-  width: 82%;
-  height: 82%;
-  object-fit: contain;
-}
+.cv .nb { left: calc(50% - 6.7em); top: calc(50% - 8.5em); transform: rotate(-4deg); }
+.cv .sheet { left: calc(50% - 4.4em); top: calc(50% - 9em); transform: rotate(8deg); }
+.cv .pencil { left: calc(50% + 7.6em); top: calc(50% - 5.4em); transform: rotate(14deg); }
+.card-link:hover .cv .nb { transform: translate(-1.1em, -0.5em) rotate(-7deg); }
+.card-link:hover .cv .sheet { transform: translate(1.5em, -0.3em) rotate(12deg); }
+.card-link:hover .cv .pencil { transform: translate(0.9em, -0.8em) rotate(19deg); }
+.card-link:hover .cv .nb-mark::after { scale: 1.3; }
 
 .cv-thumb {
   display: grid;
@@ -924,83 +974,92 @@ html:not([lang="en"]) .paper b {
   width: 56px;
   height: 56px;
   background: var(--c);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-box);
+  border: 1.5px solid var(--color-line);
+  border-radius: 12px;
+  color: #1b2154;
+}
+.tile {
+  display: grid;
+  place-items: center;
+  background: #fffdf7;
+  border: 1.5px solid var(--color-line);
+  border-radius: 12px;
+  color: #1b2154;
+  overflow: hidden;
+}
+.tile img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
 }
 .cv-thumb .tile {
   width: 40px;
   height: 40px;
+  border: 0;
+  border-radius: 8px;
 }
 .cv-thumb .initials {
   font-size: 11px;
-}
-
-/* A bundle's own page: one paper per year, newest in front. */
-.cv-years {
-  aspect-ratio: 4 / 3;
-}
-.cv-years .paper {
-  --step: 12.5cqh;
-  font-size: 4.3cqh;
-  top: 9cqh;
-  left: calc(50% - 31cqh - (var(--of) - 1) * var(--step) / 2 + var(--n) * var(--step));
-  transform: rotate(calc(-5deg + var(--n) * 3.5deg));
-  transform-origin: 50% 100%;
-  animation: deal 420ms var(--ease-out-back) both;
-  animation-delay: calc(80ms + var(--n) * 60ms);
-}
-.cv-years .cv-art-2 {
-  display: none;
-}
-@media (min-width: 768px) {
-  .cv-years { aspect-ratio: 1216 / 420; }
-  .cv-years .cv-art { width: 118cqh; height: 118cqh; left: -10cqh; top: -6cqh; }
-  .cv-years .cv-art-2 { display: block; left: auto; right: -14cqh; top: -14cqh; transform: rotate(8deg); }
 }
 .cv-page {
   view-transition-name: cover;
 }
 
-/* The home page: five papers dropped on the counter, one per exam body. Two lie
-   behind and three in front, placed so that every logo shows. */
-.deal {
-  position: relative;
-  width: 42em;
-  height: 25.6em;
-  margin-inline: auto;
-  font-size: clamp(6.6px, 2.15vw, 13.6px);
-}
-.deal a {
+/* Four notebooks fanned out, on category tiles and in the dark section. */
+.shelf {
   position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: 14.4em;
-  height: 20em;
-  rotate: var(--r);
-  animation: deal 520ms var(--ease-out-back) both;
-  animation-delay: calc(120ms + var(--n) * 80ms);
-  transition: translate 200ms var(--ease-out-back);
-}
-.deal a:nth-of-type(1) { --x: 6.6em; --y: 0.9em; --r: -5deg; }
-.deal a:nth-of-type(2) { --x: 21.4em; --y: 0.6em; --r: 6deg; }
-.deal a:nth-of-type(3) { --x: 0.4em; --y: 11.8em; --r: -8deg; }
-.deal a:nth-of-type(4) { --x: 27.2em; --y: 11.9em; --r: 7deg; }
-.deal a:nth-of-type(5) { --x: 13.8em; --y: 10.9em; --r: 1deg; }
-@media (min-width: 1024px) {
-  .deal { font-size: clamp(11.4px, 1.06vw, 14.6px); }
-}
-.deal a:hover,
-.deal a:focus-visible {
-  translate: 0 -1.4em;
-}
-.deal .paper {
   inset: 0;
 }
-@keyframes deal {
-  from {
-    opacity: 0;
-    translate: 0 5em;
+.shelf > * {
+  position: absolute;
+  transition: translate 320ms var(--ease-out-back);
+}
+.card-link:hover .shelf > :nth-child(odd) { translate: 0 -0.8em; }
+.card-link:hover .shelf > :nth-child(even) { translate: 0 0.5em; }
+
+/* The home page's desk. The notebooks lie left and right of the headline; on
+   phones they line up under it. */
+.desk {
+  position: relative;
+}
+.desk-item {
+  rotate: var(--r);
+  animation: drop 620ms var(--ease-out-back) both;
+  animation-delay: calc(60ms + var(--i) * 70ms);
+}
+a.desk-item {
+  transition: translate 260ms var(--ease-out-back);
+}
+a.desk-item:hover {
+  translate: 0 -1em;
+}
+@media (width >= 64rem) {
+  .desk-item { position: absolute; }
+}
+@media (width < 64rem) {
+  span.desk-item { display: none; }
+  a.desk-item { margin: 2em -1.6em 0; }
+  a.desk-item:nth-of-type(even) { margin-top: 3.4em; }
+}
+
+/* Next to a QR code, paying on this device is the second choice. */
+[data-qr-wrap]:not([hidden]) ~ .btn-buy { background: var(--color-surface); color: var(--color-ink); box-shadow: none; }
+
+/* The home page's "pick your exam": only the chosen exam's notebook shows. */
+[data-picker] .picked { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateX(18px); transition: opacity 220ms var(--ease-store), transform 320ms var(--ease-out-back), visibility 220ms; }
+
+/* Search results for one exam. */
+@media (width >= 64rem) {
+  .one-exam {
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: start;
   }
+  .one-exam > * { grid-column: 2; }
+  .one-exam > :first-child { grid-area: 1 / 1 / span 9 / 2; }
+  .one-exam > :first-child > ul { grid-template-columns: 1fr; }
+  .one-exam > :nth-child(n + 2) > ul:not(.rows) { grid-template-columns: 1fr 1fr; }
 }
 
 /* Status line: one live message per step (Working, Waiting on you, Done, Problem). */
@@ -1009,7 +1068,6 @@ html:not([lang="en"]) .paper b {
   align-items: center;
   gap: 10px;
   min-height: 26px;
-  font-size: 16px;
   font-weight: 500;
 }
 .status[data-state="done"] { color: var(--color-success); }
@@ -1041,14 +1099,24 @@ html:not([lang="en"]) .paper b {
   position: fixed;
   z-index: 45;
   right: max(16px, env(safe-area-inset-right));
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  /* --slip: how much room a running download needs below the messages. */
+  bottom: calc(var(--foot, 16px) + var(--slip, 0px) + env(safe-area-inset-bottom));
   display: grid;
   gap: 12px;
   width: min(384px, calc(100vw - 32px));
   pointer-events: none;
+  transition: bottom 260ms var(--ease-store);
+}
+.dl-slip {
+  position: fixed;
+  z-index: 45;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(var(--foot, 16px) + env(safe-area-inset-bottom));
+  width: min(384px, calc(100vw - 32px));
+  transition: bottom 260ms var(--ease-store);
 }
 @media (max-width: 1023px) {
-  body:has([data-buy-bar], .reader-bar:not([hidden])) .toasts { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  body:has([data-buy-bar]:not([data-away]), .reader-bar:not([hidden])) { --foot: 90px; }
 }
 @media (max-width: 639px) {
   dialog .toasts { top: calc(16px + env(safe-area-inset-top)); bottom: auto; }
@@ -1060,11 +1128,11 @@ html:not([lang="en"]) .paper b {
   padding: 13px 5px 13px 16px;
   background: var(--color-surface);
   color: var(--color-ink);
-  border: 1px solid var(--color-line);
+  border: 1.5px solid var(--color-line);
   border-radius: var(--radius-box);
-  box-shadow: var(--shadow-hard);
+  box-shadow: 4px 4px 0 var(--color-shade);
   pointer-events: auto;
-  animation: rise 300ms var(--ease-out-back) both;
+  animation: rise 320ms var(--ease-out-back) both;
 }
 .toast[data-same] {
   animation: none;
@@ -1077,18 +1145,18 @@ html:not([lang="en"]) .paper b {
 .toast .status {
   align-items: flex-start;
   min-height: 0;
-  line-height: 1.4;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 .toast .status .dot {
-  margin-top: 4px;
+  margin-top: 5px;
 }
 .toast-action {
   display: inline-flex;
   align-items: center;
   min-height: 32px;
   margin: 2px 0 -6px 24px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .toast-close {
   flex: none;
@@ -1097,75 +1165,111 @@ html:not([lang="en"]) .paper b {
   margin-block: -7px;
   font-size: 22px;
   line-height: 1;
-  border-radius: var(--radius-box);
+  border-radius: 999px;
 }
 .toast-close:hover {
   background: var(--color-wash);
 }
 
-/* The next page is on its way: the marks of the answer sheet's edge appear one
-   after the other. On yellow, so that it shows on every page. */
+/* The next page is on its way: a pencil line drawn along the top. */
 .loading-bar {
   position: fixed;
   z-index: 50;
   inset: 0 0 auto;
-  height: 8px;
-  background: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 18px), var(--color-marker);
+  height: 5px;
+  background: var(--color-red);
+  border-bottom: 1.5px solid var(--color-mustard);
+  transform-origin: 0 50%;
   animation: load 12s cubic-bezier(0.1, 0.7, 0.2, 1) both;
   pointer-events: none;
 }
 @keyframes load {
-  from { clip-path: inset(0 96% 0 0); }
-  to { clip-path: inset(0 6% 0 0); }
+  from { scale: 0.04 1; }
+  to { scale: 0.94 1; }
 }
 
-/* Paid: the stamp comes down and eight bubbles pop out around it. */
-.burst {
+/* The ticker drifts as the page scrolls past it, so it never needs a pause button. */
+.ticker {
+  overflow: hidden;
+}
+.ticker ul {
+  display: flex;
+  gap: 2.2em;
+  width: max-content;
+  padding: 1rem 1.5rem;
+  white-space: nowrap;
+}
+.ticker li {
+  display: flex;
+  align-items: center;
+  gap: 2.2em;
+}
+.ticker li::before {
+  content: "";
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: var(--color-mustard);
+}
+
+/* Two sizes of switch: dark mode and sounds in the footer. */
+.switch {
   position: relative;
+  flex: none;
+  width: 46px;
+  height: 27px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  transition: background-color 200ms var(--ease-store);
 }
-[data-new] .burst {
-  animation: land 380ms cubic-bezier(0.4, 0, 0.7, 1) both;
-}
-[data-new] .burst::after {
+.switch::after {
   content: "";
   position: absolute;
-  left: calc(50% - 6px);
-  top: calc(50% - 6px);
-  width: 12px;
-  height: 12px;
+  inset: 3.5px auto auto 3.5px;
+  width: 17px;
+  height: 17px;
   border-radius: 50%;
-  animation: burst 900ms cubic-bezier(0.1, 0.8, 0.3, 1) 260ms both;
+  background: currentColor;
+  transition: translate 240ms var(--ease-out-back);
 }
-@keyframes land {
-  from { opacity: 0; transform: scale(2.1) rotate(-9deg); }
-  70% { opacity: 1; transform: scale(0.94); }
+:checked + .switch {
+  background: var(--color-mustard);
+  color: #1b2154;
+  border-color: var(--color-mustard);
 }
-@keyframes burst {
-  from {
-    opacity: 1;
-    box-shadow: 0 0 #cf1717, 0 0 #ffe933, 0 0 #8bd0ff, 0 0 #6fd6c0, 0 0 #cf1717, 0 0 #ffe933, 0 0 #8bd0ff, 0 0 #6fd6c0;
-  }
-  60% { opacity: 1; }
-  to {
-    opacity: 0;
-    box-shadow: 0 -78px #cf1717, 58px -54px #ffe933, 80px 0 #8bd0ff, 56px 56px #6fd6c0, 0 78px #cf1717, -58px 54px #ffe933, -80px 0 #8bd0ff, -56px -56px #6fd6c0;
-  }
+:checked + .switch::after {
+  translate: 19px 0;
+}
+:focus-visible + .switch {
+  outline: 3px solid var(--color-pen);
+  outline-offset: 3px;
 }
 
-/* The pen goes round, a bubble is filled in, a line is drawn. */
-@property --inked {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
+/* How far a download is: a pencil line that fills in. */
+.meter {
+  height: 12px;
+  border: 1.5px solid var(--color-line);
+  border-radius: 999px;
+  background: linear-gradient(var(--color-red), var(--color-red)) 0 0 / calc(var(--share, 0) * 100%) 100% no-repeat, var(--color-surface);
+  transition: background-size 300ms var(--ease-store);
 }
-@keyframes ink {
-  from { --inked: 0%; }
+
+/* Paid: confetti over the whole screen (src/scripts/celebrate.ts). */
+.confetti {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  pointer-events: none;
 }
-@keyframes fill {
-  from { background-size: 0 0; color: var(--color-ink); }
+.confetti svg {
+  width: 100%;
+  height: 100%;
 }
-@keyframes underline {
-  from { background-size: 0 0.21em; }
+[data-new] .prize {
+  animation: prize 700ms var(--ease-out-back) both;
+}
+@keyframes prize {
+  from { opacity: 0; transform: translateY(40px) rotate(-14deg) scale(0.7); }
 }
 
 @keyframes pulse {
@@ -1174,11 +1278,56 @@ html:not([lang="en"]) .paper b {
 @keyframes rise {
   from { opacity: 0; transform: translateY(28px); }
 }
+@keyframes appear {
+  from { opacity: 0; }
+}
+@keyframes drop {
+  from { opacity: 0; translate: 0 -3em; rotate: calc(var(--r) - 10deg); }
+}
 .enter {
-  animation: rise 260ms var(--ease-store) both;
+  animation: rise 300ms var(--ease-store) both;
+}
+
+/* Questions open smoothly where the browser can. */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 260ms var(--ease-store), content-visibility 260ms allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+  }
+}
+
+/* Cards slide up as they come into view. Only where the browser ties this to
+   scrolling by itself: elsewhere everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal > * {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    @keyframes reveal {
+      from { opacity: 0.25; transform: translateY(44px); }
+    }
+    .ticker ul {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+    @keyframes drift {
+      from { translate: 0; }
+      to { translate: min(-18%, -160px); }
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {

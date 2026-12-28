@@ -170,3 +170,8 @@ src/generated/
 
 # Paper uploads staged on this machine
 uploads/
+
+# Papers never belong in this public repository: whoever finds them here has not
+# paid. They live in the private R2 bucket. Only the free syllabus is public.
+*.pdf
+!public/syllabus/**/*.pdf

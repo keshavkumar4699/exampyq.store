@@ -4,7 +4,7 @@ full_name:
   hi: एसएससी संयुक्त स्नातक स्तरीय परीक्षा
 body: ssc
 category: government-jobs
-art: bubbles
+cover: red
 popularity: 96
 aliases:
   - cgl
@@ -18,7 +18,7 @@ aliases:
   - ಎಸ್ಎಸ್ಸಿ ಸಿಜಿಎಲ್
   - എസ്എസ്സി സിജിഎൽ
 related: [ssc-chsl, rrb-ntpc, upsc-cse]
-stages: [tier-1, tier-2]
+parts: [tier-1, tier-2]
 syllabus:
   summary:
     en: SSC CGL has two computer-based tiers. Tier 1 is a qualifying screening test; Tier 2 decides the merit list.

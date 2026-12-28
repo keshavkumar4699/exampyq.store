@@ -1,0 +1,31 @@
+---
+// Links to one kind of thing for an exam: its books, mock tests, courses …
+// They open on other websites, in a new tab.
+import { t, type Lang } from '../i18n/index.ts';
+import type { Resource } from '../lib/catalogue.ts';
+import { linkThumb, LINK_COLORS } from '../lib/cover.ts';
+import Icon from './Icon.astro';
+interface Props { lang: Lang; id: string; kind: Resource['kind']; items: Resource[] }
+const { lang, id, kind, items } = Astro.props;
+---
+<section class="card break-inside-avoid mb-5 sm:mb-6" id={id} aria-labelledby={`${id}-title`}>
+  <div class="on-color flex items-center gap-3 px-4 sm:px-5 py-2.5 border-b" style={`background:${LINK_COLORS[kind]}`}>
+    <Fragment set:html={linkThumb(kind, true)} />
+    <h3 id={`${id}-title`} class="display display-md flex-1">{t(lang, `kind.${kind}`)}</h3>
+    <span class="font-semibold tabular-nums">{items.length}</span>
+  </div>
+  <ul class="rows">
+    {items.map((r) => (
+      <li>
+        <a class="row-link flex items-center gap-3 px-4 sm:px-5 py-3" href={r.url} target="_blank" rel="noopener nofollow">
+          <span class="flex-1 min-w-0">
+            <span lang="en" class="block font-semibold leading-snug">{r.title}</span>
+            <span lang="en" class="block mt-0.5 text-[14px] leading-snug text-ink-2">{r.by}</span>
+          </span>
+          {r.free && <span class="free">{t(lang, 'common.free')}</span>}
+          <Icon name="out" size={18} class="shrink-0" label={t(lang, 'common.new_tab')} />
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

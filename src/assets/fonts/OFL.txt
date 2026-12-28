@@ -1,5 +1,13 @@
-Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
-Copyright (c) 2014 Indian Type Foundry (info@indiantypefoundry.com) (Kalam)
+Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif) (Instrument Serif)
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) (DM Sans)
+Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com). (Kalam)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari) (Noto Serif Devanagari)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/bengali) (Noto Serif Bengali)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/tamil) (Noto Serif Tamil)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/telugu) (Noto Serif Telugu)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/gujarati) (Noto Serif Gujarati)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/kannada) (Noto Serif Kannada)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/malayalam) (Noto Serif Malayalam)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
