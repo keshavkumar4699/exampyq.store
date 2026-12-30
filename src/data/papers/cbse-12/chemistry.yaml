@@ -1,0 +1,5 @@
+# Part of the cbse-12 bundle. Add papers with: npm run upload -- paper.pdf --to cbse-12/chemistry ...
+exam: cbse-12
+part: chemistry
+name: { en: "Chemistry", hi: "रसायन विज्ञान", bn: "রসায়ন", mr: "रसायनशास्त्र", te: "రసాయన శాస్త్రం", ta: "வேதியியல்", gu: "રસાયણશાસ્ત્ર", kn: "ರಸಾಯನಶಾಸ್ತ್ರ", ml: "രസതന്ത്രം" }
+sittings: []

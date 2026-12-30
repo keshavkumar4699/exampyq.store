@@ -1,146 +1,238 @@
 ---
 import Base from '../layouts/Base.astro';
-import ExamCard from '../components/ExamCard.astro';
+import BundleCard from '../components/BundleCard.astro';
+import BuyButton from '../components/BuyButton.astro';
 import Faq from '../components/Faq.astro';
-import FeaturedCard from '../components/FeaturedCard.astro';
-import Free from '../components/Free.astro';
-import Icon from '../components/Icon.astro';
-import { langPath, pick, t, type Lang } from '../i18n/index.ts';
-import { formatPrice, getCatalogue, type Exam } from '../lib/catalogue.ts';
-import { paper, thumb } from '../lib/cover.ts';
-import { examPath, syllabusPath } from '../lib/paths.ts';
-import { faqLd, organizationLd, websiteLd } from '../lib/seo.ts';
+import Heading from '../components/Heading.astro';
+import Price from '../components/Price.astro';
+import { rich } from '../i18n/fill.ts';
+import { LANGS, langPath, pick, t, type Lang } from '../i18n/index.ts';
+import { formatPrice, getCatalogue, resourcesOf, type Exam } from '../lib/catalogue.ts';
+import { notebook } from '../lib/cover.ts';
+import { bodyPath, categoryPath, examPath, syllabusPath } from '../lib/paths.ts';
+import { faqLd, itemListLd, organizationLd, websiteLd } from '../lib/seo.ts';
 import { SITE } from '../site.config.ts';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = await getCatalogue();
 const price = formatPrice(SITE.pricePaise);
+const nameOf = (e: Exam) => pick(e.data.name, lang);
 const faq = [
+  { q: t(lang, 'faq.inside_q'), a: t(lang, 'faq.inside_a') },
   { q: t(lang, 'faq.pay_q'), a: t(lang, 'faq.pay_a', { price }) },
   { q: t(lang, 'faq.new_q'), a: t(lang, 'faq.new_a') },
+  { q: t(lang, 'faq.share_q'), a: t(lang, 'faq.share_a', { n: SITE.maxDevices }) },
 ];
-// One bundle per exam. Exams with papers come first, then by popularity.
-const featured = c.exams
-  .map((exam) => ({ exam, bundle: exam.bundles.find((b) => b.live) ?? exam.bundles[0] }))
-  .sort((a, b) => Number(b.bundle.live) - Number(a.bundle.live))
-  .slice(0, 8);
-// The five most popular exams with five different logos. The two shortest names
-// go at the back of the pile, where there is less room.
-const dealt = [...new Map<string, Exam>(c.exams.map((e): [string, Exam] => [e.skin.g || e.id, e]).reverse()).values()]
-  .sort((a, b) => b.data.popularity - a.data.popularity)
-  .slice(0, 5)
-  .sort((a, b) => a.data.name.en.length - b.data.name.en.length);
-const year = new Date().getFullYear();
-// The headline is two sentences in every language; the second one is underlined.
-const [, first, second] = t(lang, 'home.h1').match(/^(.+?[.।])\s+(.+)$/)!;
-const [ledeStart, ledeEnd] = t(lang, 'home.lede', { price }).split(`₹${price}`);
+// Exams with papers come first, then by popularity.
+const exams = [...c.exams].sort((a, b) => Number(b.live) - Number(a.live));
+// Four notebooks of four colours lie around the headline.
+const COLOURS = ['red', 'navy', 'cream', 'sage'];
+const onDesk = COLOURS.map((n) => c.exams.find((e) => e.skin.n === n)).filter((e): e is Exam => Boolean(e));
+const spots = [
+  { box: 'lg:left-[1%] lg:top-[35%]', r: -9 },
+  { box: 'lg:left-[11.5%] lg:top-[54%]', r: 5 },
+  { box: 'lg:right-[1%] lg:top-[34%]', r: 9 },
+  { box: 'lg:right-[11.5%] lg:top-[54%]', r: -5 },
+];
+const ticker = [t(lang, 'ticker.once'), t(lang, 'ticker.years'), t(lang, 'ticker.syllabus'), t(lang, 'ticker.new'), t(lang, 'ticker.upi'), t(lang, 'ticker.langs', { n: LANGS.length })];
+const categories = c.categories.filter((x) => x.exams.length);
+const bodies = c.bodies.filter((x) => x.exams.length);
+const linkCount = new Set(c.exams.flatMap((e) => e.resources.map((r) => r.id))).size;
+const more = [
+  { color: '#ffe474', title: t(lang, 'more.syllabus_t'), text: t(lang, 'more.syllabus'), href: (e: Exam) => syllabusPath(e.id), exams: c.exams, art: 'syllabus' },
+  { color: '#a6c6ea', title: t(lang, 'kind.mock'), text: t(lang, 'more.mocks'), href: (e: Exam) => `${examPath(e.id)}#mocks`, exams: c.exams.filter((e) => resourcesOf(e, 'mock').length), art: 'mock' },
+  { color: '#8fb39a', title: t(lang, 'more.books_t'), text: t(lang, 'more.books'), href: (e: Exam) => `${examPath(e.id)}#books`, exams: c.exams.filter((e) => resourcesOf(e, 'book').length), art: 'books' },
+];
+const numbers = [
+  [String(c.exams.length), t(lang, 'num.exams')],
+  [String(linkCount), t(lang, 'num.links')],
+  [String(LANGS.length), t(lang, 'num.langs')],
+  [`₹${price}`, t(lang, 'num.price')],
+];
+const promises = [
+  { color: '#ffe474', r: -1.6, title: t(lang, 'promise.new_t'), text: t(lang, 'promise.new') },
+  { color: '#f3c3b8', r: 1.2, title: t(lang, 'promise.refund_t'), text: t(lang, 'promise.refund', { n: SITE.refundWindowDays }) },
+  { color: '#a6c6ea', r: -0.8, title: t(lang, 'promise.see_t'), text: t(lang, 'promise.see') },
+];
 ---
 <Base
   lang={lang}
   path="/"
-  active="all"
-  band="#ffe933"
   title={t(lang, 'home.title')}
   description={t(lang, 'home.description', { price })}
-  jsonld={[organizationLd(), websiteLd(lang), faqLd(faq)]}
+  withPay
+  jsonld={[organizationLd(), websiteLd(lang), itemListLd(lang, c.exams.map((e) => ({ name: nameOf(e), path: examPath(e.id) }))), faqLd(faq)]}
 >
-  <div slot="head" class="grid gap-x-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-end">
-    <div class="pt-3 pb-8 sm:pt-6 lg:pb-14 self-center">
-      <h1 class="display display-xl"><span class="block">{first}</span> <span class="underlined">{second}</span></h1>
-      <p class="mt-6 text-[19px] sm:text-[21px] leading-[1.7] max-w-[36ch]">{ledeStart}<span class="price price-in">₹{price}</span>{ledeEnd}</p>
-      <div class="mt-7 flex flex-wrap gap-3">
-        <a class="btn btn-solid" href={langPath(lang, '/exams/')}>{t(lang, 'nav.exams')}</a>
-        <a class="btn btn-line" href="#syllabus">{t(lang, 'home.free_syllabus')}</a>
-      </div>
+  <div slot="head" class="desk lg:-mx-12 lg:min-h-[clamp(610px,51vw,780px)] lg:grid content-start lg:justify-items-center text-center pt-10 sm:pt-14 pb-0 text-[clamp(8px,1.14vw,17px)]">
+    <p class="inline-block -rotate-2 border-[1.5px] rounded-full bg-mustard text-[#1b2154] font-bold text-[14px] leading-snug px-4 py-1.5">{t(lang, 'home.badge')}</p>
+    <h1 class="display display-xl mt-5 max-w-[11.4em] mx-auto text-wrap! [&_mark]:inline-block" set:html={rich(t(lang, 'home.h1'))} />
+    <p class="mt-6 text-[18px] sm:text-[19px] leading-relaxed text-ink-2 max-w-[34em] lg:max-w-[29em] mx-auto text-balance">{t(lang, 'home.lede', { price })}</p>
+    <div class="mt-7 flex flex-wrap justify-center gap-3 text-[16px]">
+      <a class="btn btn-buy" href="#bundles">{t(lang, 'home.see_bundles')}</a>
+      <a class="btn btn-line" href="#free">{t(lang, 'home.free_syllabus')}</a>
     </div>
-    <div class="deal">
-      {dealt.map((exam, i) => (
-        <a href={langPath(lang, examPath(exam.id))} style={`--n:${i}`}>
-          <Fragment set:html={paper(exam.skin, pick(exam.data.name, lang), pick(exam.bundles[0].name, lang), { eager: true })} />
-        </a>
+    {/* The desk. On phones the notebooks stand in a row under the buttons. */}
+    <div class="lg:contents mt-7 -mx-4 sm:-mx-6 flex justify-center items-start h-[15.4em] text-[min(3vw,17px)] lg:text-[length:inherit] overflow-clip">
+      {onDesk.map((e, i) => (
+        <a href={langPath(lang, examPath(e.id))} tabindex="-1" aria-hidden="true"
+          class:list={['desk-item', spots[i].box]}
+          style={`--r:${spots[i].r}deg;--i:${i}`}
+        ><Fragment set:html={notebook(e.skin, nameOf(e), { eager: true })} /></a>
       ))}
+      <span class="desk-item pencil left-[-1.5%] top-[76%]" style="--r:18deg;--i:4" aria-hidden="true"></span>
+      <span class="desk-item pencil right-[1.5%] top-[79%]" style="--r:-7deg;--i:5;--p:#e5432b" aria-hidden="true"></span>
+      <span class="desk-item pencil right-[-0.8%] top-[77%]" style="--r:-13deg;--i:6;--p:#a6c6ea" aria-hidden="true"></span>
+      <span class="desk-item left-[31.5%] bottom-[1.6em]" style="--r:4deg;--i:4" aria-hidden="true"><span class="note tape text-left text-[1.3em]">{t(lang, 'home.note')}</span></span>
+      <span class="desk-item right-[33.5%] bottom-[-0.5em]" style="--r:-4deg;--i:5" aria-hidden="true"><span class="admit" lang="en"><b>ADMIT CARD</b></span></span>
     </div>
   </div>
 
-  <section data-continue hidden class="mb-14" aria-labelledby="continue-title">
+  <div slot="strip" class="navy on-navy ticker">
+    <ul class="display text-[23px] sm:text-[26px]">{ticker.map((x) => <li>{x}</li>)}</ul>
+  </div>
+
+  <section data-continue hidden class="mb-14 sm:mb-20" aria-labelledby="continue-title">
     <h2 id="continue-title" class="display display-md mb-5">{t(lang, 'home.continue')}</h2>
     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-continue-list></ul>
   </section>
 
-  <section aria-labelledby="featured-title" data-carousel>
-    <div class="flex items-center justify-between gap-4 mb-3">
-      <h2 id="featured-title" class="display display-md">{t(lang, 'home.featured')}</h2>
-      <div class="flex items-center gap-1 tabular-nums" data-carousel-nav hidden>
-        <button type="button" class="btn btn-quiet px-2 min-h-11 min-w-11 max-sm:hidden" data-prev aria-label={t(lang, 'common.previous')}><Icon name="back" /></button>
-        <span class="min-w-[4ch] text-center"><span data-at>1</span> / {featured.length}</span>
-        <button type="button" class="btn btn-quiet px-2 min-h-11 min-w-11 max-sm:hidden" data-next aria-label={t(lang, 'common.next')}><Icon name="arrow" /></button>
+  <section aria-labelledby="cats-title">
+    <Heading id="cats-title" eyebrow={t(lang, 'home.categories')} title={t(lang, 'home.cats_h')} text={t(lang, 'home.cats')} />
+    <div class="reveal grid gap-3 sm:gap-5 grid-cols-2 lg:grid-cols-4">
+      {categories.map((cat, i) => {
+        const wide = i === 0 && categories.length % 2 === 1;
+        return (
+          <a class:list={['card card-link on-color relative flex flex-col justify-end min-h-[190px] sm:min-h-[250px] p-4 sm:p-5', wide && 'col-span-2']} style={`background:${cat.color}`} href={langPath(lang, categoryPath(cat.id))}>
+            <span class="shelf text-[7.500px] sm:text-[9.500px]" aria-hidden="true">
+              {cat.exams.slice(0, wide ? 3 : 2).map((e, k) => <Fragment set:html={notebook(e.skin, nameOf(e), { style: `right:${wide ? 2 + k * 10.5 : -1 + k * 8.5}em;top:${k % 2 ? 1.6 : 3.2}em;rotate:${[7, -6, 4][k]}deg` })} />)}
+            </span>
+            <span class="relative z-1 w-fit bg-surface border-[1.5px] rounded-[10px] px-3 py-1.5"><span class="display display-sm block">{pick(cat.name, lang)}</span><span class="block text-[14px] text-ink-2">{cat.exams.map(nameOf).slice(0, 3).join(' · ')}</span></span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="mt-20 sm:mt-28" aria-labelledby="bundles-title" id="bundles">
+    <Heading id="bundles-title" eyebrow={t(lang, 'home.bundles_eyebrow', { price })} title={t(lang, 'home.bundles_h')} text={t(lang, 'home.bundles')} />
+    <div class="reveal grid gap-3 sm:gap-6 grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+      {exams.map((exam) => <BundleCard lang={lang} exam={exam} />)}
+    </div>
+  </section>
+
+  <section class="mt-20 sm:mt-28 -mx-4 sm:mx-0 lg:-mx-6 bg-night on-navy sm:rounded-[28px] overflow-clip" aria-labelledby="how-title">
+    <div class="grid gap-10 lg:gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)] p-6 py-12 sm:p-12 lg:p-16">
+      <div>
+        <p class="eyebrow mb-2">{t(lang, 'home.how_title')}</p>
+        <h2 id="how-title" class="display display-lg" set:html={rich(t(lang, 'home.how_h'))} />
+        <p class="mt-4 max-w-[46ch] text-ink-2">{t(lang, 'home.how')}</p>
+        <ol class="mt-8 border-t">
+          {([['home.how_1', 'home.how_1_body'], ['home.how_2', 'home.how_2_body'], ['home.how_3', 'home.how_3_body']] as const).map(([title, body], i) => (
+            <li class="flex gap-5 sm:gap-7 py-5 border-b">
+              <span class="display text-[38px] leading-[0.95] text-mustard w-7 shrink-0" aria-hidden="true">{i + 1}</span>
+              <span><span class="block font-bold text-[18px]">{t(lang, title, { price })}</span><span class="block mt-1 text-ink-2">{t(lang, body)}</span></span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      {/* Pick an exam: the notebook, the counts and the button follow. Works without JavaScript. */}
+      <div class="on-color bg-canvas rounded-[18px] outline-3 outline-mustard p-4 sm:p-5 min-w-0 self-center" data-picker>
+        <style is:inline set:html={exams.map((e) => `[data-picker]:has([value="${e.id}"]:checked) [data-pick="${e.id}"]`).join() + '{visibility:visible;opacity:1;transform:none}'}></style>
+        <fieldset>
+          <legend class="eyebrow mb-3">{t(lang, 'pick.title')}</legend>
+          <div class="flex flex-wrap gap-2">
+            {exams.map((e, i) => <label class="option min-h-9 px-3.5 text-[14px]"><input type="radio" name="pick" value={e.id} class="sr-only" checked={i === 0} />{nameOf(e)}</label>)}
+          </div>
+        </fieldset>
+        <div class="mt-4 grid">
+          {exams.map((e) => (
+            <div class="picked grid gap-4 sm:grid-cols-[1fr_1.02fr]" data-pick={e.id}>
+              <a class="relative grid place-items-center rounded-xl border-[1.5px] min-h-[250px] overflow-clip" style={`background:${e.skin.c}`} href={langPath(lang, examPath(e.id))} aria-label={nameOf(e)}>
+                <span class="text-[12px] -rotate-3" set:html={notebook(e.skin, nameOf(e))} />
+              </a>
+              <div class="flex flex-col">
+                <dl class="grid gap-2">
+                  {[
+                    [t(lang, 'kind.papers'), e.live ? t(lang, 'bundle.papers', { n: e.paperCount }) : t(lang, 'bundle.coming_soon')],
+                    [t(lang, 'exam.syllabus'), t(lang, 'common.free')],
+                    ...(['book', 'mock', 'course'] as const).map((k) => [t(lang, `kind.${k}`), String(resourcesOf(e, k).length)]),
+                  ].map(([k, v]) => <div class="flex justify-between gap-3 bg-surface border-[1.5px] rounded-[10px] px-3 py-1.5 text-[15px]"><dt class="text-ink-2">{k}</dt><dd class="font-semibold text-right">{v}</dd></div>)}
+                </dl>
+                <div class="mt-auto pt-4">
+                  <div class="flex items-baseline justify-between gap-3 border-t-[1.5px] pt-3"><span class="text-[15px] text-ink-2">{t(lang, 'bundle.one_payment')}</span><Price paise={e.pricePaise} class="text-[28px]" /></div>
+                  {e.live
+                    ? <BuyButton lang={lang} exam={e} class="w-full mt-3" />
+                    : <a class="btn btn-buy w-full mt-3" href={langPath(lang, examPath(e.id))}>{t(lang, 'pick.open', { exam: nameOf(e) })}</a>}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 border-t pt-7 flex flex-wrap items-baseline gap-x-9 gap-y-3">
+        <p class="text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-2">{t(lang, 'home.bodies')}</p>
+        {bodies.map((b) => <a class="display text-[27px] underline-offset-8 decoration-1 hover:underline" lang="en" href={langPath(lang, bodyPath(b.id))}>{b.short}</a>)}
       </div>
     </div>
-    <div class="swipe snap-x snap-mandatory gap-4 lg:gap-6 -mx-4 px-4 scroll-px-4 sm:-mx-6 sm:px-6 sm:scroll-px-6 lg:-mx-12 lg:px-12 lg:scroll-px-12 min-[82rem]:-mx-3 min-[82rem]:px-3 min-[82rem]:scroll-px-3 py-2" data-track>
-      {featured.map(({ exam, bundle }) => <FeaturedCard lang={lang} exam={exam} bundle={bundle} />)}
-    </div>
   </section>
 
-  <section class="mt-14 sm:mt-20" aria-labelledby="exams-title">
-    <h2 id="exams-title" class="display display-md mb-5">{t(lang, 'home.launch_exams')}</h2>
-    <div class="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
-      {c.exams.map((exam) => <ExamCard lang={lang} exam={exam} />)}
-    </div>
-  </section>
-
-  <section class="mt-14 sm:mt-20" aria-labelledby="how-title">
-    <h2 id="how-title" class="display display-md mb-5">{t(lang, 'home.how_title')}</h2>
-    <ol class="card grid md:grid-cols-3 max-md:rows md:[&>li+li]:border-l">
-      <li class="flex flex-col">
-        <div class="on-color grid place-items-center h-44 sm:h-52 border-b px-6" style="background:#8bd0ff" aria-hidden="true">
-          <div class="w-full max-w-[260px]">
-            <p class="card flex items-center gap-3 px-4 h-12 shadow-hard"><Icon name="search" />ssc cgl</p>
-            <p class="card flex items-center justify-between gap-3 px-4 h-12 mt-3 shadow-hard"><span class="font-semibold">SSC CGL</span><span class="price">₹{price}</span></p>
-          </div>
-        </div>
-        <div class="p-5 sm:p-6"><h3 class="display display-sm"><span class="bubble bubble-on mr-2.5 align-[0.08em]" aria-hidden="true">1</span>{t(lang, 'home.how_1')}</h3><p class="mt-2">{t(lang, 'home.how_1_body')}</p></div>
-      </li>
-      <li class="flex flex-col">
-        <div class="on-color grid place-items-center h-44 sm:h-52 border-b" style="background:#ffe933" aria-hidden="true">
-          <div class="flex items-end">
-            {/* A drawing of a QR code. It does not scan. */}
-            <svg viewBox="0 0 25 25" class="size-34 md:max-lg:size-28 shrink-0 bg-white border p-2 shadow-hard" shape-rendering="crispEdges">
-              {[[0, 0], [18, 0], [0, 18]].map(([x, y]) => <g><rect x={x} y={y} width="7" height="7" /><rect x={x + 1} y={y + 1} width="5" height="5" fill="#fff" /><rect x={x + 2} y={y + 2} width="3" height="3" /></g>)}
-              {[9, 10, 12, 15, 16].map((x, i) => <rect x={x} y={[1, 4, 2, 0, 5][i]} width="1" height="2" />)}
-              {[0, 2, 5, 8, 9, 11, 13, 14, 17, 19, 21, 23].map((x, i) => <rect x={x} y={[9, 11, 8, 10, 14, 9, 12, 15, 9, 13, 10, 12][i]} width={i % 3 ? 1 : 2} height={i % 2 ? 2 : 1} />)}
-              {[9, 11, 13, 16, 18, 20, 22, 10, 15, 21].map((x, i) => <rect x={x} y={[18, 21, 19, 17, 22, 18, 21, 23, 23, 16][i]} width={i % 2 ? 2 : 1} height="1" />)}
-            </svg>
-            <span class="price price-lg -ml-5 -mb-4">₹{price}</span>
-          </div>
-        </div>
-        <div class="p-5 sm:p-6"><h3 class="display display-sm"><span class="bubble bubble-on mr-2.5 align-[0.08em]" aria-hidden="true">2</span>{t(lang, 'home.how_2', { price })}</h3><p class="mt-2">{t(lang, 'home.how_2_body')}</p></div>
-      </li>
-      <li class="flex flex-col">
-        <div class="on-color grid place-items-center h-44 sm:h-52 border-b" style="background:#6fd6c0" aria-hidden="true">
-          <ul class="card rows w-[210px] shadow-hard">
-            {[1, 2, 3].map((n) => <li class="flex items-center gap-3 px-4 h-11"><Icon name="file" /><span class="font-semibold">{year - n}</span><span class="bubble bubble-on ml-auto"></span></li>)}
+  <section class="mt-20 sm:mt-28" aria-labelledby="free-title" id="free">
+    <Heading id="free-title" eyebrow={t(lang, 'more.eyebrow')} title={t(lang, 'more.h')} text={t(lang, 'more.text')} />
+    <div class="reveal grid gap-4 sm:gap-6 md:grid-cols-3">
+      {more.map((m) => (
+        <article class="card on-color relative flex flex-col p-5 sm:p-6 min-h-[330px]" style={`background:${m.color}`}>
+          <h3 class="display display-md pr-[112px]">{m.title}</h3>
+          <p class="mt-2 pr-[112px] font-medium">{m.text}</p>
+          <span class="absolute top-5 right-4 text-[7px]" aria-hidden="true">
+            {m.art === 'syllabus' && <span class="sheet rotate-6 -mr-6"></span>}
+            {m.art === 'mock' && <svg viewBox="0 0 100 112" width="92" height="103" fill="none" stroke="#1b2154" stroke-width="3"><path d="M42 5h16M50 5v12M80 23l8-8" stroke-linecap="round" /><circle cx="50" cy="62" r="44" fill="#fffdf7" /><path d="M50 62V32M50 62l19 11" stroke="#e5432b" stroke-width="4.500" stroke-linecap="round" /><circle cx="50" cy="62" r="4" fill="#1b2154" /></svg>}
+            {m.art === 'books' && <svg viewBox="0 0 120 92" width="100" height="77" stroke="#1b2154" stroke-width="3"><path fill="#e5432b" d="M8 66h98v22H8z" /><path fill="#ffe474" d="M18 42h90v24H18z" /><path fill="#1b2154" d="M4 20h92v22H4z" /><path fill="#fffdf7" d="M24 2h74v18H24z" /><path d="M20 66v22M30 42v24M16 20v22M88 2v18" stroke="#fffdf7" /></svg>}
+          </span>
+          <ul class="mt-auto pt-8 flex flex-wrap gap-2">
+            {m.exams.map((e) => <li><a class="option min-h-9 px-3 text-[14px]" href={langPath(lang, m.href(e))}>{nameOf(e)}</a></li>)}
           </ul>
-        </div>
-        <div class="p-5 sm:p-6"><h3 class="display display-sm"><span class="bubble bubble-on mr-2.5 align-[0.08em]" aria-hidden="true">3</span>{t(lang, 'home.how_3')}</h3><p class="mt-2">{t(lang, 'home.how_3_body')}</p></div>
-      </li>
-    </ol>
+        </article>
+      ))}
+    </div>
   </section>
 
-  <section class="mt-14 sm:mt-20" aria-labelledby="syllabus-title" id="syllabus">
-    <h2 id="syllabus-title" class="display display-md mb-5">{t(lang, 'home.free_syllabus')}</h2>
-    <ul class="card grid md:grid-cols-2 bg-line gap-px">
-      {c.exams.map((exam) => (
-        <li class="bg-surface">
-          <a class="row-link flex items-center gap-4 p-3 sm:px-4" href={langPath(lang, syllabusPath(exam.id))}>
-            <Fragment set:html={thumb(exam.skin)} />
-            <span class="flex-1 min-w-0 font-semibold">{t(lang, 'syllabus.h1', { exam: pick(exam.data.name, lang) })}</span>
-            <Free lang={lang} />
-          </a>
+  <dl class="mt-16 sm:mt-24 border-y grid grid-cols-2 lg:grid-cols-4 gap-y-8 py-9 sm:py-11">
+    {numbers.map(([n, label]) => <div class="flex flex-col-reverse justify-end pr-4"><dt class="mt-1 text-ink-2">{label}</dt><dd class="display text-pen text-[clamp(52px,6vw,84px)] leading-[0.95]!">{n}</dd></div>)}
+  </dl>
+
+  <section class="mt-16 sm:mt-24" aria-labelledby="promise-title">
+    <Heading id="promise-title" eyebrow={t(lang, 'promise.eyebrow')} title={t(lang, 'promise.h')} />
+    <ul class="reveal grid gap-9 md:gap-7 md:grid-cols-3 pt-3">
+      {promises.map((p) => (
+        <li>
+          <div class="tape relative card overflow-visible! p-6 sm:p-7 pt-9 h-full" style={`rotate:${p.r}deg;box-shadow:7px 7px 0 ${p.color}`}>
+            <h3 class="display display-md">{p.title}</h3>
+            <p class="mt-3 text-ink-2">{p.text}</p>
+          </div>
         </li>
       ))}
     </ul>
   </section>
 
-  <Faq title={t(lang, 'exam.faq')} items={faq} class="mt-14 sm:mt-20" />
+  <Faq title={t(lang, 'exam.faq')} items={faq} class="mt-20 sm:mt-28" />
+
+  <section class="on-red mt-20 sm:mt-28 rounded-[24px] border-[1.5px] bg-red text-white relative overflow-clip" aria-labelledby="ask-title">
+    <form class="relative z-1 p-6 sm:p-12 lg:max-w-[62%]" data-request-form>
+      <h2 id="ask-title" class="display display-lg" set:html={rich(t(lang, 'ask.h'))} />
+      <p class="mt-3 max-w-[46ch]">{t(lang, 'ask.text')}</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <label class="sr-only" for="ask-q">{t(lang, 'ask.label')}</label>
+        <input id="ask-q" class="field flex-1 basis-[240px] text-[#1b2154] bg-white! placeholder:text-[#555a7d]" name="q" maxlength="100" minlength="2" required autocomplete="off" placeholder={t(lang, 'ask.placeholder')} />
+        <button class="btn bg-[#1b2154]! border-[#1b2154]! text-white" data-request-paper>{t(lang, 'search.request')}</button>
+      </div>
+      <p class="status mt-4" data-request-status role="status" aria-live="polite" style="color:#fff"></p>
+    </form>
+    <div class="absolute right-0 top-0 h-full w-[38%] hidden lg:block text-[13px]" aria-hidden="true">
+      <span class="absolute left-[6%] top-[14%] rotate-[-7deg]"><span class="note tape text-[1.35em]">{t(lang, 'ask.note')}</span></span>
+      <span class="absolute right-[7%] top-[16%] rotate-[8deg]" set:html={notebook({ c: '', n: 'navy', g: '', i: '?' }, t(lang, 'ask.cover'))} />
+    </div>
+  </section>
 </Base>

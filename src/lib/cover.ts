@@ -1,16 +1,14 @@
-// Product covers. Pages and browser scripts both build covers here, so a
-// search result or a library card looks exactly like the one on the home page.
-import ART from '../assets/art.svg?url';
+// Notebooks and the desks they lie on. Pages and browser scripts both build
+// them here, so a search result or a library card looks exactly like the one on
+// the home page. The drawing itself is CSS: see "The desk" in global.css.
 import { tie } from '../i18n/fill.ts';
 
-/** How an exam or bundle looks on its cover. Short keys: this is in the search index. */
+/** How an exam looks. Short keys: this is in the search index. */
 export interface Skin {
-  /** Cover colour (from the category). */
+  /** The desk under its notebook (from the category). */
   c: string;
-  /** Second colour in the drawing. */
-  a: string;
-  /** Drawing: a <symbol> id in src/assets/art.svg. */
-  m: string;
+  /** The notebook's colour: red, navy, sage, pink, cream or sky. */
+  n: string;
   /** Logo file in public/logos/, or '' for none. */
   g: string;
   /** Initials shown when there is no logo. */
@@ -20,49 +18,39 @@ export interface Skin {
 const esc = (text: string) =>
   text.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
 
-const drawing = (id: string, cls: string) => `<svg class="${cls}" aria-hidden="true"><use href="${ART}#${id}"></use></svg>`;
-
-const colours = (s: Skin) => `--c:${esc(s.c)};--a:${esc(s.a)}`;
-
 /** The official logo, or the initials when there is no logo file. */
 export function logo(s: Skin, alt = '', eager = false): string {
   if (!s.g) return `<span class="initials">${esc(s.i)}</span>`;
   return `<img src="/logos/${esc(s.g)}" alt="${esc(alt)}" width="96" height="96" decoding="async"${eager ? '' : ' loading="lazy"'}>`;
 }
 
-/** The front page of a question paper: logo, exam, stage and answer bubbles. */
-export function paper(s: Skin, name: string, stage: string, opts: { year?: string | number; style?: string; eager?: boolean } = {}): string {
-  const { year = '', style = '', eager = false } = opts;
-  return `<span class="paper"${style ? ` style="${esc(style)}"` : ''}>${year ? `<em>${esc(String(year))}</em>` : ''}${logo(s, '', eager)}<b>${esc(tie(name))}</b><i>${esc(tie(stage))}</i>${drawing('omr', 'paper-omr')}</span>`;
+/** A notebook with the exam's logo and name on its label. */
+export function notebook(s: Skin, name: string, opts: { style?: string; cls?: string; eager?: boolean } = {}): string {
+  const { style = '', cls = '', eager = false } = opts;
+  return `<span class="nb nb-${esc(s.n)}${cls && ` ${esc(cls)}`}"${style ? ` style="${esc(style)}"` : ''}><span class="nb-label">${logo(s, '', eager)}<b>${esc(tie(name))}</b></span><span class="nb-mark"></span></span>`;
 }
 
-const blank = (style: string, year = '') => `<span class="paper" style="${style}">${year ? `<em>${esc(year)}</em>` : ''}</span>`;
-
-/** A bundle: a stack of papers with the drawing behind it. Fans out on hover. */
-export function bundleCover(s: Skin, name: string, stage: string): string {
-  return `<div class="cv cv-bundle" style="${colours(s)}" aria-hidden="true">${drawing(s.m, 'cv-art')}${blank('--n:2')}${blank('--n:1')}${paper(s, name, stage, { style: '--n:0' })}</div>`;
-}
-
-/** An exam: the logo large on its colour. */
-export function examCover(s: Skin): string {
-  return `<div class="cv cv-exam" style="${colours(s)}" aria-hidden="true">${drawing(s.m, 'cv-art')}<span class="tile">${logo(s)}</span></div>`;
+/** An exam's bundle: its notebook, a question paper behind it, and a pencil. */
+export function bundleCover(s: Skin, name: string, eager = false): string {
+  return `<div class="cv" style="--c:${esc(s.c)}" aria-hidden="true"><span class="sheet"></span>${notebook(s, name, { eager })}<span class="pencil"></span></div>`;
 }
 
 /** A small square for lists, search suggestions and the payment sheet. */
 export function thumb(s: Skin): string {
-  return `<span class="cv-thumb" style="${colours(s)}" aria-hidden="true"><span class="tile">${logo(s)}</span></span>`;
+  return `<span class="cv-thumb" style="--c:${esc(s.c)}" aria-hidden="true"><span class="tile">${logo(s)}</span></span>`;
 }
 
-/** The wide cover on a bundle's own page: one paper per year, newest in front. */
-export function yearsCover(s: Skin, name: string, stage: string, years: number[]): string {
-  const shown: Array<number | ''> = years.slice(0, 5);
-  while (shown.length < 4) shown.push('');
-  const papers = shown
-    .map((year, i) => (i === 0 ? paper(s, name, stage, { year, style: `--n:0;--of:${shown.length}`, eager: true }) : blank(`--n:${i};--of:${shown.length}`, String(year))))
-    .reverse()
-    .join('');
-  return `<div class="cv cv-years" style="${colours(s)}" aria-hidden="true">${drawing(s.m, 'cv-art')}${drawing(s.m, 'cv-art cv-art-2')}${papers}</div>`;
-}
+/** The same square for a book, a mock test, a course or notes on another website. */
+export const LINK_COLORS: Record<string, string> = { book: '#f3c3b8', mock: '#a6c6ea', course: '#8fb39a', notes: '#ffe474', official: '#f3b13a' };
 
-/** A, B, C … for the bubble of the category at `index`. An empty bubble after Z. */
-export const letter = (index: number) => (index < 26 ? String.fromCharCode(65 + index) : '');
+export function linkThumb(kind: string, bare = false): string {
+  const draw: Record<string, string> = {
+    book: '<path fill="#e5432b" d="M8 5h20v26H8z"/><path d="M13 5v26"/><path fill="#fffdf7" d="M16 11h9v6h-9z"/>',
+    mock: '<circle cx="18" cy="20" r="12" fill="#fffdf7"/><path d="M18 20v-8M18 20l5 3M15 4h6M18 4v4"/>',
+    course: '<rect x="4" y="7" width="28" height="21" rx="3" fill="#fffdf7"/><path fill="#e5432b" d="M15 12.5v10l8-5z"/>',
+    notes: '<path fill="#fffdf7" d="M7 5h17l5 5v21H7z"/><path d="M12 14h12M12 19h12M12 24h7"/>',
+    official: '<path fill="#fffdf7" d="M5 14 18 6l13 8z"/><path d="M9 17v9M15 17v9M21 17v9M27 17v9M5 30h26"/>',
+  };
+  const svg = `<svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="#1b2154" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${draw[kind] ?? draw.notes}</svg>`;
+  return bare ? svg : `<span class="cv-thumb" style="--c:${LINK_COLORS[kind] ?? LINK_COLORS.notes}" aria-hidden="true">${svg}</span>`;
+}

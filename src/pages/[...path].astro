@@ -1,16 +1,15 @@
 ---
 // Every catalogue page, in all 9 languages. English is at the root; the other
-// languages are under /<lang>/ (e.g. /hi/ssc-cgl/tier-1/).
+// languages are under /<lang>/ (e.g. /hi/ssc-cgl/).
 import type { GetStaticPaths } from 'astro';
 import { LANGS, langPath, type Lang } from '../i18n/index.ts';
 import { getCatalogue } from '../lib/catalogue.ts';
-import { bodyPath, bundlePath, categoryPath, examPath, sittingPath, syllabusPath } from '../lib/paths.ts';
+import { bodyPath, categoryPath, examPath, sittingPath, syllabusPath } from '../lib/paths.ts';
 import Home from '../views/Home.astro';
 import Search from '../views/Search.astro';
 import Directory from '../views/Directory.astro';
 import ExamHub from '../views/ExamHub.astro';
 import Syllabus from '../views/Syllabus.astro';
-import BundlePage from '../views/BundlePage.astro';
 import Paper from '../views/Paper.astro';
 import Library from '../views/Library.astro';
 import Reader from '../views/Reader.astro';
@@ -18,8 +17,8 @@ import Account from '../views/Account.astro';
 
 type Route =
   | { kind: 'home' | 'search' | 'exams' | 'library' | 'reader' | 'account' }
-  | { kind: 'category' | 'body' | 'exam' | 'syllabus' | 'bundle'; id: string }
-  | { kind: 'paper'; bundleId: string; slug: string };
+  | { kind: 'category' | 'body' | 'exam' | 'syllabus'; id: string }
+  | { kind: 'paper'; partId: string; slug: string };
 
 export const getStaticPaths = (async () => {
   const c = await getCatalogue();
@@ -40,9 +39,8 @@ export const getStaticPaths = (async () => {
     for (const exam of c.exams) {
       add(examPath(exam.id), { kind: 'exam', id: exam.id });
       add(syllabusPath(exam.id), { kind: 'syllabus', id: exam.id });
-      for (const bundle of exam.bundles) {
-        add(bundlePath(bundle.id), { kind: 'bundle', id: bundle.id });
-        for (const s of bundle.sittings) add(sittingPath(bundle.id, s.slug), { kind: 'paper', bundleId: bundle.id, slug: s.slug });
+      for (const part of exam.parts) {
+        for (const s of part.sittings) add(sittingPath(part.id, s.slug), { kind: 'paper', partId: part.id, slug: s.slug });
       }
     }
   }
@@ -59,8 +57,7 @@ const { lang } = route;
 {route.kind === 'body' && <Directory lang={lang} kind="body" id={route.id} />}
 {route.kind === 'exam' && <ExamHub lang={lang} id={route.id} />}
 {route.kind === 'syllabus' && <Syllabus lang={lang} id={route.id} />}
-{route.kind === 'bundle' && <BundlePage lang={lang} id={route.id} />}
-{route.kind === 'paper' && <Paper lang={lang} bundleId={route.bundleId} slug={route.slug} />}
+{route.kind === 'paper' && <Paper lang={lang} partId={route.partId} slug={route.slug} />}
 {route.kind === 'library' && <Library lang={lang} />}
 {route.kind === 'reader' && <Reader lang={lang} />}
 {route.kind === 'account' && <Account lang={lang} />}

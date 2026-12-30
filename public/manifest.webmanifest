@@ -2,13 +2,13 @@
   "id": "/",
   "name": "ExamPYQ",
   "short_name": "ExamPYQ",
-  "description": "Previous year papers for India's top exams",
+  "description": "Question papers, books, mock tests and syllabus for India's exams",
   "lang": "en-IN",
   "start_url": "/",
   "scope": "/",
   "display": "browser",
-  "background_color": "#f5f3ed",
-  "theme_color": "#ffe933",
+  "background_color": "#f8f2e5",
+  "theme_color": "#1b2154",
   "categories": [
     "education"
   ],

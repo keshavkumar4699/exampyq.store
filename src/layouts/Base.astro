@@ -2,8 +2,8 @@
 import '../styles/global.css';
 import { LANGS, LANG_META, clientStrings, langPath, type Lang } from '../i18n/index.ts';
 import { SITE } from '../site.config.ts';
-import latinFont from '../assets/fonts/anek-latin.woff2?url';
-import CategoryStrip from '../components/CategoryStrip.astro';
+import sansFont from '../assets/fonts/dm-sans.woff2?url';
+import serifFont from '../assets/fonts/instrument-serif.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import LanguageSheet from '../components/LanguageSheet.astro';
@@ -23,10 +23,6 @@ interface Props {
   ogType?: 'website' | 'product' | 'article';
   /** Picture shown when the page is shared, 1200×630 in public/share/. */
   share?: string;
-  /** Colour of the header and page title: a category's colour. */
-  band?: string;
-  /** The option to fill in in the category strip: a category id, or "all". */
-  active?: string;
   /** The header search box's id ("search-q" on the search page). */
   searchId?: string;
   /** Include the ₹100 payment sheet (pages with a Buy button). */
@@ -45,8 +41,6 @@ const {
   jsonld = [],
   ogType = 'website',
   share = SHARE_DEFAULT,
-  band,
-  active,
   searchId,
   withPay = false,
   fills = false,
@@ -65,8 +59,8 @@ const config = {
   home: langPath(lang, '/'),
   library: langPath(lang, '/library/'),
   strings: clientStrings(lang, [
-    'pay.', 'auth.', 'search.', 'library.', 'reader.', 'bundle.owned', 'bundle.label', 'bundle.papers', 'bundle.coming_soon',
-    'bundle.first_free', 'nav.', 'net.', 'common.', 'type.', 'account.', 'lang.changed', 'exam.bundle_count', 'exam.syllabus', 'spec.papers',
+    'pay.', 'auth.', 'search.', 'library.', 'reader.', 'dl.', 'bundle.owned', 'bundle.buy_short', 'bundle.papers', 'bundle.coming_soon',
+    'bundle.first_free', 'nav.', 'net.', 'common.', 'type.', 'account.', 'lang.changed', 'exam.syllabus', 'exam.bundles', 'spec.papers', 'kind.', 'count.', 'sound.',
   ]),
 };
 ---
@@ -82,7 +76,7 @@ const config = {
       <link rel="alternate" hreflang={LANG_META[l].hreflang} href={site + langPath(l, path)} />
     ))}
     {localized && <link rel="alternate" hreflang="x-default" href={site + path} />}
-    {noindex && <meta name="robots" content="noindex,follow" />}
+    <meta name="robots" content={noindex ? 'noindex,follow' : 'max-image-preview:large'} />
     <meta property="og:site_name" content="ExamPYQ" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -94,8 +88,9 @@ const config = {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={title} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content={band ?? '#f5f3ed'} />
-    <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#1b2154" />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -111,14 +106,14 @@ const config = {
     </script>
     {jsonld.map((item) => <script type="application/ld+json" set:html={ld(item)} />)}
   </head>
-  <body class="font-sans antialiased bg-canvas text-ink" style={band && `--band:${band}`}>
+  <body class="font-sans antialiased bg-canvas text-ink">
     <div id="loading-bar" class="loading-bar" aria-hidden="true" hidden></div>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn btn-solid">{config.strings['nav.skip']}</a>
-    <Header lang={lang} onColor={Boolean(band)} searchId={searchId} />
-    <CategoryStrip lang={lang} active={active} onColor={Boolean(band)} rule={!hasHead} />
+    <Header lang={lang} path={path} searchId={searchId} />
     <main id="main" class="flex-1">
-      {hasHead && <div class:list={['band rule overflow-clip', band && 'on-color']}><div class="wrap"><slot name="head" /></div></div>}
-      <div class:list={['wrap pt-8 sm:pt-12 pb-20 sm:pb-28', fills && 'min-h-svh']}><slot /></div>
+      {hasHead && <div class:list={['ruled overflow-clip', !Astro.slots.has('strip') && 'rule']}><div class="wrap"><slot name="head" /></div></div>}
+      <slot name="strip" />
+      <div class:list={['wrap pt-9 sm:pt-14 pb-20 sm:pb-28', fills && 'min-h-svh']}><slot /></div>
     </main>
     <Footer lang={lang} />
     <LanguageSheet lang={lang} path={path} localized={localized} />

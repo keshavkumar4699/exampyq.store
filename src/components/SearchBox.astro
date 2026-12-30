@@ -23,8 +23,8 @@ const { lang, value = '', autofocus = false, id = 'hq' } = Astro.props;
     aria-autocomplete="list"
     aria-expanded="false"
     aria-controls={`${id}-list`}
-    class="field pl-12"
+    class="field pl-12 min-h-11"
   />
-  <ul id={`${id}-list`} role="listbox" hidden class="card rows absolute z-40 left-0 right-0 mt-2 max-h-[60vh] overflow-auto shadow-hard"></ul>
+  <ul id={`${id}-list`} role="listbox" hidden class="card rows absolute z-40 left-0 right-0 sm:min-w-[380px] mt-2 max-h-[60vh] overflow-auto shadow-hard"></ul>
   <p class="sr-only" role="status" data-search-live></p>
 </form>

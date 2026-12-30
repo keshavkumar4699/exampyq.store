@@ -10,7 +10,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 ---
 <Base lang={lang} path="/library/" title={`${t(lang, 'library.title')} | ExamPYQ`} description={t(lang, 'site.tagline')} noindex fills>
-  <div slot="head" class="pt-2 pb-8 sm:pb-10 flex flex-wrap items-end justify-between gap-4">
+  <div slot="head" class="pt-8 pb-8 sm:pt-12 sm:pb-12 flex flex-wrap items-end justify-between gap-4">
     <div>
       <h1 class="display display-lg">{t(lang, 'library.h1')}</h1>
       <StatusLine id="library-status" class="mt-4" text={t(lang, 'library.loading')} />
@@ -28,5 +28,5 @@ const { lang } = Astro.props;
   </div>
   <p data-library-missing hidden class="card p-4 mb-5"><!--email_off-->{t(lang, 'library.missing', { email: SITE.supportEmail })}<!--/email_off--></p>
   <ul data-library-list class="grid gap-5 lg:gap-6"></ul>
-  <div data-library-waiting hidden aria-hidden="true" class="grid gap-5 lg:gap-6"><div class="ghost h-64"></div><div class="ghost h-64"></div></div>
+  <div data-library-waiting hidden aria-hidden="true" class="grid gap-5 lg:gap-6"><div class="ghost h-64"></div></div>
 </Base>

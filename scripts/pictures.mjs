@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Draws the pictures that are files rather than HTML, from the same colours,
-// logos, drawings and typeface as the covers on the site:
+// logos, notebooks and typeface as the site:
 //
 //   public/share/<exam>.png    shown when a page of that exam is shared
 //   public/share/exampyq.png   shown for every other page
@@ -10,7 +10,7 @@
 //   npm run pictures -- neet-ug ssc-cgl    only these exams
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createCanvas, GlobalFonts, loadImage, Path2D } from '@napi-rs/canvas';
+import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
 import { parse } from 'yaml';
 import { SITE } from '../src/site.config.ts';
 
@@ -18,15 +18,29 @@ const ROOT = join(import.meta.dirname, '..');
 const read = (path) => readFileSync(join(ROOT, path));
 const yaml = (path) => parse(read(path).toString('utf8'));
 
-GlobalFonts.register(read('src/assets/fonts/anek-rupee.woff2'), 'Rupee');
-GlobalFonts.register(read('src/assets/fonts/anek-latin.woff2'), 'Anek');
-GlobalFonts.register(read('src/assets/fonts/kalam-marks.woff2'), 'Kalam');
+GlobalFonts.register(read('src/assets/fonts/serif-rupee.woff2'), 'Rupee');
+GlobalFonts.register(read('src/assets/fonts/instrument-serif.woff2'), 'Head');
+GlobalFonts.register(read('src/assets/fonts/instrument-serif-italic.woff2'), 'HeadItalic');
+GlobalFonts.register(read('src/assets/fonts/dm-sans.woff2'), 'Body');
 
 const W = 1200;
 const H = 630;
-const LINE = 3;
-const MARKER = '#ffe933';
-const PEN = '#cf1717';
+const NAVY = '#1b2154';
+const PAPER = '#f8f1e4';
+const WHITE = '#fffdf7';
+const RED = '#e5432b';
+const PEN = '#c5311b';
+const MUSTARD = '#f3b13a';
+
+/** The notebooks, as in src/styles/global.css: cover, elastic band, bubble, label. */
+const NOTEBOOKS = {
+  red: [RED, NAVY, WHITE, WHITE],
+  navy: [NAVY, MUSTARD, WHITE, WHITE],
+  sage: ['#8fb39a', '#fffaf0', WHITE, WHITE],
+  pink: ['#f0bcb0', RED, NAVY, WHITE],
+  cream: ['#fffaf0', RED, NAVY, '#ffe474'],
+  sky: ['#7fa9d8', NAVY, WHITE, WHITE],
+};
 
 const categories = yaml('src/data/categories.yaml');
 const bodies = yaml('src/data/bodies.yaml');
@@ -36,21 +50,10 @@ const exams = Object.fromEntries(
     .map((name) => [name.slice(0, -5), yaml(`src/data/exams/${name}`)]),
 );
 
-/** The site's heading style: heavy and wide. */
-function type(ctx, size, weight = 800, width = 'expanded') {
-  ctx.font = `${weight} ${size}px Anek, Rupee`;
-  ctx.fontStretch = width;
-  ctx.letterSpacing = `${-0.02 * size}px`;
-}
-
-const symbols = Object.fromEntries([...read('src/assets/art.svg').toString('utf8').matchAll(/<symbol id="([^"]+)" viewBox="([^"]+)">([\s\S]*?)<\/symbol>/g)].map(([, id, box, inner]) => [id, { box, inner }]));
-
-async function drawing(ctx, id, accent, x, y, size) {
-  const { box, inner } = symbols[id];
-  const [, , w, h] = box.split(' ').map(Number);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="${size}" height="${Math.round((size * h) / w)}">${inner.replaceAll('var(--a)', accent).replaceAll('currentColor', '#000')}</svg>`;
-  const image = await loadImage(Buffer.from(svg));
-  ctx.drawImage(image, x, y, size, (size * h) / w);
+/** The site's headline letters. */
+function type(ctx, size, family = 'Head') {
+  ctx.font = `${size}px ${family}, Rupee`;
+  ctx.letterSpacing = `${-0.025 * size}px`;
 }
 
 /** A logo inside a box, as large as fits; initials when there is none. */
@@ -59,6 +62,7 @@ async function logo(ctx, exam, x, y, w, h) {
   const file = SITE.showLogos && (exam.logo ?? body.logo);
   if (!file) {
     type(ctx, h * 0.5);
+    ctx.fillStyle = NAVY;
     ctx.textAlign = 'center';
     ctx.fillText(body.short, x + w / 2, y + h * 0.68, w);
     return;
@@ -69,119 +73,172 @@ async function logo(ctx, exam, x, y, w, h) {
 }
 
 /** Splits a name into at most `most` lines and finds the largest size at which it fits. */
-function fit(ctx, text, width, size, most) {
-  for (; ; size -= 2) {
-    type(ctx, size);
+function fit(ctx, text, width, size, most, step = 2, family = 'Head') {
+  for (; ; size -= step) {
+    type(ctx, size, family);
     const lines = [];
     for (const word of text.split(' ')) {
       const longer = lines.length ? `${lines.at(-1)} ${word}` : word;
       if (lines.length && ctx.measureText(longer).width <= width) lines[lines.length - 1] = longer;
       else lines.push(word);
     }
-    if (size <= 24 || (lines.length <= most && lines.every((l) => ctx.measureText(l).width <= width))) return { lines, size };
+    if (size <= step * 8 || (lines.length <= most && lines.every((l) => ctx.measureText(l).width <= width))) return { lines, size };
   }
 }
 
-/** The front page of a question paper, turned around its bottom centre. */
-async function paper(ctx, exam, x, y, w, degrees) {
-  const h = w * 1.39;
+const shadow = (ctx, size) => Object.assign(ctx, { shadowColor: 'rgb(15 22 56 / .28)', shadowBlur: size * 0.7, shadowOffsetX: size * 0.25, shadowOffsetY: size * 0.4 });
+
+/** Draws inside a box that is turned around its middle. `em` is a notebook's own unit: it is 13 wide and 17.4 high. */
+async function turned(ctx, x, y, em, degrees, draw) {
   ctx.save();
-  ctx.translate(x + w / 2, y + h);
+  ctx.translate(x + 6.5 * em, y + 8.7 * em);
   ctx.rotate((degrees * Math.PI) / 180);
-  ctx.translate(-w / 2, -h);
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, w, h);
-  ctx.lineWidth = LINE;
-  ctx.strokeStyle = '#000';
-  ctx.strokeRect(0, 0, w, h);
-  if (exam) {
-    ctx.fillStyle = '#000';
-    await logo(ctx, exam, w * 0.17, h * 0.07, w * 0.66, h * 0.28);
-    const { lines, size } = fit(ctx, exam.name.en, w * 0.86, w * 0.16, 2);
-    ctx.textAlign = 'center';
-    lines.forEach((line, i) => ctx.fillText(line, w / 2, h * 0.47 + i * size));
-    const omr = w * (lines.length > 1 ? 0.44 : 0.52);
-    await drawing(ctx, 'omr', '#000', (w - omr) / 2, h * 0.47 + (lines.length - 1) * size + w * 0.09, omr);
-  }
+  ctx.scale(em, em);
+  ctx.translate(-6.5, -8.7);
+  await draw();
   ctx.restore();
 }
 
-const RING = read('src/assets/pen/ring.svg').toString('utf8').match(/ d="([^"]+)"/)[1];
-
-/** The price as the examiner writes it: by hand, in red pen, and ringed. Returns the width. */
-function mark(ctx, text, x, y, h) {
-  const size = h * 0.6;
-  ctx.save();
-  ctx.font = `${size}px Kalam`;
-  ctx.letterSpacing = '0px';
-  ctx.textAlign = 'left';
-  const w = ctx.measureText(text).width + h * 0.86;
-  ctx.translate(x + w / 2, y + h / 2);
-  ctx.rotate((-3 * Math.PI) / 180);
-  ctx.translate(-w / 2, -h / 2);
-  ctx.fillStyle = PEN;
-  ctx.fillText(text, h * 0.4, h * 0.73);
-  // The ring is drawn on a 100 x 100 grid.
-  const ring = RING.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, px, py) => `${(px * w) / 100} ${(py * h) / 100}`);
-  ctx.strokeStyle = PEN;
-  ctx.lineWidth = h * 0.052;
-  ctx.lineCap = 'round';
-  ctx.stroke(new Path2D(ring));
-  ctx.restore();
-  return w;
+function box(ctx, x, y, w, h, radius) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, radius);
 }
 
-/** P, Y and Q as three bubbles, filled in: the end of the site's name. */
-function bubbles(ctx, x, baseline, size, letters) {
-  const r = size * 0.42;
-  type(ctx, size * 0.56, 800, 'semi-expanded');
-  ctx.letterSpacing = '0px';
-  ctx.textAlign = 'center';
-  [...'PYQ'].forEach((letter, i) => {
-    const cx = x + r + i * (2 * r + size * 0.07);
-    const cy = baseline - size * 0.36;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, 2 * Math.PI);
-    ctx.fillStyle = '#000';
+const notebook = (ctx, exam, x, y, em, degrees) =>
+  turned(ctx, x, y, em, degrees, async () => {
+    const [cover, band, mark, label] = NOTEBOOKS[exam.cover];
+    ctx.save();
+    shadow(ctx, em);
+    ctx.fillStyle = cover;
+    box(ctx, 0, 0, 13, 17.4, [0.35, 0.95, 0.95, 0.35]);
     ctx.fill();
-    ctx.fillStyle = letters;
-    ctx.fillText(letter, cx, cy + size * 0.2);
+    ctx.restore();
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = exam.cover === 'navy' ? 'rgb(255 255 255 / .12)' : 'rgb(15 22 56 / .2)';
+    ctx.fillRect(0, 0, 0.75, 17.4);
+    ctx.fillStyle = band;
+    ctx.fillRect(10.75, 0, 0.5, 17.4);
+    ctx.restore();
+    ctx.fillStyle = label;
+    ctx.fillRect(1.75, 1.9, 8.25, 6.9);
+    await logo(ctx, exam, 3.1, 2.5, 5.6, 3.3);
+    const { lines, size } = fit(ctx, exam.name.en, 7.8, 1.6, 2, 0.05);
+    ctx.fillStyle = NAVY;
+    ctx.textAlign = 'center';
+    lines.forEach((line, i) => ctx.fillText(line, 5.88, (lines.length > 1 ? 7.1 : 7.7) + i * size));
+    ctx.strokeStyle = ctx.fillStyle = mark;
+    ctx.lineWidth = 0.16;
+    ctx.beginPath();
+    ctx.arc(7.55, 14.05, 0.97, 0, 7);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(7.55, 14.05, 0.61, 0, 7);
+    ctx.fill();
   });
-}
 
-/** The row of black marks along the edge of an answer sheet. */
-function edge(ctx) {
-  ctx.fillStyle = '#000';
-  for (let x = 0; x < W; x += 36) ctx.fillRect(x, H - 16, 10, 16);
+/** A question paper: ruled lines, and bubbles down the side. */
+const sheet = (ctx, x, y, em, degrees) =>
+  turned(ctx, x, y, em, degrees, async () => {
+    ctx.save();
+    shadow(ctx, em);
+    ctx.fillStyle = WHITE;
+    ctx.fillRect(0, 0, 13, 17.4);
+    ctx.restore();
+    ctx.fillStyle = ctx.strokeStyle = NAVY;
+    ctx.fillRect(1.3, 1.5, 5, 0.5);
+    for (let k = 3.6; k < 16.4; k += 1.1) ctx.fillRect(1.3, k, 6.4, 0.13);
+    ctx.lineWidth = 0.1;
+    for (let k = 4; k < 16; k += 1.6) {
+      for (let j = 0; j < 3; j++) {
+        ctx.beginPath();
+        ctx.arc(8.65 + j * 1.3, k, 0.4, 0, 7);
+        if ((k * 10 + j * 7) % 4 < 1) ctx.fill();
+        else ctx.stroke();
+      }
+    }
+  });
+
+const pencil = (ctx, x, y, em, degrees) =>
+  turned(ctx, x, y, em, degrees, async () => {
+    const parts = [['#f0a89a', 0, 1.1], ['#c9cdd6', 1.1, 0.7], [MUSTARD, 1.8, 11.4]];
+    for (const [color, at, h] of parts) {
+      ctx.fillStyle = color;
+      ctx.fillRect(0, at, 1.3, h);
+    }
+    ctx.fillStyle = 'rgb(15 22 56 / .16)';
+    ctx.fillRect(0.86, 0, 0.44, 13.2);
+    const point = (color, from, half) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0.65 - half, from);
+      ctx.lineTo(0.65 + half, from);
+      ctx.lineTo(0.65, 15.4);
+      ctx.fill();
+    };
+    point('#f3d9b1', 13.2, 0.65);
+    point(NAVY, 14.6, 0.24);
+  });
+
+/** ExamPYQ, with the examiner's tick in front. */
+function wordmark(ctx, x, y, size) {
+  const r = size * 0.4;
+  ctx.fillStyle = RED;
+  ctx.beginPath();
+  ctx.arc(x + r, y - size * 0.29, r, 0, 7);
+  ctx.fill();
+  ctx.strokeStyle = WHITE;
+  ctx.lineWidth = r * 0.27;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x + r * 0.55, y - size * 0.26);
+  ctx.lineTo(x + r * 0.87, y - size * 0.13);
+  ctx.lineTo(x + r * 1.48, y - size * 0.47);
+  ctx.stroke();
+  type(ctx, size);
+  ctx.fillStyle = NAVY;
+  ctx.textAlign = 'left';
+  ctx.fillText('ExamPYQ', x + r * 2 + size * 0.24, y);
 }
 
 const price = `₹${SITE.pricePaise / 100}`;
-const address = new URL(SITE.url).host;
 
-/** "SSC CGL" in up to two lines, then PYQ, the word students use for these papers. */
-function words(ctx, name, width, colour) {
-  const { lines, size } = fit(ctx, name, width, 128, 2);
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#000';
-  type(ctx, size);
-  const top = 72 + size * 0.74;
-  lines.forEach((line, i) => ctx.fillText(line, 68, top + i * size * 1.02));
-  bubbles(ctx, 72, top + lines.length * size * 1.02, size, colour);
-  // The price is on a slip of paper: red is hard to read on some of the colours.
-  ctx.fillStyle = '#fff';
-  ctx.strokeStyle = '#000';
-  ctx.lineWidth = LINE;
-  ctx.fillRect(72, H - 176, 216, 112);
-  ctx.strokeRect(72, H - 176, 216, 112);
-  mark(ctx, price, 84, H - 166, 92);
-  type(ctx, 34, 700, 'semi-expanded');
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#000';
-  ctx.fillText(address, 312, H - 108);
+/** The left half: paper with ruled lines, the headline, and the price on a label. */
+function words(ctx, lines, small) {
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(0, 0, 660, H);
+  ctx.fillStyle = 'rgb(27 33 84 / .07)';
+  for (let y = 42; y < H; y += 42) ctx.fillRect(0, y, 660, 2);
+  wordmark(ctx, 64, 106, 50);
+  const size = Math.min(...lines.map(([text, family]) => fit(ctx, text, 530, 118, 1, 1, family).size));
+  const step = size * 0.98;
+  let y = 352 - ((lines.length - 1) * step) / 2;
+  for (const [text, family = 'Head'] of lines) {
+    type(ctx, size, family);
+    ctx.fillStyle = family === 'HeadItalic' ? PEN : NAVY;
+    ctx.fillText(text, 62, y);
+    y += step;
+  }
+  // One flat pill, turned a little, like the badge on the home page.
+  ctx.font = '600 27px Body, Rupee';
+  ctx.letterSpacing = '0px';
+  const w = ctx.measureText(small).width + 52;
+  ctx.save();
+  ctx.translate(64, H - 102);
+  ctx.rotate(-0.025);
+  ctx.fillStyle = MUSTARD;
+  ctx.strokeStyle = NAVY;
+  ctx.lineWidth = 2.5;
+  box(ctx, 0, 0, w, 58, 29);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = NAVY;
+  ctx.fillText(small, 26, 38);
+  ctx.restore();
 }
 
 async function save(canvas, path) {
-  // Flat colours: 64 of them look the same and make the file four times smaller.
+  // Flat colours: 128 of them look the same and make the file four times smaller.
   const { default: sharp } = await import('sharp');
   const png = await sharp(canvas.toBuffer('image/png')).png({ palette: true, colours: 128, effort: 10 }).toBuffer();
   mkdirSync(join(ROOT, path, '..'), { recursive: true });
@@ -189,41 +246,46 @@ async function save(canvas, path) {
   console.log(`${path} (${Math.round(png.length / 1024)} KB)`);
 }
 
-async function examPicture(id) {
-  const exam = exams[id];
-  const { color, accent } = categories[exam.category];
+function start(desk) {
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = color;
+  ctx.fillStyle = desk;
   ctx.fillRect(0, 0, W, H);
-  await drawing(ctx, exam.art, accent, 560, 40, 620);
-  await paper(ctx, null, 810, 96, 312, 15);
-  await paper(ctx, null, 794, 92, 312, 9);
-  await paper(ctx, exam, 776, 88, 312, 3);
-  words(ctx, exam.name.en, 560, color);
-  edge(ctx);
+  return { canvas, ctx };
+}
+
+async function examPicture(id) {
+  const exam = exams[id];
+  const { canvas, ctx } = start(categories[exam.category].color);
+  await sheet(ctx, 788, 74, 26.5, 9);
+  await pencil(ctx, 1096, 118, 26, 13);
+  await notebook(ctx, exam, 732, 88, 26.5, -5);
+  words(ctx, [[exam.name.en], ['all papers,'], ['one bundle', 'HeadItalic']], `${price}, once · Syllabus free`);
+  ctx.fillStyle = NAVY;
+  ctx.fillRect(660, 0, 3, H);
   await save(canvas, `public/share/${id}.png`);
 }
 
 async function sitePicture() {
-  const canvas = createCanvas(W, H);
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = MARKER;
-  ctx.fillRect(0, 0, W, H);
-  edge(ctx);
-  // The most wanted exam of each body, as on the home page.
-  const seen = new Set();
-  const top = Object.values(exams).sort((a, b) => b.popularity - a.popularity).filter((e) => !seen.has(e.logo ?? e.body) && seen.add(e.logo ?? e.body)).slice(0, 5);
-  const places = [[688, 34, -5], [910, 22, 6], [592, 262, -7], [788, 286, 1], [978, 268, 7]];
-  for (const [i, exam] of top.entries()) await paper(ctx, exam, places[i][0], places[i][1], 204, places[i][2]);
-  words(ctx, 'Exam', 470, MARKER);
+  const { canvas, ctx } = start('#f3c3b8');
+  // One notebook of each colour: the most wanted exam of each.
+  const byWanted = Object.values(exams).sort((a, b) => b.popularity - a.popularity);
+  const [red, navy, cream, sage] = ['red', 'navy', 'cream', 'sage'].map((n) => byWanted.find((e) => e.cover === n));
+  await sheet(ctx, 968, 250, 19, 14);
+  await notebook(ctx, cream, 926, 22, 18.5, 8);
+  await notebook(ctx, red, 694, 12, 18.5, -7);
+  await notebook(ctx, sage, 914, 296, 18.5, 5);
+  await notebook(ctx, navy, 706, 292, 18.5, -4);
+  words(ctx, [['Stop searching.'], ['Start solving.', 'HeadItalic']], 'Papers · Books · Mocks · Syllabus');
+  ctx.fillStyle = NAVY;
+  ctx.fillRect(660, 0, 3, H);
   await save(canvas, 'public/share/exampyq.png');
 }
 
 async function icon(size, { full = false } = {}) {
   let svg = read('public/favicon.svg').toString('utf8');
-  // Phones cut their own shape: the colour goes to the edge and the bubbles stay in the middle.
-  if (full) svg = svg.replace(/<rect[^>]*\/>/, `<rect width="32" height="32" fill="${MARKER}"/>`).replace(/(<rect[^>]*\/>)([\s\S]*)<\/svg>/, '$1<g transform="translate(3.2 3.2) scale(.8)">$2</g></svg>');
+  // Phones cut their own shape: the colour goes to the edge and the tick stays in the middle.
+  if (full) svg = svg.replace(/<rect[^>]*\/>/, `<rect width="32" height="32" fill="${RED}"/>`).replace(/(<rect[^>]*\/>)([\s\S]*)<\/svg>/, '$1<g transform="translate(3.2 3.2) scale(.8)">$2</g></svg>');
   const canvas = createCanvas(size, size);
   canvas.getContext('2d').drawImage(await loadImage(Buffer.from(svg.replace('<svg ', `<svg width="${size}" height="${size}" `))), 0, 0, size, size);
   return canvas;

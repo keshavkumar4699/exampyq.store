@@ -3,13 +3,14 @@ import Base from '../layouts/Base.astro';
 import NoScript from '../components/NoScript.astro';
 import StatusLine from '../components/StatusLine.astro';
 import { LANGS, LANG_META, langPath, t, type Lang } from '../i18n/index.ts';
+import { SITE } from '../site.config.ts';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const row = 'grid gap-3 md:grid-cols-[1fr_2fr] md:gap-10 p-5 sm:p-7';
 ---
 <Base lang={lang} path="/account/" title={`${t(lang, 'account.title')} | ExamPYQ`} description={t(lang, 'site.tagline')} noindex fills>
-  <div slot="head" class="pt-2 pb-8 sm:pb-10 flex flex-wrap items-end justify-between gap-4">
+  <div slot="head" class="pt-8 pb-8 sm:pt-12 sm:pb-12 flex flex-wrap items-end justify-between gap-4">
     <div>
       <h1 class="display display-lg">{t(lang, 'account.h1')}</h1>
       <StatusLine id="account-status" class="mt-4" text={t(lang, 'common.loading')} />
@@ -34,10 +35,10 @@ const row = 'grid gap-3 md:grid-cols-[1fr_2fr] md:gap-10 p-5 sm:p-7';
     </section>
     <section class={row}>
       <h2 class="display display-sm" id="theme-title">{t(lang, 'account.theme')}</h2>
-      <div class="flex flex-wrap gap-x-6 gap-y-1" role="radiogroup" aria-labelledby="theme-title">
+      <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="theme-title">
         {(['system', 'light', 'dark'] as const).map((v) => (
           <label class="option">
-            <input type="radio" name="theme" value={v} class="sr-only" data-theme-choice /><span class="bubble" aria-hidden="true"></span>{t(lang, `account.theme_${v}`)}
+            <input type="radio" name="theme" value={v} class="sr-only" data-theme-choice />{t(lang, `account.theme_${v}`)}
           </label>
         ))}
       </div>
@@ -45,6 +46,16 @@ const row = 'grid gap-3 md:grid-cols-[1fr_2fr] md:gap-10 p-5 sm:p-7';
     <section class={row}>
       <h2 class="display display-sm">{t(lang, 'account.purchases')}</h2>
       <ul data-account-purchases class="rows -my-3 [&>li]:py-3"></ul>
+    </section>
+    <section class={row}>
+      <div>
+        <h2 class="display display-sm">{t(lang, 'account.devices')}</h2>
+        <p class="mt-2 text-[15px] text-ink-2 max-w-[34ch]">{t(lang, 'account.devices_note', { n: SITE.maxDevices })}</p>
+      </div>
+      <div>
+        <ul data-account-devices class="rows -my-3 [&>li]:py-3"></ul>
+        <button type="button" class="btn btn-line btn-sm mt-6" data-sign-out-others hidden>{t(lang, 'account.sign_out_others')}</button>
+      </div>
     </section>
     <div class="p-5 sm:p-7"><button type="button" class="btn btn-line" data-sign-out>{t(lang, 'nav.sign_out')}</button></div>
   </div>

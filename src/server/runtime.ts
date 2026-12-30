@@ -3,8 +3,8 @@
 import { env as cfEnv } from 'cloudflare:workers';
 import { secret, type Env } from './env.ts';
 import type { RazorpayAuth } from './razorpay.ts';
-import { sessionFrom, type Session } from './session.ts';
-import { getUser, type UserRow } from './orders.ts';
+import { signedIn, type SignedIn } from './session.ts';
+import type { UserRow } from './orders.ts';
 
 export const env = cfEnv as unknown as Env;
 
@@ -17,10 +17,7 @@ export const webhookSecret = () => secret(env.RAZORPAY_WEBHOOK_SECRET);
 
 export const googleClientId = () => import.meta.env.PUBLIC_GOOGLE_CLIENT_ID ?? '';
 
-export const getSession = (request: Request): Promise<Session | null> => sessionFrom(request, env.SESSION_SECRET);
+/** The signed-in user and this device's sign-in, or null when signed out. */
+export const getSession = (request: Request): Promise<SignedIn | null> => signedIn(env.DB, env.SESSION_SECRET, request);
 
-/** The signed-in user, or null when signed out (or the account no longer exists). */
-export async function currentUser(request: Request): Promise<UserRow | null> {
-  const session = await getSession(request);
-  return session ? getUser(env.DB, session.uid) : null;
-}
+export const currentUser = async (request: Request): Promise<UserRow | null> => (await getSession(request))?.user ?? null;

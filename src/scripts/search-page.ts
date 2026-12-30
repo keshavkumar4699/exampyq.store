@@ -1,8 +1,9 @@
-// /search/?q= : matching exams, bundles as products, then single papers.
-import { bundleCover, thumb } from '../lib/cover.ts';
-import { displayName, search, skinOf, type Hit, type IndexEntry, type Kind, type SearchIndex } from '../lib/search.ts';
+// /search/?q= : matching exams with their bundle, single papers, and links to
+// books, mock tests and courses.
+import { bundleCover, linkThumb, thumb } from '../lib/cover.ts';
+import { displayName, search, skinOf, target, type Hit, type IndexEntry, type Kind, type Results, type SearchIndex } from '../lib/search.ts';
 import { tie } from '../i18n/fill.ts';
-import { cfg, escapeHtml, lp, nameIn, s, setStatus, span } from './config.ts';
+import { cfg, escapeHtml, lp, s, setStatus, span } from './config.ts';
 import { offline } from './net.ts';
 import { ask, hasAsked } from './request.ts';
 import { freeNote, loadIndex } from './search-index.ts';
@@ -19,8 +20,8 @@ const requestStatus = requestBox.querySelector('[data-request-status]');
 const browse = document.querySelector('[data-search-browse]') as HTMLElement;
 const pageTitle = document.title;
 
-const LABEL: Record<Kind, string> = { exam: 'search.exams', bundle: 'search.bundles', paper: 'spec.papers' };
-const FIRST: Record<Kind, number> = { exam: 6, bundle: 12, paper: 12 };
+const LABEL: Record<Kind, string> = { exam: 'search.exams', paper: 'spec.papers', link: 'search.links' };
+const FIRST: Record<Kind, number> = { exam: 8, paper: 12, link: 9 };
 let shown = { ...FIRST };
 let kind: Kind | null = null; // the chosen filter; null shows everything
 let failed = false;
@@ -28,42 +29,50 @@ let failed = false;
 const nameOf = (e: IndexEntry) => escapeHtml(displayName(e, cfg.lang));
 const hrefOf = (e: IndexEntry) => escapeHtml(lp(e.u));
 
-function examRow(index: SearchIndex, e: IndexEntry, syllabus: boolean): string {
-  const n = index.entries.filter((x) => x.k === 'bundle' && x.e === e.id).length;
-  const sub = syllabus ? s('exam.syllabus') : [s('exam.bundle_count', { n }), span(e.y)].filter(Boolean).join(' · ');
-  const href = syllabus ? escapeHtml(lp(`${e.u}syllabus/`)) : hrefOf(e);
-  return `<li><a href="${href}" class="card card-link flex items-center gap-4 p-3 h-full">${thumb(e.s!)}<span class="flex-1 min-w-0 leading-snug"><span class="display display-sm block">${nameOf(e)}</span><span class="block mt-1 text-[15px] text-ink-2">${escapeHtml(sub)}</span></span>${syllabus ? `<span class="free">${escapeHtml(s('common.free'))}</span>` : ''}</a></li>`;
+/** "Syllabus · 6 books · 4 mock tests" */
+function inside(e: IndexEntry): string {
+  const some = (['book', 'mock', 'course'] as const).filter((k) => e.h?.[k]).map((k) => s(`count.${k}`, { n: e.h![k]! }).replaceAll(' ', '\u00a0'));
+  return [s('exam.syllabus'), ...some].join(' · ');
 }
 
-/** Same markup as src/components/ProductCard.astro. */
-function bundleCard(index: SearchIndex, e: IndexEntry): string {
-  const exam = index.entries.find((x) => x.k === 'exam' && x.id === e.e)!;
-  const sub = e.l ? `${escapeHtml(span(e.y))}<span class="hidden sm:inline"> · ${escapeHtml(s('bundle.papers', { n: e.c ?? 0 }))}</span>` : escapeHtml(s('bundle.coming_soon'));
-  return `<li><article class="card card-link pile flex flex-col h-full"><div class="border-b" data-cover-for="${hrefOf(e)}">${bundleCover(e.s!, displayName(exam, cfg.lang), nameIn(e.t!))}</div><div class="p-3 sm:p-4 flex-1"><h3 class="display display-sm"><a class="stretch" href="${hrefOf(e)}">${tie(nameOf(e))}</a></h3></div><div class="px-3 sm:px-4 py-3 border-t flex max-sm:flex-col sm:flex-wrap sm:items-center justify-between gap-x-3 gap-y-1"><span class="price w-fit">₹${escapeHtml(e.r!)}</span><span class="text-[15px] text-ink-2">${sub}</span></div></article></li>`;
+/** Same markup as src/components/BundleCard.astro, which can be bought from here too. */
+function examCard(_: SearchIndex, e: IndexEntry, asked: Results): string {
+  const name = displayName(e, cfg.lang);
+  const href = escapeHtml(lp(target(e, asked)));
+  const label = e.l ? s('bundle.papers', { n: e.c ?? 0 }) : s('bundle.coming_soon');
+  const price = e.l
+    ? `<span class="price">₹${escapeHtml(e.r!)}</span><button type="button" class="btn btn-solid btn-sm above" data-buy="${escapeHtml(e.id)}" data-title="${escapeHtml(name)}" data-price="${escapeHtml(e.r!)}" data-small aria-label="${escapeHtml(`${s('bundle.buy_short')}: ${name}`)}">${escapeHtml(s('bundle.buy_short'))}</button>`
+    : `<span class="free">${escapeHtml(s('common.free'))}</span><span class="btn btn-solid btn-sm" aria-hidden="true">${escapeHtml(s('common.open'))}</span>`;
+  return `<li><article class="card card-link pile flex flex-col h-full"><div class="relative border-b" data-cover-for="${href}">${bundleCover(e.s!, name)}<span class="label absolute top-2.5 left-2.5 sm:top-3 sm:left-3 max-sm:text-[12px] max-sm:px-2 ${e.l ? 'label-red' : 'label-dark'}">${escapeHtml(label)}</span></div><div class="px-3 pt-3 sm:px-4 sm:pt-4 flex-1"><h3 class="display display-sm"><a class="stretch" href="${href}">${tie(escapeHtml(name))}</a></h3><p class="mt-1.5 text-[14px] leading-snug text-ink-2">${escapeHtml(asked.syllabus ? s('exam.syllabus') : inside(e))}</p></div><div class="px-3 sm:px-4 pt-3 pb-3.5 sm:pb-4 flex flex-wrap items-center justify-between gap-2">${price}</div></article></li>`;
+}
+
+/** A book, a mock test, a course: opens on the other website at once. */
+function linkRow(_: SearchIndex, e: IndexEntry): string {
+  return `<li><a href="${escapeHtml(e.u)}" target="_blank" rel="noopener nofollow" class="card card-link flex items-center gap-4 p-3 h-full">${linkThumb(e.x!)}<span class="flex-1 min-w-0 leading-snug" lang="en"><span class="block font-semibold">${escapeHtml(e.n.en)}</span><span class="block mt-0.5 text-[14px] text-ink-2">${escapeHtml(e.a?.[0] ?? '')}</span></span>${e.g ? `<span class="free">${escapeHtml(s('common.free'))}</span>` : ''}</a></li>`;
 }
 
 function paperRow(index: SearchIndex, e: IndexEntry): string {
   return `<li><a href="${hrefOf(e)}" class="row-link flex items-center gap-4 p-3 sm:px-4">${thumb(skinOf(index, e)!)}<span class="flex-1 min-w-0 font-semibold">${nameOf(e)}</span>${e.f ? `<span class="label hidden sm:inline-flex">${escapeHtml(freeNote(e))}</span>` : ''}</a></li>`;
 }
 
-function section(k: Kind, index: SearchIndex, hits: Hit[], syllabus: boolean): string {
+function section(k: Kind, index: SearchIndex, hits: Hit[], asked: Results): string {
   if (!hits.length || (kind && kind !== k)) return '';
   const [row, list] = {
-    exam: [examRow, 'grid gap-3 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3'],
-    bundle: [bundleCard, 'grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-4'],
+    exam: [examCard, 'grid gap-3 sm:gap-6 grid-cols-2 md:grid-cols-3 xl:grid-cols-4'],
     paper: [paperRow, 'card rows'],
-  }[k] as [typeof examRow, string];
+    link: [linkRow, 'grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3'],
+  }[k] as [typeof examCard, string];
   const more = hits.length - shown[k];
-  return `<section class="mb-10"><h2 class="display display-md mb-4">${escapeHtml(s(LABEL[k]))}</h2><ul class="${list}">${hits.slice(0, shown[k]).map((h) => row(index, h.entry, syllabus)).join('')}</ul>${more > 0 ? `<button type="button" class="btn btn-line mt-5" data-more="${k}">${escapeHtml(s('common.show_more', { n: more }))}</button>` : ''}</section>`;
+  return `<section class="mb-10"><h2 class="display display-md mb-4">${escapeHtml(s(LABEL[k]))}</h2><ul class="${list}">${hits.slice(0, shown[k]).map((h) => row(index, h.entry, asked)).join('')}</ul>${more > 0 ? `<button type="button" class="btn btn-line mt-5" data-more="${k}">${escapeHtml(s('common.show_more', { n: more }))}</button>` : ''}</section>`;
 }
 
-/** All · Bundles 2 · Exams 1 … shown when there is more than one kind of result. */
+/** All · Exams 1 · Papers 12 … shown when there is more than one kind of result. */
 function filters(groups: Array<[Kind, Hit[]]>) {
   const found = groups.filter(([, hits]) => hits.length);
   if (!found.some(([k]) => k === kind)) kind = null;
   kinds.hidden = found.length < 2;
   const option = (k: Kind | null, label: string, n = 0) =>
-    `<button type="button" class="option" data-kind="${k ?? ''}" aria-pressed="${k === kind}"><span class="bubble" aria-hidden="true"></span>${escapeHtml(label)}${n ? `<span class="tabular-nums">${n}</span>` : ''}</button>`;
+    `<button type="button" class="option" data-kind="${k ?? ''}" aria-pressed="${k === kind}">${escapeHtml(label)}${n ? `<span class="tabular-nums font-normal opacity-80">${n}</span>` : ''}</button>`;
   kinds.innerHTML = option(null, s('common.all')) + found.map(([k, hits]) => option(k, s(LABEL[k]), hits.length)).join('');
 }
 
@@ -118,13 +127,20 @@ async function run(q = input.value.trim()) {
   if (input.value.trim() !== q) return;
 
   waiting.hidden = true;
-  const { hits, exact, syllabus } = search(index, q);
+  const found = search(index, q);
+  const { hits, exact, want } = found;
   const of = (k: Kind) => hits.filter((h) => h.entry.k === k);
-  const groups: Array<[Kind, Hit[]]> = [['exam', of('exam')], ['bundle', of('bundle')], ['paper', of('paper')]];
+  // "jee main books": the books come first.
+  const order: Kind[] = want ? ['link', 'exam', 'paper'] : ['exam', 'paper', 'link'];
+  const groups = order.map((k): [Kind, Hit[]] => [k, of(k)]);
   filters(groups);
   // Slide in only when results first appear, not on every letter typed.
   results.classList.toggle('enter', !results.firstChild);
-  results.innerHTML = groups.map(([k, list]) => section(k, index, list, syllabus)).join('');
+  // One exam: its notebook on the left, everything else beside it.
+  results.classList.toggle('one-exam', order[0] === 'exam' && of('exam').length === 1 && groups.some(([k, list]) => k !== 'exam' && list.length) && !kind);
+  results.innerHTML = groups.map(([k, list]) => section(k, index, list, found)).join('');
+  // Bundles that they own already say so.
+  dispatchEvent(new Event('epq:drawn'));
   browse.hidden = hits.length > 0;
 
   requestBox.hidden = exact && hits.length > 0;
@@ -135,8 +151,7 @@ async function run(q = input.value.trim()) {
   if (!exact) return setStatus(status, 'waiting', s('search.closest', { q }));
   const top = hits[0].entry;
   const exam = index.entries.find((x) => x.k === 'exam' && x.id === (top.k === 'exam' ? top.id : top.e));
-  const live = index.entries.filter((x) => x.k === 'bundle' && x.e === exam?.id && x.l).length;
-  if (exam?.y && live && of('exam').length === 1) setStatus(status, 'done', s('search.found_exam', { exam: displayName(exam, cfg.lang), n: live, years: span(exam.y) }));
+  if (exam?.y && exam.l && !want && of('exam').length === 1) setStatus(status, 'done', s('search.found_exam', { exam: displayName(exam, cfg.lang), n: exam.c ?? 0, years: span(exam.y) }));
   else setStatus(status, 'done', s('search.found', { n: hits.length, q }));
 }
 

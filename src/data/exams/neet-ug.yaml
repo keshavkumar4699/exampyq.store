@@ -4,7 +4,7 @@ full_name:
   hi: राष्ट्रीय पात्रता सह प्रवेश परीक्षा (यूजी)
 body: nta
 category: medical-entrance
-art: neet
+cover: cream
 popularity: 99
 aliases:
   - neet
@@ -19,7 +19,7 @@ aliases:
   - ನೀಟ್ ಯುಜಿ
   - നീറ്റ് യുജി
 related: [jee-main, cbse-12]
-stages: [question-papers]
+parts: [question-papers]
 syllabus:
   summary:
     en: NEET UG is a single paper with Physics, Chemistry and Biology (Botany and Zoology).

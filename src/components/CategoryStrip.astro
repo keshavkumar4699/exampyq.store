@@ -1,19 +1,17 @@
 ---
-// All · A School boards · B Engineering … set like the options of a question.
-// The page you are on has its bubble filled in.
+// All · School boards · Engineering … on the pages that list exams.
 import { langPath, pick, t, type Lang } from '../i18n/index.ts';
 import { getCatalogue } from '../lib/catalogue.ts';
-import { letter } from '../lib/cover.ts';
 import { categoryPath } from '../lib/paths.ts';
-interface Props { lang: Lang; active?: string; onColor?: boolean; rule?: boolean }
-const { lang, active, onColor = false, rule = true } = Astro.props;
+interface Props { lang: Lang; active?: string; class?: string }
+const { lang, active, class: cls = '' } = Astro.props;
 const { categories } = await getCatalogue();
 ---
-<nav aria-label={t(lang, 'home.categories')} class:list={['band', onColor && 'on-color', rule && 'rule']} data-strip>
-  <ul class="wrap swipe gap-x-5 pb-3.5 text-[16px]">
-    <li><a class="option" href={langPath(lang, '/exams/')} aria-current={active === 'all' ? 'page' : undefined}><span class="bubble" aria-hidden="true"></span>{t(lang, 'common.all')}</a></li>
-    {categories.filter((c) => c.exams.length).map((c, i) => (
-      <li><a class="option" href={langPath(lang, categoryPath(c.id))} aria-current={active === c.id ? 'page' : undefined}><span class="bubble" aria-hidden="true">{letter(i)}</span>{pick(c.name, lang)}</a></li>
+<nav aria-label={t(lang, 'home.categories')} class={cls} data-strip>
+  <ul class="swipe gap-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
+    <li><a class="option" href={langPath(lang, '/exams/')} aria-current={active === 'all' ? 'page' : undefined}>{t(lang, 'common.all')}</a></li>
+    {categories.filter((c) => c.exams.length).map((c) => (
+      <li><a class="option" href={langPath(lang, categoryPath(c.id))} aria-current={active === c.id ? 'page' : undefined}>{pick(c.name, lang)}</a></li>
     ))}
   </ul>
 </nav>

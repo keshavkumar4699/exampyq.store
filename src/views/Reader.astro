@@ -9,10 +9,10 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 ---
 <Base lang={lang} path="/library/read/" title={`${t(lang, 'reader.title')} | ExamPYQ`} description={t(lang, 'site.tagline')} noindex>
-  <div slot="head" class="pt-1 pb-6">
+  <div slot="head" class="pt-5 pb-7">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <a href={langPath(lang, '/library/')} class="btn btn-line"><Icon name="back" />{t(lang, 'reader.back')}</a>
-      <a href="#" class="btn btn-solid" data-open-pdf data-astro-prefetch="false" hidden target="_blank" rel="noopener"><Icon name="download" />{t(lang, 'reader.open_pdf')}</a>
+      <a href="#" class="btn btn-solid" data-open-pdf data-astro-prefetch="false" hidden download><Icon name="download" />{t(lang, 'reader.save')}</a>
     </div>
     <h1 class="display display-md mt-6" data-reader-title>{t(lang, 'reader.title')}</h1>
     <StatusLine id="reader-status" class="mt-3" text={t(lang, 'reader.fetching')} />

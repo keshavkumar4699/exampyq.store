@@ -1,0 +1,385 @@
+# Books, mock tests, courses, notes and official sites, listed on the exam pages.
+# These are links to other websites, not part of the ₹100 bundle.
+#
+#   kind:  book | mock | course | notes | official
+#   by:    author and publisher, or who runs it
+#   free:  true when nothing has to be paid
+#   exams: the exam pages it appears on
+#
+# Shown in this order. To add one, copy a block, give it a new name and open the
+# link once yourself: a dead link costs a student a click.
+
+# ── Books ──────────────────────────────────────────────────────────────────
+ncert-textbooks:
+  kind: book
+  title: NCERT textbooks, Class 1 to 12
+  by: NCERT
+  url: https://ncert.nic.in/textbook.php
+  free: true
+  exams: [cbse-10, cbse-12, jee-main, neet-ug, upsc-cse]
+ncert-exemplar:
+  kind: book
+  title: NCERT Exemplar Problems
+  by: NCERT
+  url: https://ncert.nic.in/exemplar-problems.php
+  free: true
+  exams: [cbse-10, cbse-12, jee-main, neet-ug]
+rd-sharma-10:
+  kind: book
+  title: Mathematics for Class 10
+  by: R. D. Sharma, Dhanpat Rai
+  url: https://www.amazon.in/s?k=RD+Sharma+Mathematics+Class+10
+  exams: [cbse-10]
+lakhmir-singh-10:
+  kind: book
+  title: 'Science for Class 10: Physics, Chemistry, Biology'
+  by: Lakhmir Singh and Manjit Kaur, S. Chand
+  url: https://www.amazon.in/s?k=Lakhmir+Singh+Science+Class+10
+  exams: [cbse-10]
+hc-verma:
+  kind: book
+  title: Concepts of Physics, Volumes 1 and 2
+  by: H. C. Verma, Bharati Bhawan
+  url: https://www.amazon.in/s?k=HC+Verma+Concepts+of+Physics
+  exams: [cbse-12, jee-main, jee-advanced, neet-ug]
+rd-sharma-12:
+  kind: book
+  title: Mathematics for Class 12
+  by: R. D. Sharma, Dhanpat Rai
+  url: https://www.amazon.in/s?k=RD+Sharma+Mathematics+Class+12
+  exams: [cbse-12, jee-main]
+ts-grewal-12:
+  kind: book
+  title: Double Entry Book Keeping, Class 12
+  by: T. S. Grewal, Sultan Chand
+  url: https://www.amazon.in/s?k=TS+Grewal+Double+Entry+Book+Keeping+Class+12
+  exams: [cbse-12]
+jd-lee:
+  kind: book
+  title: Concise Inorganic Chemistry
+  by: J. D. Lee, Wiley
+  url: https://www.amazon.in/s?k=JD+Lee+Concise+Inorganic+Chemistry
+  exams: [jee-main, jee-advanced]
+morrison-boyd:
+  kind: book
+  title: Organic Chemistry
+  by: Morrison, Boyd and Bhattacharjee, Pearson
+  url: https://www.amazon.in/s?k=Morrison+Boyd+Organic+Chemistry
+  exams: [jee-advanced]
+irodov:
+  kind: book
+  title: Problems in General Physics
+  by: I. E. Irodov
+  url: https://www.amazon.in/s?k=Irodov+Problems+in+General+Physics
+  exams: [jee-advanced]
+mtg-fingertips:
+  kind: book
+  title: Objective NCERT at Your Fingertips, Biology
+  by: MTG Learning Media
+  url: https://www.amazon.in/s?k=MTG+Objective+NCERT+at+your+Fingertips+Biology
+  exams: [neet-ug]
+trueman-biology:
+  kind: book
+  title: Trueman’s Elementary Biology
+  by: K. N. Bhatia and M. P. Tyagi
+  url: https://www.amazon.in/s?k=Trueman%27s+Elementary+Biology
+  exams: [neet-ug]
+laxmikanth:
+  kind: book
+  title: Indian Polity
+  by: M. Laxmikanth, McGraw Hill
+  url: https://www.amazon.in/s?k=Laxmikanth+Indian+Polity
+  exams: [upsc-cse]
+bipan-chandra:
+  kind: book
+  title: India’s Struggle for Independence
+  by: Bipan Chandra, Penguin
+  url: https://www.amazon.in/s?k=Bipan+Chandra+India%27s+Struggle+for+Independence
+  exams: [upsc-cse]
+gc-leong:
+  kind: book
+  title: Certificate Physical and Human Geography
+  by: G. C. Leong, Oxford
+  url: https://www.amazon.in/s?k=GC+Leong+Certificate+Physical+and+Human+Geography
+  exams: [upsc-cse]
+ramesh-singh:
+  kind: book
+  title: Indian Economy
+  by: Ramesh Singh, McGraw Hill
+  url: https://www.amazon.in/s?k=Ramesh+Singh+Indian+Economy
+  exams: [upsc-cse]
+rs-aggarwal-quant:
+  kind: book
+  title: Quantitative Aptitude for Competitive Examinations
+  by: R. S. Aggarwal, S. Chand
+  url: https://www.amazon.in/s?k=RS+Aggarwal+Quantitative+Aptitude
+  exams: [ssc-cgl, ssc-chsl, rrb-ntpc]
+rs-aggarwal-reasoning:
+  kind: book
+  title: A Modern Approach to Verbal and Non-Verbal Reasoning
+  by: R. S. Aggarwal, S. Chand
+  url: https://www.amazon.in/s?k=RS+Aggarwal+Verbal+and+Non-Verbal+Reasoning
+  exams: [ssc-cgl, ssc-chsl, rrb-ntpc]
+lucent-gk:
+  kind: book
+  title: Lucent’s General Knowledge
+  by: Lucent Publication
+  url: https://www.amazon.in/s?k=Lucent+General+Knowledge
+  exams: [ssc-cgl, ssc-chsl, rrb-ntpc]
+sp-bakshi:
+  kind: book
+  title: Objective General English
+  by: S. P. Bakshi, Arihant
+  url: https://www.amazon.in/s?k=SP+Bakshi+Objective+General+English
+  exams: [ssc-cgl, ssc-chsl]
+bs-grewal:
+  kind: book
+  title: Higher Engineering Mathematics
+  by: B. S. Grewal, Khanna Publishers
+  url: https://www.amazon.in/s?k=BS+Grewal+Higher+Engineering+Mathematics
+  exams: [gate]
+clrs:
+  kind: book
+  title: Introduction to Algorithms
+  by: Cormen, Leiserson, Rivest and Stein, MIT Press
+  url: https://www.amazon.in/s?k=Introduction+to+Algorithms+Cormen
+  exams: [gate]
+
+# ── Mock tests and sample papers ───────────────────────────────────────────
+cbse-10-samples:
+  kind: mock
+  title: Class 10 sample papers 2026-27 with marking schemes
+  by: CBSE
+  url: https://cbseacademic.nic.in/SQP_CLASSX_2026-27.html
+  free: true
+  exams: [cbse-10]
+cbse-12-samples:
+  kind: mock
+  title: Class 12 sample papers 2026-27 with marking schemes
+  by: CBSE
+  url: https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html
+  free: true
+  exams: [cbse-12]
+nta-abhyas:
+  kind: mock
+  title: National Test Abhyas mock tests
+  by: National Testing Agency
+  url: https://www.nta.ac.in/Abhyas
+  free: true
+  exams: [jee-main, neet-ug]
+sathee-jee:
+  kind: mock
+  title: SATHEE JEE lessons and mock tests
+  by: IIT Kanpur and the Ministry of Education
+  url: https://sathee.iitk.ac.in/sathee-jee/
+  free: true
+  exams: [jee-main, jee-advanced]
+sathee-neet:
+  kind: mock
+  title: SATHEE NEET lessons and mock tests
+  by: IIT Kanpur and the Ministry of Education
+  url: https://sathee.iitk.ac.in/sathee-neet/
+  free: true
+  exams: [neet-ug]
+sathee-ssc:
+  kind: mock
+  title: SATHEE SSC lessons and mock tests
+  by: IIT Kanpur and the Ministry of Education
+  url: https://sathee.iitk.ac.in/sathee-ssc/
+  free: true
+  exams: [ssc-cgl, ssc-chsl]
+sathee-railway:
+  kind: mock
+  title: SATHEE Railways lessons and mock tests
+  by: IIT Kanpur and the Ministry of Education
+  url: https://sathee.iitk.ac.in/sathee-railway-exams/
+  free: true
+  exams: [rrb-ntpc]
+gate-mocks:
+  kind: mock
+  title: GATE 2027 mock tests
+  by: IIT Madras
+  url: https://gate2027.iitm.ac.in/mock_test_links
+  free: true
+  exams: [gate]
+indiabix:
+  kind: mock
+  title: Aptitude and reasoning practice questions
+  by: IndiaBIX
+  url: https://www.indiabix.com/
+  free: true
+  exams: [ssc-cgl, ssc-chsl, rrb-ntpc, gate]
+
+# ── Courses ────────────────────────────────────────────────────────────────
+khan-10-maths:
+  kind: course
+  title: Class 10 maths, video lessons
+  by: Khan Academy
+  url: https://www.khanacademy.org/math/in-in-grade-10-ncert
+  free: true
+  exams: [cbse-10]
+khan-10-physics:
+  kind: course
+  title: Class 10 physics, video lessons
+  by: Khan Academy
+  url: https://www.khanacademy.org/science/in-in-class10th-physics
+  free: true
+  exams: [cbse-10]
+khan-10-chemistry:
+  kind: course
+  title: Class 10 chemistry, video lessons
+  by: Khan Academy
+  url: https://www.khanacademy.org/science/in-in-class-10-chemistry-india
+  free: true
+  exams: [cbse-10]
+khan-10-biology:
+  kind: course
+  title: Class 10 biology, video lessons
+  by: Khan Academy
+  url: https://www.khanacademy.org/science/in-in-class-10-biology
+  free: true
+  exams: [cbse-10]
+khan-12-maths:
+  kind: course
+  title: Class 12 maths, video lessons
+  by: Khan Academy
+  url: https://www.khanacademy.org/math/in-in-grade-12-ncert
+  free: true
+  exams: [cbse-12, jee-main]
+khan-12-physics:
+  kind: course
+  title: Class 12 physics, video lessons
+  by: Khan Academy
+  url: https://www.khanacademy.org/science/in-in-class-12th-physics-india
+  free: true
+  exams: [cbse-12, jee-main, jee-advanced, neet-ug]
+khan-12-chemistry:
+  kind: course
+  title: Class 12 chemistry, video lessons
+  by: Khan Academy
+  url: https://www.khanacademy.org/science/in-in-class-12-chemistry-india
+  free: true
+  exams: [cbse-12, jee-main, jee-advanced, neet-ug]
+khan-12-biology:
+  kind: course
+  title: Class 12 biology, video lessons
+  by: Khan Academy
+  url: https://www.khanacademy.org/science/in-in-class-12-biology-india
+  free: true
+  exams: [cbse-12, neet-ug]
+diksha:
+  kind: course
+  title: DIKSHA lessons in Indian languages
+  by: Ministry of Education
+  url: https://diksha.gov.in/
+  free: true
+  exams: [cbse-10, cbse-12]
+nptel-gate:
+  kind: course
+  title: NPTEL GATE portal, lectures and solved questions
+  by: IITs and IISc
+  url: https://gate.nptel.ac.in/
+  free: true
+  exams: [gate]
+nptel:
+  kind: course
+  title: NPTEL engineering courses
+  by: IITs and IISc
+  url: https://nptel.ac.in/courses
+  free: true
+  exams: [gate, jee-advanced]
+swayam:
+  kind: course
+  title: SWAYAM online courses
+  by: Government of India
+  url: https://swayam.gov.in/
+  free: true
+  exams: [cbse-12, upsc-cse, gate, ssc-cgl, ssc-chsl, rrb-ntpc]
+
+# ── Notes and reading ──────────────────────────────────────────────────────
+economic-survey:
+  kind: notes
+  title: Economic Survey of India
+  by: Ministry of Finance
+  url: https://www.indiabudget.gov.in/economicsurvey/
+  free: true
+  exams: [upsc-cse]
+pib:
+  kind: notes
+  title: Government news, every day
+  by: Press Information Bureau
+  url: https://www.pib.gov.in/
+  free: true
+  exams: [upsc-cse, ssc-cgl, ssc-chsl, rrb-ntpc]
+prs:
+  kind: notes
+  title: Bills and Acts explained
+  by: PRS Legislative Research
+  url: https://prsindia.org/
+  free: true
+  exams: [upsc-cse]
+gfg-gate:
+  kind: notes
+  title: GATE Computer Science notes
+  by: GeeksforGeeks
+  url: https://www.geeksforgeeks.org/gate/gate-cs-notes-gq/
+  free: true
+  exams: [gate]
+
+# ── Official websites ──────────────────────────────────────────────────────
+cbse-curriculum:
+  kind: official
+  title: CBSE curriculum 2026-27
+  by: CBSE
+  url: https://cbseacademic.nic.in/curriculum_2027.html
+  free: true
+  exams: [cbse-10, cbse-12]
+jee-main-site:
+  kind: official
+  title: jeemain.nta.nic.in
+  by: National Testing Agency
+  url: https://jeemain.nta.nic.in/
+  free: true
+  exams: [jee-main]
+neet-site:
+  kind: official
+  title: neet.nta.nic.in
+  by: National Testing Agency
+  url: https://neet.nta.nic.in/
+  free: true
+  exams: [neet-ug]
+jee-advanced-site:
+  kind: official
+  title: jeeadv.ac.in
+  by: IITs
+  url: https://jeeadv.ac.in/
+  free: true
+  exams: [jee-advanced]
+upsc-site:
+  kind: official
+  title: upsc.gov.in
+  by: Union Public Service Commission
+  url: https://www.upsc.gov.in/
+  free: true
+  exams: [upsc-cse]
+ssc-site:
+  kind: official
+  title: ssc.gov.in
+  by: Staff Selection Commission
+  url: https://ssc.gov.in/
+  free: true
+  exams: [ssc-cgl, ssc-chsl]
+rrb-site:
+  kind: official
+  title: rrb.indianrailways.gov.in
+  by: Railway Recruitment Boards
+  url: https://rrb.indianrailways.gov.in/
+  free: true
+  exams: [rrb-ntpc]
+gate-site:
+  kind: official
+  title: gate2027.iitm.ac.in
+  by: IIT Madras
+  url: https://gate2027.iitm.ac.in/
+  free: true
+  exams: [gate]

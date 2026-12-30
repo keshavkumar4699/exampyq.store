@@ -1,0 +1,7 @@
+# Part of the cbse-10 bundle. Add papers with: npm run upload -- paper.pdf --to cbse-10/social-science ...
+exam: cbse-10
+part: social-science
+name: { en: "Social Science", hi: "सामाजिक विज्ञान", bn: "সমাজবিজ্ঞান", mr: "सामाजिक शास्त्र", te: "సాంఘిక శాస్త్రం", ta: "சமூக அறிவியல்", gu: "સામાજિક વિજ્ઞાન", kn: "ಸಮಾಜ ವಿಜ್ಞಾನ", ml: "സാമൂഹ്യശാസ്ത്രം" }
+aliases: [sst, social studies]
+covers: [history, geography, civics]
+sittings: []

@@ -4,7 +4,7 @@ full_name:
   hi: यूपीएससी सिविल सेवा परीक्षा
 body: upsc
 category: civil-services
-art: parliament
+cover: navy
 popularity: 94
 aliases:
   - upsc
@@ -20,7 +20,7 @@ aliases:
   - ಯುಪಿಎಸ್ಸಿ ನಾಗರಿಕ ಸೇವೆ
   - യുപിഎസ്സി സിവിൽ സർവീസ്
 related: [ssc-cgl]
-stages: [prelims, mains]
+parts: [prelims, mains]
 syllabus:
   summary:
     en: The Civil Services Examination has a Preliminary exam (two objective papers) and a Main exam (nine written papers), followed by an interview.

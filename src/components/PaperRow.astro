@@ -1,0 +1,38 @@
+---
+// One paper (or mock, or set of notes) in a bundle: what it is, and its files.
+// Owners get a button for every file; everyone else gets the free preview.
+import { LANG_META, formatDate, langPath, t, type Lang } from '../i18n/index.ts';
+import type { Sitting } from '../lib/catalogue.ts';
+import { filePath, sittingPath } from '../lib/paths.ts';
+import Icon from './Icon.astro';
+interface Props {
+  lang: Lang;
+  sitting: Sitting;
+  exam: string;
+  /** "Science" or "Tier 1", when the exam has more than one kind of paper. */
+  name?: string;
+  /** Mocks, notes and books have no page of their own. */
+  page?: boolean;
+}
+const { lang, sitting: s, exam, name = '', page = true } = Astro.props;
+const when = [s.held_on && formatDate(lang, s.held_on), s.label].filter(Boolean).join(' · ');
+const title = name || when || t(lang, 'type.question-paper');
+const sub = [name && when, [...new Set(s.files.map((f) => t(lang, `type.${f.type}`)))].join(', ')].filter(Boolean).join(' · ');
+const many = (type: string) => s.files.filter((f) => f.type === type).length > 1;
+const href = langPath(lang, sittingPath(s.partId, s.slug));
+---
+<li class="flex flex-wrap items-center gap-x-4 gap-y-2.5 px-4 sm:px-6 py-3">
+  <Icon name="file" size={24} class="shrink-0 max-sm:hidden" />
+  <span class="flex-1 min-w-[150px]">
+    {page ? <a class="font-semibold underline-offset-4 hover:underline" href={href}>{title}</a> : <span class="font-semibold">{title}</span>}
+    <span class="block text-[14px] text-ink-2">{sub}</span>
+  </span>
+  {page && (s.preview.questions.length > 0 || s.preview.image) && <a class="label underline-offset-2 hover:underline" data-unless-owned={exam} href={href}>{t(lang, s.preview.questions.length > 0 ? 'bundle.first_free' : 'bundle.first_free_page')}</a>}
+  <span data-unless-owned={exam}><Icon name="lock" size={18} label={t(lang, 'common.locked')} /></span>
+  <span class="flex flex-wrap gap-2" data-if-owned={exam} hidden>
+    {s.files.map((f) => {
+      const file = `${t(lang, `type.${f.type}`)}${many(f.type) ? ` · ${LANG_META[f.lang].native}` : ''}`;
+      return <a class="btn btn-line btn-sm" href={filePath(f.id, true)} download data-astro-prefetch="false" aria-label={`${t(lang, 'dl.file')}: ${file}, ${[s.year, name, s.label].filter(Boolean).join(', ')}`}><Icon name="download" size={18} />{file}</a>;
+    })}
+  </span>
+</li>

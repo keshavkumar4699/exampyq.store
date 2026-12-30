@@ -32,7 +32,7 @@ export const NOISE = new Set([
   ...list(`
   previous question questions papers pyq pyqs pdf pdfs download free with answer answers key keys
   solution solutions solved unsolved exam exams examination the of and for in to on old last past all
-  sample model official latest online yearwise shiftwise test mock ka ki ke ko mein
+  sample model official latest online yearwise shiftwise series ka ki best resources material ka ki ke ko mein
 
   पिछले पिछला पिछली के का की में से और प्रश्न प्रश्नपत्र प्रश्नपत्रों पत्र पेपर्स उत्तर कुंजी हल सहित डाउनलोड
   फ्री मुफ्त पीडीएफ पुराने पुराना सभी परीक्षा परीक्षाओं एग्जाम सॉल्यूशन आंसर क्वेश्चन
@@ -70,3 +70,13 @@ export const SYLLABUS = new Set(list(`
   syllabus sylabus sillabus silabus syllabi सिलेबस पाठ्यक्रम अभ्यासक्रम সিলেবাস পাঠ্যক্রম సిలబస్ పాఠ్యాంశాలు
   பாடத்திட்டம் சிலபஸ் અભ્યાસક્રમ સિલેબસ ಪಠ್ಯಕ್ರಮ ಸಿಲಬಸ್ സിലബസ് പാഠ്യപദ്ധതി
 `));
+
+/** Asking for books, mock tests, courses or notes instead of papers. */
+export const WANTS = new Map<string, 'book' | 'mock' | 'course' | 'notes'>([
+  ...list(`
+  book books textbook textbooks किताब किताबें किताबे पुस्तक पुस्तकें पुस्तके বই বইয়ের పుస్తకం పుస్తకాలు புத்தகம் புத்தகங்கள்
+  પુસ્તક પુસ્તકો ಪುಸ್ತಕ ಪುಸ್ತಕಗಳು പുസ്തകം പുസ്തകങ്ങൾ`).map((w) => [w, 'book'] as const),
+  ...list('mock mocks test tests quiz मॉक टेस्ट मॉकटेस्ट चाचणी মক টেস্ট మాక్ టెస్ట్ மாக் டெஸ்ட் மாதிரித்தேர்வு મોક ટેસ્ટ ಮಾಕ್ ಟೆಸ್ಟ್ മോക്ക് മോക് ടെസ്റ്റ്').map((w) => [w, 'mock'] as const),
+  ...list('course courses lecture lectures video videos coaching कोर्स लेक्चर वीडियो কোর্স ভিডিও కోర్సు కోర్సులు వీడియో கோர்ஸ் பாடநெறி வீடியோ કોર્સ વીડિયો ಕೋರ್ಸ್ ವೀಡಿಯೊ കോഴ്സ് കോഴ്‌സ് വീഡിയോ').map((w) => [w, 'course'] as const),
+  ...list('note notes नोट्स নোট নোটস నోట్స్ நோட்ஸ் குறிப்புகள் નોટ્સ નોંધ ನೋಟ್ಸ್ നോട്ട്സ് നോട്സ്').map((w) => [w, 'notes'] as const),
+]);

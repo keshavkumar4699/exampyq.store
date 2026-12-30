@@ -2,13 +2,11 @@
 // /exams/ (every exam), /exams/<category>/ and /<body>/ pages.
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import ExamCard from '../components/ExamCard.astro';
-import ProductCard from '../components/ProductCard.astro';
-import Icon from '../components/Icon.astro';
-import { tie } from '../i18n/fill.ts';
+import BundleCard from '../components/BundleCard.astro';
+import CategoryStrip from '../components/CategoryStrip.astro';
 import { langPath, listJoin, pick, t, type Lang } from '../i18n/index.ts';
 import { bodySkin, getCatalogue } from '../lib/catalogue.ts';
-import { letter, logo, thumb } from '../lib/cover.ts';
+import { logo } from '../lib/cover.ts';
 import { bodyPath, categoryPath, examPath } from '../lib/paths.ts';
 import { breadcrumbLd, itemListLd } from '../lib/seo.ts';
 
@@ -48,64 +46,37 @@ if (category) {
   crumbs = [home, all];
 }
 const skin = body && bodySkin(body);
-const categories = c.categories.filter((x) => x.exams.length);
 const bodies = c.bodies.filter((x) => x.exams.length);
 ---
-<Base lang={lang} path={path} title={title} description={description} band={category?.color} active={category?.id ?? (kind === 'exams' ? 'all' : undefined)} withPay={kind !== 'exams'}
+<Base lang={lang} path={path} title={title} description={description} withPay
   jsonld={[breadcrumbLd(lang, crumbs), itemListLd(lang, exams.map((e) => ({ name: pick(e.data.name, lang), path: examPath(e.id) })))]}>
-  <div slot="head" class="pt-2 pb-8 sm:pb-12">
-    <Breadcrumbs lang={lang} items={crumbs} class="mb-5" />
+  <div slot="head" class="pt-5 pb-8 sm:pt-7 sm:pb-11">
+    <Breadcrumbs lang={lang} items={crumbs} class="mb-6" />
     <div class="flex items-center gap-5">
-      {skin && <span class="tile size-24 sm:size-32 shrink-0" set:html={logo(skin, pick(body.name, lang), true)} />}
+      {skin && <span class="tile size-22 sm:size-28 shrink-0" set:html={logo(skin, pick(body.name, lang), true)} />}
       <div class="min-w-0">
         <h1 class="display display-lg">{h1}</h1>
-        <p class="mt-3">{t(lang, 'exams.count', { n: exams.length })}</p>
+        <p class="mt-3 text-ink-2">{t(lang, 'exams.count', { n: exams.length })}</p>
       </div>
     </div>
+    <CategoryStrip lang={lang} active={category?.id ?? (kind === 'exams' ? 'all' : undefined)} class="mt-7" />
   </div>
 
-  {kind === 'exams' ? (
-    <div class="grid gap-6 lg:grid-cols-[280px_1fr] lg:gap-10 items-start">
-      <aside>
-        <details class="card lg:hidden group">
-          <summary class="flex items-center justify-between min-h-13 px-4 list-none [&::-webkit-details-marker]:hidden">{t(lang, 'filter.title')}<Icon name="chevron" class="transition-transform group-open:rotate-180" /></summary>
-          <ul class="rows border-t">
-            {categories.map((x, i) => <li><a class="row-link flex items-center gap-3 px-4 min-h-12" href={langPath(lang, categoryPath(x.id))}><span class="bubble on-color" style={`background-color:${x.color}`} aria-hidden="true">{letter(i)}</span>{pick(x.name, lang)}<span class="ml-auto">{x.exams.length}</span></a></li>)}
-          </ul>
-        </details>
-        <div class="hidden lg:block card rows">
-          <section>
-            <h2 class="px-4 py-3.5 font-semibold border-b">{t(lang, 'filter.category')}</h2>
-            <ul class="py-2">
-              {categories.map((x, i) => <li><a class="row-link flex items-center gap-3 px-4 min-h-11" href={langPath(lang, categoryPath(x.id))}><span class="bubble on-color" style={`background-color:${x.color}`} aria-hidden="true">{letter(i)}</span>{pick(x.name, lang)}<span class="ml-auto text-ink-2">{x.exams.length}</span></a></li>)}
-            </ul>
-          </section>
-          <section>
-            <h2 class="px-4 py-3.5 font-semibold border-b">{t(lang, 'filter.body')}</h2>
-            <ul class="py-2">
-              {bodies.map((x) => <li><a class="row-link flex items-center gap-3 px-4 min-h-11" href={langPath(lang, bodyPath(x.id))}>{x.logo && <span class="tile size-6 rounded-full shrink-0" set:html={logo(bodySkin(x))} />}{x.short}<span class="ml-auto text-ink-2">{x.exams.length}</span></a></li>)}
-            </ul>
-          </section>
-        </div>
-      </aside>
-      <div class="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3">
-        {exams.map((exam) => <ExamCard lang={lang} exam={exam} heading="h2" />)}
-      </div>
-    </div>
-  ) : (
-    exams.map((exam, i) => (
-      <section class:list={[i > 0 && 'mt-14 sm:mt-20']} aria-labelledby={`${exam.id}-title`}>
-        <h2 id={`${exam.id}-title`} class="mb-5">
-          <a class="group inline-flex items-center gap-4" href={langPath(lang, examPath(exam.id))}>
-            <Fragment set:html={thumb(exam.skin)} />
-            <span class="display display-md group-hover:underline decoration-2 underline-offset-4">{tie(pick(exam.data.name, lang))}</span>
-            <Icon name="arrow" class="transition-transform group-hover:translate-x-1" />
-          </a>
-        </h2>
-        <div class="grid gap-3 sm:gap-5 grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-          {exam.bundles.map((bundle) => <ProductCard lang={lang} exam={exam} bundle={bundle} />)}
-        </div>
-      </section>
-    ))
+  <div class="reveal grid gap-3 sm:gap-6 grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+    {exams.map((exam) => <BundleCard lang={lang} exam={exam} heading="h2" />)}
+  </div>
+
+  {kind === 'exams' && (
+    <section class="mt-20 sm:mt-24" aria-labelledby="bodies-title">
+      <h2 id="bodies-title" class="display display-md mb-5">{t(lang, 'home.bodies')}</h2>
+      <ul class="grid gap-3 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {bodies.map((x) => (
+          <li><a class="card card-link flex items-center gap-4 p-3 h-full" href={langPath(lang, bodyPath(x.id))}>
+            <span class="tile size-14 shrink-0" set:html={logo(bodySkin(x))} />
+            <span class="min-w-0"><span class="display display-sm block">{x.short}</span><span class="block text-[14px] leading-snug text-ink-2">{pick(x.name, lang)}</span></span>
+          </a></li>
+        ))}
+      </ul>
+    </section>
   )}
 </Base>

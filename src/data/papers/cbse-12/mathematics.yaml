@@ -1,0 +1,6 @@
+# Part of the cbse-12 bundle. Add papers with: npm run upload -- paper.pdf --to cbse-12/mathematics ...
+exam: cbse-12
+part: mathematics
+name: { en: "Mathematics", hi: "गणित", bn: "গণিত", mr: "गणित", te: "గణితం", ta: "கணிதம்", gu: "ગણિત", kn: "ಗಣಿತ", ml: "ഗണിതം" }
+aliases: [maths, math]
+sittings: []

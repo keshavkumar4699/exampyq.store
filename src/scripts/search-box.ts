@@ -1,18 +1,20 @@
 // Suggestions under the search box: type → instant matches from the static
 // index. The list always says something: looking, nothing found, or not loaded.
-import { thumb } from '../lib/cover.ts';
-import { displayName, search, skinOf, type Hit, type Results, type SearchIndex } from '../lib/search.ts';
+import { linkThumb, thumb } from '../lib/cover.ts';
+import { displayName, search, skinOf, target, type Hit, type Results, type SearchIndex } from '../lib/search.ts';
 import { cfg, escapeHtml, lp, s, setStatus, span, type StatusState } from './config.ts';
 import { go } from './nav.ts';
 import { freeNote, loadIndex } from './search-index.ts';
 
 const SHOWN = 7;
 
-function meta(hit: Hit, syllabus: boolean): string {
+function meta(hit: Hit, asked: Results): string {
   const e = hit.entry;
-  if (e.k === 'exam') return [syllabus ? `${s('exam.syllabus')} · ${s('common.free')}` : s('search.exams'), syllabus ? '' : span(e.y)].filter(Boolean).join(' · ');
-  if (e.k === 'bundle') return e.l ? [s('bundle.label'), span(e.y)].filter(Boolean).join(' · ') : s('bundle.coming_soon');
-  return freeNote(e) || s('type.question-paper');
+  if (e.k === 'link') return [s(`kind.${e.x}`), e.a?.[0]].filter(Boolean).join(' · ');
+  if (e.k === 'paper') return freeNote(e) || s('type.question-paper');
+  if (asked.syllabus) return s('exam.syllabus');
+  if (asked.want && e.h?.[asked.want]) return s(`count.${asked.want}`, { n: e.h[asked.want]! });
+  return e.l ? [s('bundle.papers', { n: e.c ?? 0 }), span(e.y)].filter(Boolean).join(' · ') : s('bundle.coming_soon');
 }
 
 for (const form of document.querySelectorAll<HTMLFormElement>('[data-search-box]')) {
@@ -58,10 +60,11 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-search-box]
     setStatus(list.querySelector('.status'), state, text);
   };
 
-  const row = (i: number, href: string, inner: string) =>
-    `<li role="presentation"><a role="option" id="${list.id}-${i}" aria-selected="false" tabindex="-1" href="${escapeHtml(href)}" class="row-link aria-selected:bg-wash flex items-center gap-4 px-3 py-2.5 min-h-12">${inner}</a></li>`;
+  const row = (i: number, href: string, inner: string, out = false) =>
+    `<li role="presentation"><a role="option" id="${list.id}-${i}" aria-selected="false" tabindex="-1" href="${escapeHtml(href)}"${out ? ' target="_blank" rel="noopener nofollow"' : ''} class="row-link aria-selected:bg-wash flex items-center gap-4 px-3 py-2.5 min-h-12">${inner}</a></li>`;
 
-  const show = (index: SearchIndex, q: string, { hits, exact, syllabus }: Results) => {
+  const show = (index: SearchIndex, q: string, found: Results) => {
+    const { hits, exact, syllabus } = found;
     const all = `${lp('/search/')}?q=${encodeURIComponent(q)}`;
     if (!hits.length) {
       live.textContent = s('search.none', { q });
@@ -71,10 +74,10 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-search-box]
     const rows = hits.slice(0, SHOWN).map((h, i) => {
       const e = h.entry;
       const skin = skinOf(index, e);
-      const href = lp(e.k === 'exam' && syllabus ? `${e.u}syllabus/` : e.u);
-      const free = e.k === 'exam' && syllabus ? `<span class="free">${escapeHtml(s('common.free'))}</span>` : '';
-      const price = e.r && !syllabus ? `<span class="price">₹${escapeHtml(e.r)}</span>` : free;
-      return row(i, href, `${skin ? thumb(skin) : ''}<span class="flex-1 min-w-0 leading-snug"><span class="block font-semibold">${escapeHtml(displayName(e, cfg.lang))}</span><span class="block text-[15px] text-ink-2">${escapeHtml(meta(h, syllabus))}</span></span>${price}`);
+      const href = e.k === 'link' ? e.u : lp(target(e, found));
+      const free = (e.k === 'exam' && syllabus) || e.g ? `<span class="free">${escapeHtml(s('common.free'))}</span>` : '';
+      const price = e.r && e.l && !syllabus ? `<span class="price">₹${escapeHtml(e.r)}</span>` : free;
+      return row(i, href, `${e.k === 'link' ? linkThumb(e.x!) : skin ? thumb(skin) : ''}<span class="flex-1 min-w-0 leading-snug"><span class="block font-semibold">${escapeHtml(displayName(e, cfg.lang))}</span><span class="block text-[15px] text-ink-2">${escapeHtml(meta(h, found))}</span></span>${price}`, e.k === 'link');
     });
     open(note + rows.join('') + row(rows.length, all, `<span class="link">${escapeHtml(s('search.all', { q }))}</span>`));
     live.textContent = exact ? s('search.found', { n: hits.length, q }) : s('search.closest', { q });
@@ -118,7 +121,9 @@ for (const form of document.querySelectorAll<HTMLFormElement>('[data-search-box]
       close();
     } else if (e.key === 'Enter' && active >= 0) {
       e.preventDefault();
-      go(links()[active].href);
+      const a = links()[active];
+      if (a.target) a.click();
+      else go(a.href);
     }
   });
   input.addEventListener('blur', () => (leaving = window.setTimeout(close, 150)));

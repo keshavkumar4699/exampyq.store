@@ -1,27 +1,46 @@
 ---
-import { langPath, t, LANG_META, type Lang } from '../i18n/index.ts';
+import { langPath, pick, t, LANG_META, type Lang } from '../i18n/index.ts';
+import { formatPrice, getCatalogue } from '../lib/catalogue.ts';
+import { examPath } from '../lib/paths.ts';
+import { SITE } from '../site.config.ts';
 import Icon from './Icon.astro';
 import SearchBox from './SearchBox.astro';
 import Wordmark from './Wordmark.astro';
 interface Props {
   lang: Lang;
-  /** The page header is a category colour. */
-  onColor?: boolean;
+  /** Language-free path of this page. */
+  path: string;
   /** "search-q" on the search page, which shows full results as you type. */
   searchId?: string;
 }
-const { lang, onColor = false, searchId = 'hq' } = Astro.props;
+const { lang, path, searchId = 'hq' } = Astro.props;
+const { exams } = await getCatalogue();
+const price = formatPrice(SITE.pricePaise);
+const [before, after] = t(lang, 'bar.left', { price }).split(`₹${price}`);
+// The most popular exams are one click away on every page.
+const nav = [...exams.slice(0, 4).map((e) => ({ name: pick(e.data.name, lang), path: examPath(e.id) })), { name: t(lang, 'nav.exams'), path: '/exams/' }];
 ---
+<div class="navy on-navy text-[14px] font-medium" role="region" aria-label="ExamPYQ">
+  <div class="wrap flex justify-center md:justify-between gap-8 py-2 text-center leading-snug">
+    <p>{before}<span class="text-mustard font-bold">₹{price}</span>{after}</p>
+    <p class="hidden md:block text-mustard">{t(lang, 'bar.right')}</p>
+  </div>
+</div>
 {/* On phones the first row scrolls away and the search row stays. */}
-<header class:list={['site-header band sticky z-30 -top-[68px] sm:top-0', onColor && 'on-color']} data-header>
-  <div class="wrap grid grid-cols-[auto_minmax(0,1fr)] sm:flex items-center gap-x-3 lg:gap-x-4 gap-y-3 py-3 sm:pt-6 sm:pb-4">
-    <a href={langPath(lang, '/')} class="shrink-0" aria-label={`ExamPYQ, ${t(lang, 'nav.home')}`}><Wordmark class="max-[400px]:text-[25px] max-[375px]:text-[23px] max-[360px]:text-[20px]" /></a>
-    <div class="order-last col-span-2 sm:order-none sm:flex-1"><SearchBox lang={lang} id={searchId} autofocus={searchId === 'search-q'} /></div>
-    <div class="ml-auto max-w-full flex items-center gap-2 lg:gap-3">
-      <button type="button" class="btn btn-line max-sm:px-3 max-[21rem]:px-2" data-open-lang aria-haspopup="dialog" aria-label={`${t(lang, 'nav.language')}: ${LANG_META[lang].native}`}>
-        <Icon name="globe" /><span class="hidden min-[480px]:inline sm:hidden md:inline">{LANG_META[lang].native}</span>
+<header class="site-header sticky z-30 -top-[62px] sm:top-0" data-header>
+  <div class="wrap grid grid-cols-[auto_minmax(0,1fr)] sm:flex items-center gap-x-3 lg:gap-x-5 gap-y-3 py-2.5 sm:py-3.5">
+    <a href={langPath(lang, '/')} class="shrink-0" aria-label={`ExamPYQ, ${t(lang, 'nav.home')}`}><Wordmark class="max-[360px]:text-[25px]" /></a>
+    <nav class="hidden min-[80rem]:block shrink-0" aria-label={t(lang, 'nav.exams')}>
+      <ul class="flex items-center gap-4 text-[15px] font-medium">
+        {nav.map((x) => <li><a class="block py-2 underline-offset-8 decoration-2 decoration-red hover:underline aria-[current]:underline" href={langPath(lang, x.path)} aria-current={x.path === path ? 'page' : undefined}>{x.name}</a></li>)}
+      </ul>
+    </nav>
+    <div class="order-last col-span-2 sm:order-none sm:flex-1 min-w-0"><SearchBox lang={lang} id={searchId} autofocus={searchId === 'search-q'} /></div>
+    <div class="ml-auto max-w-full flex items-center gap-2">
+      <button type="button" class="btn btn-line btn-sm max-sm:px-3 max-[340px]:px-2" data-open-lang aria-haspopup="dialog" aria-label={`${t(lang, 'nav.language')}: ${LANG_META[lang].native}`}>
+        <Icon name="globe" size={18} /><span class="hidden min-[430px]:inline">{LANG_META[lang].native}</span>
       </button>
-      <a href={langPath(lang, '/library/')} class="btn btn-solid min-w-0 max-sm:px-3 max-[21rem]:px-2" data-account-button>
+      <a href={langPath(lang, '/library/')} class="btn btn-solid btn-sm min-w-0 max-sm:px-3.5 max-[340px]:px-2.5 max-[340px]:text-[13px]" data-account-button>
         <span class="truncate leading-normal" data-account-label>{t(lang, 'nav.sign_in')}</span>
       </a>
     </div>

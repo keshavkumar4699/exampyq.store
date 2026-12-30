@@ -1,7 +1,6 @@
 ---
-// The price, marked in red pen. Nothing else is ringed.
-interface Props { paise: number; large?: boolean; class?: string }
 import { formatPrice } from '../lib/catalogue.ts';
+interface Props { paise: number; large?: boolean; class?: string }
 const { paise, large = false, class: cls = '' } = Astro.props;
 ---
 <span class:list={['price', large && 'price-lg', cls]}>₹{formatPrice(paise)}</span>

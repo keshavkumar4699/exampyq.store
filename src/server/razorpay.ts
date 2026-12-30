@@ -14,6 +14,8 @@ export interface RzpPayment {
   id: string;
   entity: 'payment';
   amount: number;
+  /** Paise given back so far. */
+  amount_refunded?: number;
   currency: string;
   status: 'created' | 'authorized' | 'captured' | 'refunded' | 'failed';
   order_id: string | null;

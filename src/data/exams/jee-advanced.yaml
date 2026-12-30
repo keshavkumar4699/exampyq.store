@@ -4,7 +4,7 @@ full_name:
   hi: संयुक्त प्रवेश परीक्षा (एडवांस्ड)
 body: iit
 category: engineering-entrance
-art: prism
+cover: cream
 logo: jee-advanced.webp
 logo_source: https://jeeadv.ac.in/images/jee2027_logo.png
 popularity: 90
@@ -22,7 +22,7 @@ aliases:
   - ಜೆಇಇ ಅಡ್ವಾನ್ಸ್ಡ್
   - ജെഇഇ അഡ്വാൻസ്ഡ്
 related: [jee-main, gate]
-stages: [question-papers]
+parts: [question-papers]
 syllabus:
   summary:
     en: JEE Advanced has two compulsory papers, each with Physics, Chemistry and Mathematics.

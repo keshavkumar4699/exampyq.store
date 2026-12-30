@@ -1,0 +1,6 @@
+# Part of the gate bundle. Add papers with: npm run upload -- paper.pdf --to gate/me ...
+exam: gate
+part: me
+name: { en: "Mechanical Engineering (ME)", hi: "मैकेनिकल इंजीनियरिंग (ME)" }
+aliases: [mech, me]
+sittings: []

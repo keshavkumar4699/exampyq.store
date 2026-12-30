@@ -1,20 +1,29 @@
 #!/usr/bin/env node
-// Add a paper (or a syllabus) to the site.
+// Add a file to an exam's bundle (or its free syllabus).
 //
-// A paper: checks the PDF, stamps a small "exampyq.store" footer on every page,
-// uploads it to the private R2 bucket, makes a first-page preview image, and
-// adds the file to the bundle's YAML (creating the year/shift row if needed).
+// It checks the PDF, writes the line on every page that will carry the buyer's
+// address, uploads it to the private R2 bucket, makes a first-page preview
+// image, and adds the file to the exam's YAML (creating the row if needed).
 //
-//   npm run upload -- paper.pdf --bundle ssc-cgl/tier-1 --date 2024-09-09 --label "Shift 1"
-//   npm run upload -- key.pdf   --bundle ssc-cgl/tier-1 --date 2024-09-09 --label "Shift 1" --type answer-key
-//   npm run upload -- p.pdf     --bundle neet-ug/question-papers --date 2024-05-05 --lang hi
+//   npm run upload -- paper.pdf --to ssc-cgl/tier-1 --date 2024-09-09 --label "Shift 1"
+//   npm run upload -- key.pdf   --to ssc-cgl/tier-1 --date 2024-09-09 --label "Shift 1" --type answer-key
+//   npm run upload -- p.pdf     --to cbse-10/science --year 2024 --label "Set 1" --lang hi
+//
+// --to is the exam and the subject or tier the paper is from. All of an exam's
+// files are sold together, as one bundle.
+//
+// Your own mock tests, notes and books go into the same bundle:
+//
+//   npm run upload -- mock.pdf  --to ssc-cgl/mocks --year 2026 --label "Mock 1" --type mock-test
+//   npm run upload -- notes.pdf --to cbse-10/notes --year 2026 --label "Science notes" --type notes
+//   npm run upload -- book.pdf  --to cbse-10/books --year 2026 --label "Maths guide" --type book
 //
 // A syllabus (free): copied into public/ and linked from the exam's YAML.
 //
 //   npm run upload -- --syllabus syllabus.pdf --exam ssc-cgl --lang hi
 //
 // Options:
-//   --type question-paper | answer-key | solutions     (default question-paper)
+//   --type question-paper | answer-key | solutions | mock-test | notes | book
 //   --lang en | hi | bn | mr | te | ta | gu | kn | ml  (default en)
 //   --year 2024            when there is no exact date
 //   --slug 2024-set-a      URL part, if the automatic one is not right
@@ -24,7 +33,7 @@
 //   --local                upload to the local development bucket
 //   --no-r2                do not upload (update the YAML only)
 //   --no-preview           do not make a preview image
-//   --no-footer            do not stamp the footer
+//   --no-stamp             upload it without the buyer's address (not advised)
 //   --dry-run              print what would happen; change nothing
 //
 // Then publish with: npm run deploy
@@ -33,12 +42,16 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDocument, PDFName, StandardFonts, concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState, setGraphicsState } from 'pdf-lib';
 import { isMap, isSeq, parseDocument, Scalar } from 'yaml';
+import { STAMP_BLANK, findStamps, stampedType } from '../src/lib/stamp.ts';
 import { ROOT, bucket, cf } from './cf.mjs';
 
 const LANGS = ['en', 'hi', 'bn', 'mr', 'te', 'ta', 'gu', 'kn', 'ml'];
-const TYPES = ['question-paper', 'answer-key', 'solutions'];
+const TYPES = ['question-paper', 'answer-key', 'solutions', 'mock-test', 'notes', 'book'];
+/** What a new mocks, notes or books file is called on the site. */
+const EXTRA_TYPES = { mocks: 'mock-test', notes: 'notes', books: 'book' };
+const EXTRA_NAMES = { mocks: 'Mock tests', notes: 'Notes', books: 'Books' };
 /** Above this a paper takes long on a phone. */
 const HEAVY = 20 * 1024 * 1024;
 /** Cloudflare does not take larger files in public/. */
@@ -52,6 +65,8 @@ function readOptions() {
     return parseArgs({
       allowPositionals: true,
       options: {
+        to: { type: 'string' },
+        // The old name of --to.
         bundle: { type: 'string' },
         exam: { type: 'string' },
         syllabus: { type: 'string' },
@@ -67,6 +82,7 @@ function readOptions() {
         local: { type: 'boolean', default: false },
         'no-r2': { type: 'boolean', default: false },
         'no-preview': { type: 'boolean', default: false },
+        'no-stamp': { type: 'boolean', default: false },
         'no-footer': { type: 'boolean', default: false },
         'dry-run': { type: 'boolean', default: false },
         help: { type: 'boolean', short: 'h', default: false },
@@ -120,26 +136,63 @@ export async function countPages(bytes) {
   }
 }
 
-/** Adds a small footer to every page. Keeps the original when that does not work out. */
-async function stamp(bytes, pages) {
-  if (opt['no-footer']) return bytes;
-  try {
-    const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
-    const font = await pdf.embedFont(StandardFonts.Helvetica);
-    for (const page of pdf.getPages()) {
-      const { width } = page.getSize();
-      const text = 'exampyq.store';
-      const size = 7;
-      page.drawText(text, { x: (width - font.widthOfTextAtSize(text, size)) / 2, y: 8, size, font, color: rgb(0.45, 0.45, 0.45), opacity: 0.8 });
-    }
-    const stamped = await pdf.save();
-    if ((await countPages(stamped)) !== pages) throw new Error('some pages were lost');
-    return stamped;
-  } catch (e) {
-    console.warn(`  could not add the footer (${e.message.split('\n')[0]}); using the PDF as it is`);
-    return bytes;
+/** Size of the line's own drawing: 96 letters of Courier, 6.5 points. */
+const LINE = { width: 96 * 0.6 * 6.5, height: 9 };
+
+/**
+ * Writes the line for the buyer's address on every page: small at the bottom,
+ * and large and very light across the middle. Every page draws the same one
+ * drawing, so the Worker has one place to fill in (src/server/files.ts). A
+ * second copy lies unseen in the file.
+ */
+export async function stamp(bytes) {
+  const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
+  const { context } = pdf;
+  const font = await pdf.embedFont(StandardFonts.Courier);
+  const line = context.register(
+    context.stream(`BT /F 6.5 Tf 0.35 g 0 2 Td <${STAMP_BLANK}> Tj ET`, {
+      Type: 'XObject',
+      Subtype: 'Form',
+      BBox: [0, 0, LINE.width, LINE.height],
+      Resources: { Font: { F: font.ref } },
+    }),
+  );
+  const light = context.register(context.obj({ Type: 'ExtGState', ca: 0.13 }));
+  pdf.catalog.set(PDFName.of('EPQCopy'), context.register(context.stream(`% ${STAMP_BLANK}`)));
+
+  for (const page of pdf.getPages()) {
+    const { x, y, width, height } = page.getCropBox();
+    const turn = ((page.getRotation().angle % 360) + 360) % 360;
+    // The page as it is seen: from its own left-bottom corner to the paper's.
+    const [w, h] = turn % 180 ? [height, width] : [width, height];
+    const seen = { 0: [1, 0, 0, 1, x, y], 90: [0, 1, -1, 0, x + width, y], 180: [-1, 0, 0, -1, x + width, y + height], 270: [0, -1, 1, 0, x, y + height] }[turn] ?? [1, 0, 0, 1, x, y];
+    const small = Math.min(1, (w * 0.94) / LINE.width);
+    const long = Math.hypot(w, h);
+    const big = (long * 0.95) / LINE.width;
+    const name = page.node.newXObject('EPQ', line);
+    const gs = page.node.newExtGState('EPQG', light);
+    page.pushOperators(
+      pushGraphicsState(),
+      concatTransformationMatrix(...seen),
+      pushGraphicsState(),
+      concatTransformationMatrix(small, 0, 0, small, (w - LINE.width * small) / 2, 5),
+      drawObject(name),
+      popGraphicsState(),
+      setGraphicsState(gs),
+      concatTransformationMatrix((w / long) * big, (h / long) * big, (-h / long) * big, (w / long) * big, w * 0.025, h * 0.025),
+      drawObject(name),
+      popGraphicsState(),
+    );
   }
+  const stamped = await pdf.save();
+  const at = findStamps(stamped);
+  if (!at.length) throw new Error('the line for the buyer is missing');
+  return { bytes: stamped, at };
 }
+
+const NO_STAMP = `Open it in Chrome, press Print,
+choose "Save as PDF", and upload that copy. To sell it without the address, so that a copy that is
+passed around cannot be traced, add --no-stamp`;
 
 /** Text lines of a PDF page, top to bottom (items on the same baseline joined). */
 async function pageLines(page) {
@@ -217,9 +270,9 @@ export async function previewImage(bytes) {
   return canvas.toBuffer('image/jpeg', 72);
 }
 
-function putR2(key, file) {
+function putR2(key, file, type) {
   if (!bucket) fail('R2 bucket name not found in cloudflare.config.ts');
-  const args = ['r2', 'objects', 'put', key, '--bucket-name', bucket, '--file', file, '--content-type', 'application/pdf'];
+  const args = ['r2', 'objects', 'put', key, '--bucket-name', bucket, '--file', file, '--content-type', type];
   if (opt.local) args.push('--local');
   const r = cf(args, { stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' });
   if (r.status !== 0) fail('the upload to Cloudflare failed, so nothing was changed. Are you signed in? Run: npx cf auth login');
@@ -242,7 +295,19 @@ async function readPdf(path) {
   if (!existsSync(src) || !statSync(src).isFile()) fail(`file not found: ${src}`);
   const original = readFileSync(src);
   const pages = await countPages(original).catch((e) => fail(`${src}: ${e.message}.`));
-  return { original, pages, bytes: await stamp(original, pages) };
+  return { original, pages };
+}
+
+async function stampForSale(original, pages) {
+  if (opt['no-stamp'] || opt['no-footer']) return { bytes: original, at: [] };
+  try {
+    const done = await stamp(original);
+    if ((await countPages(done.bytes)) !== pages) throw new Error('some pages were lost');
+    return done;
+  } catch (e) {
+    const why = /encrypted/.test(e.message) ? 'it is protected against changes' : e.message.split('\n')[0];
+    return fail(`could not make room for the buyer's address in this PDF: ${why}. ${NO_STAMP}.`);
+  }
 }
 
 const listYaml = (dir) => readdirSync(join(ROOT, dir)).filter((f) => f.endsWith('.yaml')).map((f) => f.slice(0, -5));
@@ -253,7 +318,8 @@ async function uploadSyllabus() {
   const exam = opt.exam ?? fail('--exam is required with --syllabus');
   const yamlPath = join(ROOT, 'src/data/exams', `${exam}.yaml`);
   if (!existsSync(yamlPath)) fail(`no exam "${exam}". There are: ${listYaml('src/data/exams').join(', ')}`);
-  const { bytes, pages } = await readPdf(opt.syllabus);
+  // Free for everyone, so there is no buyer to write on it.
+  const { original: bytes, pages } = await readPdf(opt.syllabus);
   if (bytes.length > LARGEST_PUBLIC) fail(`this syllabus is ${megabytes(bytes.length)}; Cloudflare takes at most 25 MB. Make the PDF smaller and try again`);
   const rel = `syllabus/${exam}/${opt.lang}.pdf`;
   console.log(`syllabus: ${exam} (${opt.lang}), ${pageCount(pages)}, ${megabytes(bytes.length)} → public/${rel}`);
@@ -270,17 +336,19 @@ async function uploadSyllabus() {
 // ---- Paper ------------------------------------------------------------------
 
 async function uploadPaper() {
-  if (!positionals[0]) fail('give the PDF to upload, e.g. npm run upload -- paper.pdf --bundle ssc-cgl/tier-1 --date 2024-09-09');
+  if (!positionals[0]) fail('give the PDF to upload, e.g. npm run upload -- paper.pdf --to ssc-cgl/tier-1 --date 2024-09-09');
   if (positionals.length > 1) fail(`one PDF at a time, please. If the name has spaces, put it in quotes: "${positionals.join(' ')}"`);
-  const bundle = opt.bundle ?? fail('--bundle exam/stage is required, e.g. --bundle ssc-cgl/tier-1');
-  const [exam, stage] = bundle.split('/');
-  const yamlPath = join(ROOT, 'src/data/bundles', exam ?? '', `${stage ?? ''}.yaml`);
-  if (!existsSync(yamlPath)) {
-    const all = readdirSync(join(ROOT, 'src/data/bundles')).flatMap((e) => listYaml(`src/data/bundles/${e}`).map((s) => `${e}/${s}`));
-    const near = all.filter((id) => id.startsWith(`${exam}/`));
-    fail(`no bundle "${bundle}". There are: ${(near.length ? near : all).join(', ')}`);
-  }
+  const to = opt.to ?? opt.bundle ?? fail('--to exam/subject is required, e.g. --to ssc-cgl/tier-1 or --to cbse-10/science');
+  const [exam, part, more] = to.split('/');
   if (!TYPES.includes(opt.type)) fail(`--type must be one of ${TYPES.join(', ')}`);
+  const folder = join(ROOT, 'src/data/papers', exam || '-');
+  if (!existsSync(folder)) fail(`no exam "${exam}". There are: ${readdirSync(join(ROOT, 'src/data/papers')).join(', ')}`);
+  const extra = Object.hasOwn(EXTRA_TYPES, part ?? '') ? part : null;
+  // A mock test among the question papers would be sold as one.
+  if (extra && opt.type !== EXTRA_TYPES[extra]) fail(`files in ${exam}/${extra} need --type ${EXTRA_TYPES[extra]}`);
+  if (!extra && Object.values(EXTRA_TYPES).includes(opt.type)) fail(`a ${opt.type} goes to --to ${exam}/${Object.keys(EXTRA_TYPES).find((k) => EXTRA_TYPES[k] === opt.type)}`);
+  const yamlPath = join(folder, `${part || '-'}.yaml`);
+  if (more !== undefined || (!existsSync(yamlPath) && !extra)) fail(`no "${to}". There are: ${listYaml(`src/data/papers/${exam}`).map((x) => `${exam}/${x}`).join(', ')}`);
   const wrong = opt.date && dateProblem(opt.date);
   if (wrong) fail(`--date ${wrong}`);
   const year = Number(opt.year ?? opt.date?.slice(0, 4));
@@ -292,7 +360,9 @@ async function uploadPaper() {
   const slug = opt.slug ?? [opt.date ?? String(year), opt.label ? slugify(opt.label) : ''].filter(Boolean).join('-');
   if (!/^[a-z0-9-]+$/.test(slug)) fail(`"${slug}" cannot be a URL part; pass --slug, e.g. --slug ${year}-set-a`);
 
-  const doc = parseDocument(readFileSync(yamlPath, 'utf8'));
+  const doc = existsSync(yamlPath)
+    ? parseDocument(readFileSync(yamlPath, 'utf8'))
+    : parseDocument(`exam: ${exam}\npart: ${part}\nname: { en: ${EXTRA_NAMES[part]} }\nsittings: []\n`);
   let sittings = doc.get('sittings');
   if (!isSeq(sittings)) {
     doc.set('sittings', doc.createNode([]));
@@ -310,8 +380,9 @@ async function uploadPaper() {
     fail(`${slug} already has this ${opt.type} (${opt.lang}). Add --replace to put this PDF in its place, or --label "Shift 2" if it is another paper of that day`);
   }
 
-  const fileId = `${bundle}/${slug}/${opt.type}-${opt.lang}`;
-  const { original, bytes, pages } = await readPdf(positionals[0]);
+  const fileId = `${exam}/${part}/${slug}/${opt.type}-${opt.lang}`;
+  const { original, pages } = await readPdf(positionals[0]);
+  const { bytes, at: lines } = await stampForSale(original, pages);
   console.log(`paper: ${fileId} (${pageCount(pages)}, ${megabytes(bytes.length)})`);
   if (bytes.length > HEAVY) console.warn(`  this is large for a phone (${megabytes(bytes.length)}); a compressed copy would open faster`);
 
@@ -355,7 +426,7 @@ async function uploadPaper() {
       if (questions.length) sitting.setIn(['preview', 'questions'], doc.createNode(questions));
       else console.log('  no readable questions found (a scan, or an old font); add some by hand under preview.questions if you like');
     }
-    const path = `previews/${bundle}/${slug}.jpg`;
+    const path = `previews/${exam}/${part}/${slug}.jpg`;
     // A second language does not replace the preview of the first.
     if (!opt['no-preview'] && (opt.replace || !(isMap(preview) && preview.get('image')))) {
       try {
@@ -376,7 +447,7 @@ async function uploadPaper() {
     const staged = join(ROOT, 'uploads', `${fileId}.pdf`);
     mkdirSync(dirname(staged), { recursive: true });
     writeFileSync(staged, bytes);
-    putR2(`papers/${fileId}.pdf`, staged);
+    putR2(`papers/${fileId}.pdf`, staged, stampedType(lines));
     rmSync(staged);
     console.log(`  uploaded to R2${opt.local ? ' (local)' : ''}: papers/${fileId}.pdf`);
   }
@@ -385,7 +456,7 @@ async function uploadPaper() {
     writeFileSync(join(ROOT, 'public', image.path), image.data);
   }
   writeFileSync(yamlPath, yamlText(doc));
-  console.log(`  ${isNew ? 'added' : 'updated'} ${slug} in src/data/bundles/${bundle}.yaml`);
+  console.log(`  ${isNew ? 'added' : 'updated'} ${slug} in src/data/papers/${exam}/${part}.yaml`);
   console.log('Publish it with: npm run deploy');
 }
 

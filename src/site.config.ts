@@ -14,6 +14,8 @@ export const SITE = {
   supportHours: 'Monday to Saturday, 10 am to 6 pm IST',
   /** Days within which a refund request is accepted. */
   refundWindowDays: 7,
+  /** How many phones and computers an account can be signed in on at once. */
+  maxDevices: 3,
   /** Default bundle price in paise, used in copy before a bundle is known. */
   pricePaise: 10000,
   /** Show exam bodies' logos on covers. false shows their initials everywhere. */

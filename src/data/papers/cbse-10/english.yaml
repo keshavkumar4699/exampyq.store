@@ -1,0 +1,5 @@
+# Part of the cbse-10 bundle. Add papers with: npm run upload -- paper.pdf --to cbse-10/english ...
+exam: cbse-10
+part: english
+name: { en: "English", hi: "अंग्रेज़ी", bn: "ইংরেজি", mr: "इंग्रजी", te: "ఇంగ్లీష్", ta: "ஆங்கிலம்", gu: "અંગ્રેજી", kn: "ಇಂಗ್ಲಿಷ್", ml: "ഇംഗ്ലീഷ്" }
+sittings: []

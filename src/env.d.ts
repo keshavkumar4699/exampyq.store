@@ -15,3 +15,9 @@ declare module 'cloudflare:workers' {
 
 /** What @astrojs/cloudflare puts in Astro.locals (its own types expect the global). */
 type ExecutionContext = import('@cloudflare/workers-types').ExecutionContext;
+
+// The small player for the animation after a purchase; the package only describes its big one.
+declare module 'lottie-web/build/player/lottie_light.min.js' {
+  import player from 'lottie-web';
+  export default player;
+}

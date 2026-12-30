@@ -11,6 +11,8 @@ export const KEYS = {
   asked: 'epq.asked',
   /** The language that was offered and turned down. */
   offer: 'epq.offer',
+  /** "off" when the sounds are switched off. */
+  sound: 'epq.sound',
   /** A message for the next page (session only). */
   flash: 'epq.flash',
 } as const;

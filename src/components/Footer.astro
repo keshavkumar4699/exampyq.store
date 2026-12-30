@@ -2,6 +2,7 @@
 import { langPath, pick, t, type Lang } from '../i18n/index.ts';
 import { getCatalogue } from '../lib/catalogue.ts';
 import { categoryPath, examPath } from '../lib/paths.ts';
+import Email from './Email.astro';
 import Wordmark from './Wordmark.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -15,34 +16,38 @@ const policies = [
   ['footer.refund', '/refund-policy/'],
   ['footer.delivery', '/delivery-policy/'],
 ] as const;
+const link = 'inline-block py-1 underline-offset-4 hover:underline';
 ---
-<footer class="marks bg-black text-white dark:border-t" style="--marks:var(--color-marker)">
-  <div class="wrap py-12 lg:py-16 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+<footer class="navy on-navy">
+  <div class="wrap pt-14 pb-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
     <div class="col-span-2 lg:col-span-1">
-      <Wordmark class="text-[40px] on-black" />
-      <p class="mt-3 max-w-[30ch]">{t(lang, 'site.tagline')}</p>
-      <label class="mt-6 inline-flex items-center gap-3">
-        <input type="checkbox" data-theme-toggle class="sr-only peer" />
-        <span class="relative w-12 h-7 rounded-full border border-white after:absolute after:top-1 after:left-1 after:size-[18px] after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5 peer-checked:bg-marker peer-checked:after:bg-black peer-focus-visible:outline-3 peer-focus-visible:outline-white peer-focus-visible:outline-offset-2"></span>
-        {t(lang, 'footer.theme')}
-      </label>
+      <Wordmark class="text-[36px]" />
+      <p class="mt-3 max-w-[32ch] text-ink-2">{t(lang, 'site.tagline')}</p>
+      <p class="mt-4 font-semibold text-mustard underline-offset-4 hover:underline"><Email /></p>
+      <div class="mt-6 grid gap-3 justify-items-start">
+        <label class="inline-flex items-center gap-3"><input type="checkbox" data-sound-toggle class="sr-only" checked /><span class="switch"></span>{t(lang, 'footer.sound')}</label>
+        <label class="inline-flex items-center gap-3"><input type="checkbox" data-theme-toggle class="sr-only" /><span class="switch"></span>{t(lang, 'footer.theme')}</label>
+      </div>
     </div>
-    <ul class="grid gap-2 content-start">
-      {exams.map((e) => <li><a class="hover:underline underline-offset-4" href={langPath(lang, examPath(e.id))}>{pick(e.data.name, lang)}</a></li>)}
-    </ul>
-    <ul class="grid gap-2 content-start">
-      <li><a class="hover:underline underline-offset-4" href={langPath(lang, '/exams/')}>{t(lang, 'nav.exams')}</a></li>
-      {categories.filter((c) => c.exams.length).map((c) => <li><a class="hover:underline underline-offset-4" href={langPath(lang, categoryPath(c.id))}>{pick(c.name, lang)}</a></li>)}
-    </ul>
-    <div>
-      <ul class="grid gap-2">
-        {policies.map(([key, path]) => <li><a class="hover:underline underline-offset-4" href={path}>{t(lang, key)}</a></li>)}
+    <nav aria-labelledby="foot-exams">
+      <h2 id="foot-exams" class="eyebrow mb-3">{t(lang, 'exam.bundles')}</h2>
+      <ul>{exams.map((e) => <li><a class={link} href={langPath(lang, examPath(e.id))}>{pick(e.data.name, lang)}</a></li>)}</ul>
+    </nav>
+    <nav aria-labelledby="foot-cats">
+      <h2 id="foot-cats" class="eyebrow mb-3">{t(lang, 'filter.category')}</h2>
+      <ul>
+        {categories.filter((c) => c.exams.length).map((c) => <li><a class={link} href={langPath(lang, categoryPath(c.id))}>{pick(c.name, lang)}</a></li>)}
+        <li><a class={link} href={langPath(lang, '/exams/')}>{t(lang, 'nav.exams')}</a></li>
       </ul>
-      {lang !== 'en' && <p class="mt-3 text-[15px] text-white/70">{t(lang, 'footer.legal_en')}</p>}
-    </div>
+    </nav>
+    <nav aria-labelledby="foot-help">
+      <h2 id="foot-help" class="eyebrow mb-3">{t(lang, 'footer.help')}</h2>
+      <ul>{policies.map(([key, path]) => <li><a class={link} href={path}>{t(lang, key)}</a></li>)}</ul>
+      {lang !== 'en' && <p class="mt-3 text-[14px] text-ink-2">{t(lang, 'footer.legal_en')}</p>}
+    </nav>
   </div>
-  <div class="border-t border-white/30">
-    <div class="wrap py-6 flex flex-wrap justify-between gap-x-10 gap-y-3 text-[15px] text-white/75">
+  <div class="wrap pb-8">
+    <div class="border-t pt-6 flex flex-wrap justify-between gap-x-10 gap-y-3 text-[14px] text-ink-2">
       <p class="max-w-[90ch]">{t(lang, 'footer.disclaimer')}</p>
       <p>© {year} ExamPYQ · {t(lang, 'footer.made')}</p>
     </div>

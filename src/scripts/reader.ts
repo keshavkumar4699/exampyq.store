@@ -2,13 +2,15 @@
 // email shown faintly over every page.
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 import { signIn } from './auth.ts';
-import { calm, cfg, escapeHtml, lp, nameIn, s, setStatus } from './config.ts';
+import { calm, cfg, escapeHtml, lp, s, setStatus } from './config.ts';
 import { Refused, download } from './download.ts';
+import { filePath } from '../lib/paths.ts';
 import { fileTitle, findFile, loadLibraryIndex, readerUrl, sittingTitle } from './library-index.ts';
 import { cachedMe, refreshMe, signedOut } from './me.ts';
 import { offline, onceOnline } from './net.ts';
 import { RenderingCancelledException, openPdf } from './pdf.ts';
 import { placeOf, savePlace } from './reading.ts';
+import { play } from './sound.ts';
 import { toast } from './toast.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(name: string) => document.querySelector(`[data-reader-${name}]`) as T;
@@ -28,8 +30,8 @@ const zoomOut = $<HTMLButtonElement>('zoom-out');
 const openLink = document.querySelector('[data-open-pdf]') as HTMLAnchorElement;
 
 const fileId = new URLSearchParams(location.search).get('f') ?? '';
-const [exam, stage] = fileId.split('/');
-const fileUrl = `/api/files/${fileId.split('/').map(encodeURIComponent).join('/')}`;
+const exam = fileId.split('/')[0];
+const fileUrl = filePath(fileId.split('/').map(encodeURIComponent).join('/'));
 
 async function showTitle() {
   const index = await loadLibraryIndex().catch(() => null);
@@ -45,7 +47,7 @@ async function showTitle() {
     ...(before ? [before] : []),
   ].slice(0, 4);
   next.querySelector('ul')!.innerHTML = links
-    .map(({ sit, f }) => `<li><a class="row-link flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 sm:px-6 py-3.5" href="${escapeHtml(readerUrl(f.id))}"><span class="font-semibold">${escapeHtml(fileTitle(sit, f))}</span><span class="text-ink-2">${escapeHtml(sit === sitting ? nameIn(bundle.n) : sittingTitle(bundle, sit))}</span></a></li>`)
+    .map(({ sit, f }) => `<li><a class="row-link flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 sm:px-6 py-3.5" href="${escapeHtml(readerUrl(f.id))}"><span class="font-semibold">${escapeHtml(fileTitle(sit, f))}</span><span class="text-ink-2">${escapeHtml(sittingTitle(bundle, sit))}</span></a></li>`)
     .join('');
   next.dataset.ready = links.length ? '1' : '';
 }
@@ -244,7 +246,7 @@ async function open() {
   try {
     data = await download(fileUrl, {
       started: () => {
-        openLink.href = fileUrl;
+        openLink.href = `${fileUrl}?save=1`;
         openLink.hidden = false;
         setStatus(status, 'working', s('reader.fetching'));
       },
@@ -255,10 +257,11 @@ async function open() {
     const code = e instanceof Refused ? e.status : 0;
     if (code === 401) return askToSignIn();
     if (code === 403) {
-      seeBundle.href = lp(`/${exam}/${stage}/`);
+      seeBundle.href = lp(`/${exam}/`);
       seeBundle.hidden = false;
       return problem(s('reader.no_access'), false);
     }
+    if (code === 429) return problem(s('dl.limit', { email: cfg.supportEmail }), false);
     if (code === 404) return problem(s('reader.missing', { email: cfg.supportEmail }), false);
     if (offline()) {
       onceOnline(open);
@@ -277,6 +280,7 @@ async function open() {
     showPages(doc, first.height / first.width, watermark(email));
     progress.hidden = true;
     setStatus(status, 'done', s('reader.ready', { n: doc.numPages }));
+    play('page');
   } catch (e) {
     console.error(e);
     // A damaged file is ours to fix; anything else is a browser that is too old.
